@@ -1,0 +1,18 @@
+{
+    "files.associations": {
+        "write.h": "c",
+        "unistd.h": "c",
+        "vsprint.h": "c",
+        "*.tcc": "c",
+        "exception": "c",
+        "memory_resource": "c",
+        "iosfwd": "c",
+        "new": "c",
+        "ostream": "c",
+        "streambuf": "c",
+        "print.h": "c",
+        "open.h": "c",
+        "fsd.h": "c",
+        "stdarg.h": "c"
+    }
+}
