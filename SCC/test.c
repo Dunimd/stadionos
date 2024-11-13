@@ -13,8 +13,19 @@
  */
 
 #include "print.h"
+#include "fsd.h"
+#include <stdio.h>
+#include <fcntl.h>
+#include <unistd.h>
+#include <string.h>
+#include <stdarg.h>
+#include <errno.h>
 
 int main(){
-    Sprint("Hello,my name is %s,I'm %d yesr old.\n","Alice",16);
+    Sprint("Hello,my name is %s,I'm %d year olds \n","Alice",16);
+    int fd = Sopen("file.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    const char *data = "Hello,GenesisOS!";
+    Swrite(fd,data,strlen(data));
+    Sclose(fd);
     return 0;
 }

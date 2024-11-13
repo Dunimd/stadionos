@@ -19,9 +19,9 @@
 #include <unistd.h>
 #include <sys/syscall.h>
 
-//ssize_t Sread(int fd, void *buf, size_t count);
-//ssize_t Sopen(const char *pathname, int flags, mode_t mode);
+ssize_t Sread(int fd, void *buf, size_t count);
+ssize_t Sopen(const char *pathname, int flags, mode_t mode);
 ssize_t Swrite(int fd, const void *buf, size_t count);
-//int Sclose(int fd);
+int Sclose(int fd);
 
 #endif //SCC_FSD_H

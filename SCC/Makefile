@@ -13,7 +13,7 @@
 CC = gcc  
 CFLAGS = -Wall -I./ 
 
-SRCS =  print.c test.c  vsprint.c write.c
+SRCS =  print.c test.c  vsprint.c write.c close.c read.c open.c
 OBJS = $(SRCS:.c=.o)  
 
 TARGET = test
