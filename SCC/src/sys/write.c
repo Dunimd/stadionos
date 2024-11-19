@@ -14,7 +14,24 @@
 
 #include "fsd.h"
 
-int Sclose(int fd)  
-{  
-    return syscall(SYS_close, fd);  
+ssize_t Swrite(int fd, const void *buf, size_t count) {  
+    if (count == 0) {  
+        return 0;
+    }  
+
+    if (fd < 0) {  
+        return -1;
+    }  
+ 
+    if (buf == NULL) {  
+        return -1;
+    }  
+
+    ssize_t bytes_written = syscall(SYS_write, fd, buf, count);  
+
+    if (bytes_written == -1) {  
+        return -1;
+    }  
+
+    return bytes_written;
 } 

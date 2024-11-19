@@ -14,7 +14,10 @@
 
 #include "fsd.h"
 
-ssize_t Sopen(const char *pathname, int flags, mode_t mode)  
+int Sclose(int fd)  
 {  
-    return syscall(SYS_open, pathname, flags, mode);  
+    if (fd < 0)
+      return -1;
+      
+    return syscall(SYS_close, fd);  
 } 

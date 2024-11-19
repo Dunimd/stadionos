@@ -14,7 +14,17 @@
 
 #include "fsd.h"
 
-ssize_t Swrite(int fd, const void *buf, size_t count)
-{
-	return syscall(SYS_write, fd, buf, count);
-}
+ssize_t Sopen(const char *file, int flags, mode_t mode)  
+{  
+    if (file == NULL){
+        return -1;
+    }
+
+    ssize_t fd = syscall(SYS_open, file, flags, mode);  
+
+    if (fd == -1) { 
+        return -1;
+    }  
+    
+    return fd;
+} 
