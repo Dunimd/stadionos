@@ -19,6 +19,19 @@
 #include <unistd.h>
 #include <sys/syscall.h>
 
+typedef struct
+{
+	short 			level;
+	unsigned 		flags;
+	char 			fd;
+	unsigned char 	hold;
+	short 			bsize;
+	unsigned char 	*buffer;
+	unsigned char 	*curp;
+	unsigned 		istemp;
+	short 			token;
+}FILE;
+
 ssize_t Sread(int fd, void *buf, size_t count);
 ssize_t Sopen(const char *pathname, int flags, mode_t mode);
 ssize_t Swrite(int fd, const void *buf, size_t count);

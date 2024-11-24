@@ -11,9 +11,9 @@
 # the specific language governing rights and limitations under the License.  
 
 CC = gcc  
-CFLAGS = -Wall -I ../../../include/sys/stdio/ 
+CFLAGS = -Wall -I ../../include/sys/
 
-SRCS =  print.c test.c  vsprint.c write.c close.c read.c open.c
+SRCS =  print.c test.c vsprint.c write.c close.c read.c open.c
 OBJS = $(SRCS:.c=.o)  
 
 TARGET = test
