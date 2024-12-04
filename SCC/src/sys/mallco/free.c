@@ -16,23 +16,30 @@
 
 // Free the allocated memory block  
 void Sfree(void *ptr) {  
-    if (!ptr) return;  // Check for NULL pointer  
+    if (!ptr) {
+        return;  // 空指针返回
+    }
 
-    pthread_mutex_lock(&mutex);  // Lock for thread safety  
-    Block *block_to_free = (Block *)ptr - 1;  // Get the block header  
-    total_allocated -= block_to_free->size;  // Update allocated memory  
-    block_to_free->free = 1;  // Mark block as free  
+    pthread_mutex_lock(&mutex);  // 加锁
+    Block *block_to_free = (Block *)ptr - 1;  // 获取块头
 
-    // Coalesce adjacent free blocks  
-    Block *current = head;  
-    while (current) {  
-        if (current->free && current->next && current->next->free) {  
-            // Merge with next block  
-            current->size += sizeof(Block) + current->next->size;  
-            current->next = current->next->next;  // Remove next block  
-        } else {  
-            current = current->next;  // Move to the next block  
-        }  
-    }  
-    pthread_mutex_unlock(&mutex);  // Unlock after freeing  
+    block_to_free->free = 1;  // 将块标记为空闲
+
+    // 合并空闲块
+    Block *current = head;
+    while (current) {
+        if (current->free) {
+            // 如果当前块是空闲块且下一个块也是空闲块
+            if (current->next && current->next->free) {
+                current->size += sizeof(Block) + current->next->size;  // 合并大小
+                current->next = current->next->next;  // 跳过下一个空闲块
+            } else {
+                current = current->next;  // 移动到下一个块
+            }
+        } else {
+            current = current->next;  // 移动到下一个块
+        }
+    }
+
+    pthread_mutex_unlock(&mutex);  // 解锁
 }

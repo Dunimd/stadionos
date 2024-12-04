@@ -15,10 +15,13 @@
 #ifndef SCC_MALLCO_H
 #define SCC_MALLCO_H
 
-#include <stdlib.h>  
+#include <stdlib.h>
+#include <stdio.h>
 #include <errno.h>  
 #include <pthread.h>  
 #include <string.h> 
+
+#define ALIGNMENT 16
 
 typedef struct Block {  
     size_t size;         // Size of the block  
@@ -30,23 +33,25 @@ static Block *head = NULL;
 static size_t total_allocated = 0; // Track total allocated memory  
 static pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER; // Mutex for thread safety  
 
+size_t ALIGN(size_t size);
 // Memory pool management functions  
-void  Sinit_memory_pool(size_t total_size);  
-void  Scleanup_memory_pool();  
+void   Sinit_memory_pool(size_t total_size);
+void   Scleanup_memory_pool();
+void   Scleanup_memory_pool();
 
 // Memory allocation functions  
-void *Smalloc(size_t size);  
-void  Sfree(void *ptr);  
-void *Scalloc(size_t num, size_t size);  
-void *Srealloc(void *ptr, size_t new_size);  
-int   Serror();  
+void  *Smalloc(size_t size);
+void   Sfree(void *ptr);
+void  *Scalloc(size_t num, size_t size);
+void  *Srealloc(void *ptr, size_t new_size);
+int    Serror();
 
 // Memory manipulation functions  
-void *Smemcpy(void *dest, const void *src, size_t n);  
-void *Smemmove(void *dest, const void *src, size_t n);  
-int   Smemcmp(const void *str1, const void *str2, size_t n);  
-void *Smemset(void *s, int c, size_t n);  
-void *Smemchr(const void *s, int c, size_t n);  
+void  *Smemcpy(void *dest, const void *src, size_t n);
+void  *Smemmove(void *dest, const void *src, size_t n);
+int    Smemcmp(const void *str1, const void *str2, size_t n);
+void  *Smemset(void *s, int c, size_t n);
+void  *Smemchr(const void *s, int c, size_t n);
 
 
 #endif //SCC_MALLCO_H

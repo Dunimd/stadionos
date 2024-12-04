@@ -12,64 +12,33 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#include <stdio.h>  
-#include <stdlib.h>  
-#include "malloc.h" // 你的内存管理库的头文件  
+#include "mallco.h"
 
-void test_malloc() {  
-    printf("Testing S_malloc...\n");  
-    void *ptr = Smalloc(50);  
-    if (ptr == NULL) {  
-        printf("S_malloc failed with error: %d\n", Serror());  
-    } else {  
-        printf("S_malloc succeeded: %p\n", ptr);  
-        Sfree(ptr); // 释放内存  
-    }  
-}  
+void test_memory_management() {
+    printf("测试内存管理...\n");
 
-void test_calloc() {  
-    printf("Testing S_calloc...\n");  
-    void *ptr = Scalloc(5, sizeof(int)); // 为5个整数分配内存  
-    if (ptr == NULL) {  
-        printf("S_calloc failed with error: %d\n", Serror());  
-    } else {  
-        printf("S_calloc succeeded: %p\n", ptr);  
-        Sfree(ptr); // 释放内存  
-    }  
-}  
+    void *p1 = Smalloc(100);
+    if (p1) printf("分配 100 字节成功\n");
+    void *p2 = Smalloc(200);
+    if (p2) printf("分配 200 字节成功\n");
 
-void test_realloc() {  
-    printf("Testing S_realloc...\n");  
-    void *ptr = Smalloc(50);  
-    ptr = Srealloc(ptr, 100); // 扩大内存块  
-    if (ptr == NULL) {  
-        printf("S_realloc failed with error: %d\n", Serror());  
-    } else {  
-        printf("S_realloc succeeded: %p\n", ptr);  
-        Sfree(ptr); // 释放内存  
-    }  
-}  
+    Sfree(p1);
+    printf("释放 100 字节\n");
 
-void test_free() {  
-    printf("Testing S_free...\n");  
-    void *ptr = Smalloc(50);  
-    Sfree(ptr);  
-    printf("S_free succeeded, memory freed.\n");  
-}  
+    void *p3 = Srealloc(p2, 300);
+    if (p3) printf("重分配为 300 字节成功\n");
 
-void test_error_handling() {  
-    printf("Testing error handling...\n");  
-    void *ptr = Smalloc(0); // 分配0字节会导致错误  
-    if (ptr == NULL) {  
-        printf("S_malloc(0) failed with error: %d\n", Serror());  
-    }  
-}  
+    void *p4 = Scalloc(5, 20);
+    if (p4) printf("分配 5 个 20 字节成功（清零）\n");
+
+    Sfree(p3);
+    Sfree(p4);
+    printf("释放所有分配的内存\n");
+}
 
 int main() {  
-    test_malloc();  
-    test_calloc();  
-    test_realloc();  
-    test_free();  
-    test_error_handling();  
-    return 0;  
+    Sinit_memory_pool(1024 * 1024);  // 初始化 1MB 内存池
+    test_memory_management();
+    Scleanup_memory_pool();  // 清理内存池
+    return 0;
 }

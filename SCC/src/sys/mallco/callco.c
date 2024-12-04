@@ -12,14 +12,18 @@
  * the specific language governing rights and limitations under the License.
  */
   
-#include "malloc.h"  
+#include "mallco.h""
 
 // Allocate memory and initialize to zero  
-void *Scalloc(size_t num, size_t size) {  
-    size_t total_size = num * size;  
-    void *ptr = Smalloc(total_size);  
-    if (ptr) {  
-        Smemset(ptr, 0, total_size);  // Initialize allocated memory to zero  
-    }  
-    return ptr;  
+void *Scalloc(size_t count, size_t size) {
+    size_t total_size = count * size;
+    void *ptr = Smalloc(total_size);
+    if (ptr) {
+        memset(ptr, 0, total_size);  // 清零
+    }
+    return ptr;
+}
+
+size_t ALIGN(size_t size) {
+    return (size + (ALIGNMENT - 1)) & ~(ALIGNMENT - 1);
 }

@@ -16,18 +16,22 @@
 
 // Reallocate memory block  
 void *Srealloc(void *ptr, size_t new_size) {  
-    if (!ptr) return Smalloc(new_size);  // If pointer is NULL, allocate new block  
+    if (!ptr) {
+        return Smalloc(new_size);  // 如果指针为空，分配新内存
+    }
 
-    Block *block_to_realloc = (Block *)ptr - 1;  
+    size_t old_size = ((Block *)ptr - 1)->size;  // 获取老块大小
+    if (new_size <= old_size) {
+        return ptr;  // 当前块足够大，无需重新分配
+    }
 
-    if (block_to_realloc->size >= new_size) {  
-        return ptr;  // No need to reallocate  
-    }  
+    void *new_ptr = Smalloc(new_size);
+    if (!new_ptr) {
+        return NULL;  // 分配失败
+    }
 
-    void *new_ptr = Smalloc(new_size);  // Allocate new block  
-    if (new_ptr) {  
-        Smemcpy(new_ptr, ptr, block_to_realloc->size);  // Copy old data to new block  
-        Sfree(ptr);  // Free old block  
-    }  
-    return new_ptr;  
+    memcpy(new_ptr, ptr, old_size);  // 仅拷贝老块中的内容
+    Sfree(ptr);  // 释放旧块
+
+    return new_ptr;  // 返回新块指针
 }
