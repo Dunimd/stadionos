@@ -19,6 +19,27 @@
 #include <stdint.h>  
 #include <stddef.h> 
 
-void *memset(void *dest, int c, size_t n);
+void     *Smemchr(const void *str, int c, size_t n);
+int       Smemcmp(const void *str1, const void *str2, size_t n);
+void     *Smemcpy(void *dest, const void *src, size_t n);
+void     *Smemmove(void *dest, const void *src, size_t n);
+void     *Smemset(void *str, int c, size_t n);
+char     *Sstrcat(char *dest, const char *src);
+char     *Sstrncat(char *dest, const char *src, size_t n);
+char     *Sstrchr(const char *str, int c);
+int       Sstrcmp(const char *str1, const char *str2);
+int       Sstrncmp(const char *str1, const char *str2, size_t n);
+int       Sstrcoll(const char *str1, const char *str2);
+char     *Sstrcpy(char *dest, const char *src);
+char     *Sstrncpy(char *dest, const char *src, size_t n);
+size_t    Sstrcspn(const char *str1, const char *str2);
+char     *Sstrerror(int errnum);
+size_t    Sstrlen(const char *str);
+char     *Sstrpbrk(const char *str1, const char *str2);
+char     *Sstrrchr(const char *str, int c);
+size_t    Sstrspn(const char *str1, const char *str2);
+char     *Sstrstr(const char *haystack, const char *needle);
+char     *Sstrtok(char *str, const char *delim);
+size_t    Sstrxfrm(char *dest, const char *src, size_t n);
 
 #endif //SCC_STRING_H
