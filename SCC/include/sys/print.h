@@ -15,8 +15,8 @@
 #ifndef SCC_PRINT_H
 #define SCC_PRINT_H
 
-#include "fsd.h"
-#include "vsprint.h"
+#include "sys/fsd.h"
+#include "sys/vsprint.h"
 #include <stdarg.h>
 
 void Sprint(const char *fmt,...);

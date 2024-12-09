@@ -19,7 +19,7 @@ void *Scalloc(size_t count, size_t size) {
     size_t total_size = count * size;
     void *ptr = Smalloc(total_size);
     if (ptr) {
-        memset(ptr, 0, total_size);  // 清零
+       Smemset(ptr, 0, total_size);  // 清零
     }
     return ptr;
 }

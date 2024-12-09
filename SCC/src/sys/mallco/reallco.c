@@ -30,7 +30,7 @@ void *Srealloc(void *ptr, size_t new_size) {
         return NULL;  // 分配失败
     }
 
-    memcpy(new_ptr, ptr, old_size);  // 仅拷贝老块中的内容
+    Smemcpy(new_ptr, ptr, old_size);  // 仅拷贝老块中的内容
     Sfree(ptr);  // 释放旧块
 
     return new_ptr;  // 返回新块指针

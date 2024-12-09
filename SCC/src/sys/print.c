@@ -12,7 +12,7 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#include "print.h"
+#include "sys/print.h"
 
 void Sprint(const char *fmt,...) {
 	char buffer[256];
