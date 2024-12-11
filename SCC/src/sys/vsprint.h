@@ -22,7 +22,7 @@
 #include <stdio.h>
 #include <limits.h>
 #include <stdint.h>
-#include "sys/string.h"
+#include "string.h"
 #include <ctype.h> 
 
 int Svsprint(char *buf, const char *fmt, va_list args);

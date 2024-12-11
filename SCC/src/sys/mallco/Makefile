@@ -11,7 +11,7 @@
 # the specific language governing rights and limitations under the License.  
 
 CC = gcc  
-CFLAGS = -Wall -I ../../include/sys/ -g
+CFLAGS = -Wall -I ./ -g
 
 SRCS =  callco.c error.c free.c mallco.c reallco.c string.c test.c
 OBJS = $(SRCS:.c=.o)  

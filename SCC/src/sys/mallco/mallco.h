@@ -19,7 +19,7 @@
 #include <stdio.h>
 #include <errno.h>  
 #include <pthread.h>  
-#include "sys/string.h" 
+#include "string.h" 
 
 #define ALIGNMENT 16
 
