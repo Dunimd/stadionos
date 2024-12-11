@@ -15,6 +15,7 @@
 #ifndef SCC_FSD_H
 #define SCC_FSD_H
 
+#include <string.h>
 #include <fcntl.h> 
 #include <unistd.h>
 #include <sys/syscall.h>
@@ -30,7 +31,7 @@ typedef struct
 	unsigned char 	*curp;
 	unsigned 		istemp;
 	short 			token;
-}FILE;
+}GFILE;
 
 ssize_t Sread(int fd, void *buf, size_t count);
 ssize_t Sopen(const char *pathname, int flags, mode_t mode);

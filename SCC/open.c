@@ -29,13 +29,3 @@ ssize_t Sopen(const char *file, int flags, mode_t mode)
     return fd;
 }
 
-FILE *Uopen(const char *filename, const char *mode)
-{
-	FILE *f;
-	int fd;
-	int flags;
-
-	if (!strchr("rwa"), *mode){
-		return -1;
-	}
-}
