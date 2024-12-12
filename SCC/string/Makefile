@@ -14,7 +14,8 @@ CC = gcc
 CFLAGS = -Wall -I ./ -g
 
 SRCS =  memcmp.c  memmove.c  strcat.c  strcmp.c   strcpy.c   strerror.c  strnact.c  strncpy.c  strrchr.c  strstr.c  \
-		strxfrm.c memchr.c  memcpy.c  memset.c   strchr.c  strcoll.c  strcspn.c  strlen.c    strncmp.c  strpbrk.c  strspn.c   strtok.c test.c
+		strxfrm.c memchr.c   memcpy.c  memset.c   strchr.c   strcoll.c   strcspn.c  strlen.c   strncmp.c  strpbrk.c \
+		strspn.c  strtok.c   ctype.c   test.c
 OBJS = $(SRCS:.c=.o)  
 
 TARGET = test  

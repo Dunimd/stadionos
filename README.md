@@ -20,6 +20,6 @@
 
 1.  冰之（ @mf2022 or @mf2023，Wenze Wei ）
 
-##### [GenesisOS on QQ]：931945635
+##### [GenesisOS on QQ](931945635)
 ##### [GenesisOS in Github](https://github.com/mf2023/GenesisOS.git)
 ##### [GenesisOS in Gitee](https://gitee.com/mf2022/genesisos.git)

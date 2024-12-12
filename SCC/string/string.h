@@ -42,4 +42,18 @@ char     *Sstrstr(const char *haystack, const char *needle);
 char     *Sstrtok(char *str, const char *delim);
 size_t    Sstrxfrm(char *dest, const char *src, size_t n);
 
+int       Sisalnum(int c);
+int       Sisalpha(int c);
+int       Siscntrl(int c);
+int       Sisdigit(int c);
+int       Sisgraph(int c);
+int       Sislower(int c);
+int       Sisprint(int c);
+int       Sispunct(int c);
+int       Sisspace(int c);
+int       Sisupper(int c);
+int       Sisxdigit(int c);
+int       Stolower(int c);
+int       Stoupper(int c);
+
 #endif //SCC_STRING_H

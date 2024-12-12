@@ -88,7 +88,15 @@ void test_Sstrlen() {
     printf("Sstrlen tests passed.\n");  
 }  
 
-// 其他函数的测试可以继续进行...  
+void test_ctype() {
+    char c = 'g';
+
+    printf("isalpha(%c): %d\n", c, Sisalpha(c));
+    printf("isdigit('%c'): %d\n", c, Sisdigit(c));
+    printf("islower('%c'): %d\n", c, Sislower(c));
+    printf("toupper('%c'): %c\n", c, Stoupper(c));
+
+}
 
 int main() {  
     test_Smemchr();  
@@ -97,7 +105,8 @@ int main() {
     test_Sstrcat();  
     test_Sstrchr();  
     test_Sstrcmp();  
-    test_Sstrlen();  
+    test_Sstrlen();
+    test_ctype();
 
     printf("All tests passed.\n");  
     return 0;  
