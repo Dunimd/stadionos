@@ -1,4 +1,4 @@
-/* test.c -- The test command..  */
+/* test_malloc.c -- The test command..  */
 /*
  *  GRUB  --  GRand Unified Bootloader
  *  Copyright (C) 2005,2007,2009  Free Software Foundation, Inc.
