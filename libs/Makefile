@@ -16,21 +16,22 @@ CFLAGS = -g -fPIC -Wfatal-errors
 MALLOC_DIR = malloc
 STDIO_DIR = stdio
 STRING_DIR = string
+TIME_DIR = time
 
 MALLOC_SRCS = $(wildcard $(MALLOC_DIR)/*.c)
 STDIO_SRCS = $(wildcard $(STDIO_DIR)/*.c)
 STRING_SRCS = $(wildcard $(STRING_DIR)/*.c)
+TIME_SRCS = $(wildcard $(TIME_DIR)/*.c)
 
 SRCS = $(MALLOC_SRCS) $(STDIO_SRCS) $(STRING_SRCS)
 OBJS = $(SRCS:.c=.o)
 
-TARGET = libsys.so
+TARGET = libsys.a
 
 all: $(TARGET)
 
 $(TARGET): $(OBJS)
-	@$(CC) -shared -o $@ $^
-	@echo "DL $@"
+	@ar rcs $@ $^
 	@echo "\nDone."
 
 %.o: %.c

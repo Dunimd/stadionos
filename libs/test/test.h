@@ -15,10 +15,12 @@
 #ifndef LIBS_TEST_H
 #define LIBS_TEST_H
 
-#include "string.h"
-#include "malloc.h"
-#include "print.h"
-#include "fsd.h"
+#include "./string.h"
+#include "./malloc.h"
+#include "./print.h"
+#include "./fsd.h"
+#include "./time.h"
+#include "./math.h"
 #include <stdio.h>
 #include <fcntl.h>
 #include <unistd.h>
@@ -27,7 +29,7 @@
 #include <string.h>
 #include <assert.h>
 
-int  est_stdio();
+int  test_stdio();
 void test_memory_management();
 void test_Smemchr();
 void test_Smemcmp();
@@ -37,5 +39,7 @@ void test_Sstrchr();
 void test_Sstrcmp();
 void test_Sstrlen();
 void test_Sctype();
+void test_time();
+void test_math();
 
 #endif //LIBS_TEST_H

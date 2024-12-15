@@ -12,18 +12,8 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#include "../include/time.h"
+#include "math.h"
 
-int main() {
-    time_t current_time;
-    Stime(&current_time);
-
-    printf("当前时间: %s\n", Sctime(&current_time));
-
-    struct Ttm *tm_info = Slocaltime(&current_time);
-    char buffer[32];
-    Sstrftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M:%S", tm_info);
-    printf("格式化时间: %s\n", buffer);
-
-    return 0;
+double Sfloor(double x) {  
+    return (double)((int)x);  
 }

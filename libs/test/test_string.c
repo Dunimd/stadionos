@@ -17,12 +17,12 @@
 void test_Smemchr() {
     const char *s = "Hello, World!";
     printf("String s: %s\n", s);
-    printf("Length of s: %zu\n", strlen(s));
-    char *result = Smemchr(s, 'W', strlen(s));
+    printf("Length of s: %zu\n", Sstrlen(s));
+    char *result = Smemchr(s, 'W', Sstrlen(s));
     printf("Result of Smemchr: %p, Expected: %p\n", (void*)result, (void*)(s + 7));
     assert(result == s + 7);
 
-    result = Smemchr(s, 'x', strlen(s));
+    result = Smemchr(s, 'x', Sstrlen(s));
     printf("Result of Smemchr for 'x': %p\n", (void*)result);
     assert(result == NULL);
 
@@ -43,7 +43,7 @@ void test_Smemcmp() {
 void test_Smemcpy() {  
     char dest[20];  
     Smemcpy(dest, "Hello", 6);
-    assert(strcmp(dest, "Hello") == 0);  
+    assert(Sstrcmp(dest, "Hello") == 0);
     
     printf("Smemcpy tests passed.\n");  
 }  
@@ -51,7 +51,7 @@ void test_Smemcpy() {
 void test_Sstrcat() {  
     char dest[20] = "Hello";  
     Sstrcat(dest, ", World!");  
-    assert(strcmp(dest, "Hello, World!") == 0);  
+    assert(Sstrcmp(dest, "Hello, World!") == 0);
     
     printf("Sstrcat tests passed.\n");  
 }  

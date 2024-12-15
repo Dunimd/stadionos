@@ -1,0 +1,36 @@
+/*
+* Copyright (c) 2024 Wenze Wei
+ *
+ * This file is part of GenesisOS.
+ *
+ * This Source Code Form is subject to the terms of the GNU General Public License, v. 2.0.
+ * You can obtain a copy of the GPL at
+ * https://www.gnu.org/licenses/old-licenses/gpl-2.0.html.
+ *
+ * Software distributed under the License is distributed on an "AS IS" basis,
+ * WITHOUT WARRANTY OF ANY KIND, either express or implied. See the License for
+ * the specific language governing rights and limitations under the License.
+ */
+
+#include "math.h"
+
+double Slog(double x) {  
+    if (x <= 0) {  
+        return NAN;
+    }  
+
+    double result = 0.0;  
+    double term;  
+    double last_result = 0.0;  
+    int n = 1;  
+
+    term = (x - 1) / (x + 1);  
+    double term_squared = term * term;  
+
+    while (Sabsolute(term) > EPSILON) {
+        result += term / n;  
+        term *= term_squared;  
+        n += 2;  
+    }  
+    return 2 * result;  
+} 

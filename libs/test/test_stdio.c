@@ -18,7 +18,7 @@ int test_stdio() {
     Sprint("Hello,my name is %s,I'm %d year olds \n","Alice",16);
     int fd = Sopen("file.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);
     const char *data = "Hello,GenesisOS!";
-    Swrite(fd,data,strlen(data));
+    Swrite(fd,data,Sstrlen(data));
     Sclose(fd);
     return 0;
 }

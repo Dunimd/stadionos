@@ -27,4 +27,5 @@ int main() {
     void test_Sstrcmp();
     void test_Sstrlen();
     void test_Sctype();
+
 }

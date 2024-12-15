@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Wenze Wei
+* Copyright (c) 2024 Wenze Wei
  *
  * This file is part of GenesisOS.
  *
@@ -21,7 +21,7 @@
 
 typedef long time_t;
 
-struct Tt {
+struct Ttm {
     int tm_sec;
     int tm_min;
     int tm_hour;
@@ -31,14 +31,14 @@ struct Tt {
     int tm_wday;
     int tm_yday;
     int tm_isdst;
-}Ttm;
+};
 
-char        *Sasctime(const Ttm *timeptr);
+char        *Sasctime(const struct Ttm *timeptr);
 clock_t      Sclock(void);
 char        *Sctime(const time_t *timer);
 double       Sdifftime(time_t time1, time_t time2);
-struct  Ttm *Sgmtime(const time_t *timer);
-struct  Ttm *Slocaltime(const time_t *timer);
+struct Ttm *Sgmtime(const time_t *timer);
+struct Ttm *Slocaltime(const time_t *timer);
 time_t       Smktime(struct Ttm *timeptr);
 size_t       Sstrftime(char *str, size_t maxsize, const char *format, const struct Ttm *timeptr);
 time_t       Stime(time_t *timer);

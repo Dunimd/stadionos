@@ -11,7 +11,9 @@
 # the specific language governing rights and limitations under the License.
 
 CC = gcc
-CFLAGS = -L ./ -lsys -Wfatal-errors
+CFLAGS = -I../include -Wfatal-errors
+
+LDFLAGS = -L../ -lsys
 
 SRCS = $(wildcard *.c)
 OBJS = $(SRCS:.c=.o)
@@ -21,7 +23,7 @@ TARGET = test
 all: $(TARGET)
 
 $(TARGET): $(OBJS)
-	$(CC) -o $@ $^ -L./ -lsys
+	$(CC) -o $@ $^ $(LDFLAGS)
 
 %.o: %.c
 	@$(CC) $(CFLAGS) -c $< -o $@
@@ -29,8 +31,8 @@ $(TARGET): $(OBJS)
 
 clean:
 	@for obj in $(OBJS) $(TARGET); do \
-    		rm -f $$obj && echo "CLEAN $$obj"; \
-    	done
+		rm -f $$obj && echo "CLEAN $$obj"; \
+	done
 	@echo "\nDone."
 
 .PHONY: all clean
