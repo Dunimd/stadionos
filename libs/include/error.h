@@ -59,7 +59,7 @@
 #define ENOSYS          38
 #define ENOTEMPTY       39
 #define ELOOP           40
-#define EWOULDBLOCK     11
+#define EWOULDBLOCK     41
 #define ENOMSG          42
 #define EIDRM           43
 #define ECHRNG          44
@@ -76,7 +76,7 @@
 #define ENOANO          55
 #define EBADRQC         56
 #define EBADSLT         57
-#define EDEADLOCK       35
+#define EDEADLOCK       58
 #define EBFONT          59
 #define ENOSTR          60
 #define ENODATA         61
@@ -148,8 +148,14 @@
 #define EKEYEXPIRED     127
 #define EKEYREVOKED     128
 #define EKEYREJECTED    129
+#define EOWNERDEAD      130
+#define ENOTRECOVERABLE 131
+#define RETAIN1         132
+#define RETAIN2         133
+#define RETAIN3         134
+#define RETAIN4         135
 
-static _Thread_local int errno = 0;
+static _Thread_local int error = 0;
 
 int  Sgetr(void);
 void Ssetr(int err);

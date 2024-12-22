@@ -15,7 +15,7 @@
 #include "test.h"
 
 void test_math() {
-    Sprint("acos(0) = %f\n", Sacos(0)); // 结果应为 π/2  
+    Sprint("acos(0) = %f\n", Scos(0)); // 结果应为 π/2
     Sprint("asin(0) = %f\n", Sasin(0)); // 结果应为 0  
     Sprint("atan(1) = %f\n", Satan(1)); // 结果应为 π/4  
     Sprint("atan2(1, 1) = %f\n", Satan2(1, 1)); // 结果应为 π/4  

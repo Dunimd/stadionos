@@ -12,7 +12,7 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#include "math.h"
+#include "../include/math.h"
 
 double Slog10(double x) {  
     return Slog(x) / Slog(10);  

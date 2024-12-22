@@ -12,7 +12,7 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#include "math.h"
+#include "../include/math.h"
 
 double Spow(double x, double y) {  
     if (x < 0 && (y - (int)y) != 0) {  

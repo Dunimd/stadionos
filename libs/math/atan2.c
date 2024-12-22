@@ -12,13 +12,13 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#include "math.h"
+#include "../include/math.h"
 
 double Satan2(double y, double x) {
     if (x > 0) {
         return Satan(y / x);
     } else if (x < 0 && y >= 0) {
-        return Stan(y / x) + M_PI;
+        return Stanh(y / x) + M_PI;
     } else if (x < 0 && y < 0) {
         return Satan(y / x) - M_PI;
     } else if (y > 0) {

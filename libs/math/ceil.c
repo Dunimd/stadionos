@@ -12,7 +12,7 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#include "math.h"
+#include "../include/math.h"
 
 double Sceil(double x) {  
     return (double)((int)(x + 1) - (x < (int)x ? 1 : 0));  

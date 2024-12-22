@@ -12,7 +12,7 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#include "math.h"
+#include "../include/math.h"
 
 double Sabsolute(double x) {
     return (x < 0) ? -x : x;

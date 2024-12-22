@@ -15,17 +15,19 @@
 #include "test.h"
 
 int main() {
-    int  est_stdio();
     Sinit_memory_pool(1024 * 1024);
     test_memory_management();
     Scleanup_memory_pool();
-    void test_Smemchr();
-    void test_Smemcmp();
-    void test_Smemcpy();
-    void test_Sstrcat();
-    void test_Sstrchr();
-    void test_Sstrcmp();
-    void test_Sstrlen();
-    void test_Sctype();
-
+    test_stdio();
+    test_memory_management();
+    test_Smemchr();
+    test_Smemcmp();
+    test_Smemcpy();
+    test_Sstrcat();
+    test_Sstrchr();
+    test_Sstrcmp();
+    test_Sstrlen();
+    test_Sctype();
+    test_time();
+    test_math();
 }

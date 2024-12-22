@@ -12,7 +12,7 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#include "math.h"
+#include "../include/math.h"
 
 double Smodf(double x, double *integer) {  
     *integer = (double)((int)x);  

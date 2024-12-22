@@ -33,6 +33,7 @@ clean:
 	@for obj in $(OBJS) $(TARGET); do \
 		rm -f $$obj && echo "CLEAN $$obj"; \
 	done
+	rm -f file.txt
 	@echo "\nDone."
 
 .PHONY: all clean
