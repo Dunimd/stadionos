@@ -63,4 +63,4 @@ extern int error_one_per_line;
 }
 #endif
 
-#endif /* error.h */
+#endif /* errorr.h */

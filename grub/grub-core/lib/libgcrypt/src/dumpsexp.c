@@ -22,7 +22,7 @@
 #include <assert.h>
 #include <stdarg.h>
 #include <errno.h>
-/* For a native WindowsCE binary we need to include gpg-error.h to
+/* For a native WindowsCE binary we need to include gpg-errorr.h to
    provide a replacement for strerror.  */
 #ifdef __MINGW32CE__
 # include <gpg-error.h>

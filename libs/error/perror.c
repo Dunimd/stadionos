@@ -12,7 +12,7 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#include "../include/error.h"
+#include "../include/errorr.h"
 
 void Sperror(const char *s) {
     Sprint("%s: ", s);

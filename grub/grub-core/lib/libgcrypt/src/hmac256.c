@@ -56,7 +56,7 @@
 # include <fcntl.h> /* We need setmode().  */
 #endif
 
-/* For a native WindowsCE binary we need to include gpg-error.h to
+/* For a native WindowsCE binary we need to include gpg-errorr.h to
    provide a replacement for strerror.  In other cases we need a
    replacement macro for gpg_err_set_errno.  */
 #ifdef __MINGW32CE__

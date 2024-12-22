@@ -12,8 +12,8 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#ifndef LIBS_ERROR_H
-#define LIBS_ERROR_H
+#ifndef LIBS_ERRORR_H
+#define LIBS_ERRORR_H
 
 #include "print.h"
 #include <pthread.h>
@@ -162,4 +162,4 @@ void Ssetr(int err);
 void Sperror(const char *s);
 void Spperror(int err);
 
-#endif //LIBS_ERROR_H
+#endif //LIBS_ERRORR_H

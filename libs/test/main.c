@@ -30,4 +30,5 @@ int main() {
     test_Sctype();
     test_time();
     test_math();
+    test_error();
 }

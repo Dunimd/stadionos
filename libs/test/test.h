@@ -21,6 +21,7 @@
 #include "./fsd.h"
 #include "./time.h"
 #include "./math.h"
+#include "./errorr.h"
 #include <stdio.h>
 #include <fcntl.h>
 #include <unistd.h>
@@ -41,5 +42,6 @@ void test_Sstrlen();
 void test_Sctype();
 void test_time();
 void test_math();
+int  test_error();
 
 #endif //LIBS_TEST_H
