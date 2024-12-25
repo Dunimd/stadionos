@@ -44,8 +44,8 @@ int test_fs() {
     }
 
     if (Srmdir(dir_name) == -1) {
-        Sperror("Failed to remove directory");
-        return ENOTEMPTY;
+      Sperror("Failed to remove directory");
+      return ENOTEMPTY;
     }
 
     Sprint("Directory operations completed successfully.\n");

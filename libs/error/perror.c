@@ -411,6 +411,9 @@ void Spperror(int err) {
         case ENOTRECOVERABLE:
             Sprint("State not recoverable");
             break;
+	case BERROR:
+	    exit(1);
+	    break;
         case RETAIN1:
             Sprint("Retain error");
             break;
@@ -418,9 +421,6 @@ void Spperror(int err) {
             Sprint("Retain error");
             break;
         case RETAIN3:
-            Sprint("Retain error");
-            break;
-        case RETAIN4:
             Sprint("Retain error");
             break;
         default:

@@ -14,7 +14,7 @@
 
 #include "test.h"
 
-int test_error() {
+void test_errorr() {
     Ssetr(EPERM);
     int err = Sgetr();
     if (err == EPERM) {
@@ -24,11 +24,10 @@ int test_error() {
     }
 
     Sperror("Custom error message: ");
-    char *customErrMsg = "Operation not permitted";
+    char *customErrMsg = "Operation not permitted\n";
     Sperror(customErrMsg);
 
-    Spperror(EPERM);
-    Spperror(RETAIN1);
-
-    return 0;
+    Ssetr(BERROR);
+    Sperror("Goodbay,world!\n");
 }
+

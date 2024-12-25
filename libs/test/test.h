@@ -42,7 +42,7 @@ void test_Sstrlen();
 void test_Sctype();
 void test_time();
 void test_math();
-int  test_error();
-int test_fs();
+void test_errorr();
+int  test_fs();
 
 #endif //LIBS_TEST_H

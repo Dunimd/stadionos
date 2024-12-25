@@ -17,6 +17,7 @@
 
 #include "print.h"
 #include <pthread.h>
+#include <stdlib.h>
 
 #define SUCCESS         0
 #define EPERM           1
@@ -158,10 +159,10 @@
 #define EKEYREJECTED    129
 #define EOWNERDEAD      130
 #define ENOTRECOVERABLE 131
-#define RETAIN1         132
-#define RETAIN2         133
-#define RETAIN3         134
-#define RETAIN4         135
+#define BERROR          132
+#define RETAIN1         133
+#define RETAIN2         134
+#define RETAIN3         135
 
 static _Thread_local int error = 0;
 

@@ -15,7 +15,7 @@
 #include "../include/fsd.h"
 
 TDIR *Sopendir(const char *name) {
-    TDIR *dir = (TDIR *)syscall(SYS_mmap, 0, sizeof(TDIR), PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    TDIR *dir = (TDIR *)syscall(SYS_mmap2, 0, sizeof(TDIR), PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (!dir) {
         return NULL;
     }

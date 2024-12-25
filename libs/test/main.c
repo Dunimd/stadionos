@@ -60,10 +60,6 @@ int main() {
     test_math();  
     Sprint("Math Test Completed.\n\n");  
 
-    Sprint("Testing Error...\n");  
-    test_error();  
-    Sprint("Error Test Completed.\n\n");  
-
     Sprint("Testing Filesystem...\n");  
     test_fs();  
     Sprint("Filesystem Test Completed.\n\n");  
@@ -79,5 +75,9 @@ int main() {
     Sprint("Testing Memory Management Again...\n");
     test_memory_management();
     Sprint("Memory Management Test Completed.\n\n");
+    
+    Sprint("Testing Errorr...\n");
+    test_errorr();
+
     return 0;  
 }
