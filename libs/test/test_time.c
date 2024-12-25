@@ -18,10 +18,10 @@ void test_time() {
     time_t current_time;
     Stime(&current_time);
 
-    printf("当前时间: %s\n", Sctime(&current_time));
+    printf("Current time: %s\n", Sctime(&current_time));
 
     struct Ttm *tm_info = Slocaltime(&current_time);
     char buffer[32];
     Sstrftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M:%S", tm_info);
-    printf("格式化时间: %s\n", buffer);
+    printf("Formatting time: %s\n", buffer);
 }

@@ -15,5 +15,29 @@
 #include "../include/math.h"
 
 double Satan(double x) {
-    return Satan2(x, 1.0);
+    if (x == 0) {
+        return NAN;
+    }
+    return SAtan(x);
+}
+
+double SAtan(double x) {
+    if (x > 1.0) {
+        return M_PI / 2 - SAtan(1.0 / x);
+    }
+    if (x < -1.0) {
+        return -M_PI / 2 - SAtan(1.0 / x);
+    }
+
+    double result = 0.0;
+    double term = x;
+    int n = 1;
+
+    while (term != 0.0) {
+        result += term;
+        n += 2;
+        term *= -x * x / (n * (n - 1));
+    }
+
+    return result;
 }

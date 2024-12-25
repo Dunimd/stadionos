@@ -59,5 +59,7 @@ double Ssin(double x);
 double Ssinh(double x);
 double Ssqrt(double x);
 double Stanh(double x);
+double SAtan(double x);
+double SAtan2(double y, double x);
 
 #endif //LIBS_MATH_H

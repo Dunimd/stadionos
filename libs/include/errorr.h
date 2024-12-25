@@ -59,7 +59,11 @@
 #define ENOSYS          38
 #define ENOTEMPTY       39
 #define ELOOP           40
+
+#ifndef EWOULDBLOCK
 #define EWOULDBLOCK     41
+#endif
+
 #define ENOMSG          42
 #define EIDRM           43
 #define ECHRNG          44
@@ -76,7 +80,11 @@
 #define ENOANO          55
 #define EBADRQC         56
 #define EBADSLT         57
+
+#ifndef EDEADLOCK
 #define EDEADLOCK       58
+#endif
+
 #define EBFONT          59
 #define ENOSTR          60
 #define ENODATA         61

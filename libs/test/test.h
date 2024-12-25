@@ -30,7 +30,7 @@
 #include <string.h>
 #include <assert.h>
 
-int  test_stdio();
+void test_stdio();
 void test_memory_management();
 void test_Smemchr();
 void test_Smemcmp();
@@ -43,5 +43,6 @@ void test_Sctype();
 void test_time();
 void test_math();
 int  test_error();
+int test_fs();
 
 #endif //LIBS_TEST_H

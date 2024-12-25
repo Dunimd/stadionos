@@ -15,10 +15,13 @@
 #ifndef LIBS_FSD_H
 #define LIBS_FSD_H
 
+#include <stdint.h>
 #include <string.h>
-#include <fcntl.h> 
+#include <fcntl.h>
 #include <unistd.h>
+#include <sys/types.h>
 #include <sys/syscall.h>
+#include <sys/mman.h>
 
 typedef struct
 {
@@ -33,9 +36,27 @@ typedef struct
 	short 			token;
 }TFILE;
 
+typedef struct {
+	int fd;
+	char buf[1024];
+	int pos;
+} TDIR;
+
+struct linux_dirent {
+	uint64_t d_ino;
+	uint64_t d_offset;
+	unsigned short d_reclen;
+	char d_name[];
+};
+
 ssize_t Sread(int fd, void *buf, size_t count);
 ssize_t Sopen(const char *pathname, int flags, mode_t mode);
 ssize_t Swrite(int fd, const void *buf, size_t count);
-int Sclose(int fd);
+int 	Sclose(int fd);
+int 	Smkdir(const char *path, mode_t mode);
+int 	Srmdir(const char *path);
+TDIR   *Sopendir(const char *name);
+struct  linux_dirent *Sreaddir(TDIR *dirp);
+int 	Sclosedir(TDIR *dirp);
 
 #endif //LIBS_FSD_H

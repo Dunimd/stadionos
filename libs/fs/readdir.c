@@ -1,0 +1,33 @@
+/*
+ * Copyright (c) 2024 Wenze Wei
+ *
+ * This file is part of GenesisOS.
+ *
+ * This Source Code Form is subject to the terms of the GNU General Public License, v. 2.0.
+ * You can obtain a copy of the GPL at
+ * https://www.gnu.org/licenses/old-licenses/gpl-2.0.html.
+ *
+ * Software distributed under the License is distributed on an "AS IS" basis,
+ * WITHOUT WARRANTY OF ANY KIND, either express or implied. See the License for
+ * the specific language governing rights and limitations under the License.
+ */
+
+#include "../include/fsd.h"
+
+struct linux_dirent *Sreaddir(TDIR *dirp) {
+    int bytes = syscall(SYS_getdents, dirp->fd, dirp->buf, sizeof(dirp->buf));
+    if (bytes <= 0) return NULL;
+
+    struct linux_dirent *entry;
+    int offset = 0;
+
+    while (offset < bytes) {
+        entry = (struct linux_dirent *)(dirp->buf + offset);
+        offset += entry->d_reclen;
+        if (entry->d_ino != 0) {
+            return entry;
+        }
+    }
+
+    return NULL;
+}

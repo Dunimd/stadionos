@@ -15,16 +15,31 @@
 #include "../include/math.h"
 
 double Satan2(double y, double x) {
+    if (x == 0) {
+        if (y > 0) {
+            return M_PI / 2;
+        } else if (y < 0) {
+            return -M_PI / 2;
+        } else {
+            return NAN;
+        }
+    }
+
+    return SAtan2(y, x);
+}
+
+double SAtan2(double y, double x) {
     if (x > 0) {
-        return Satan(y / x);
+        return SAtan(y / x);
     } else if (x < 0 && y >= 0) {
-        return Stanh(y / x) + M_PI;
+        return SAtan(y / x) + M_PI;
     } else if (x < 0 && y < 0) {
-        return Satan(y / x) - M_PI;
-    } else if (y > 0) {
+        return SAtan(y / x) - M_PI;
+    } else if (x == 0 && y > 0) {
         return M_PI / 2;
-    } else if (y < 0) {
+    } else if (x == 0 && y < 0) {
         return -M_PI / 2;
     }
+
     return NAN;
 }

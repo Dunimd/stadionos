@@ -19,6 +19,7 @@ STRING_DIR = string
 TIME_DIR   = time
 MATH_DIR   = math
 ERROR_DIR  = error
+FS_DIR     = fs
 
 MALLOC_SRCS = $(wildcard $(MALLOC_DIR)/*.c)
 STDIO_SRCS  = $(wildcard $(STDIO_DIR)/*.c)
@@ -26,8 +27,9 @@ STRING_SRCS = $(wildcard $(STRING_DIR)/*.c)
 TIME_SRCS   = $(wildcard $(TIME_DIR)/*.c)
 ERROR_SRCS  = $(wildcard $(ERROR_DIR)/*.c)
 MATH_SRCS   = $(wildcard $(MATH_DIR)/*.c)
+FS_SRCS     = $(wildcard $(FS_DIR)/*.c)
 
-SRCS = $(MALLOC_SRCS) $(STDIO_SRCS) $(STRING_SRCS) $(TIME_SRCS) $(ERROR_SRCS) $(MATH_SRCS)
+SRCS = $(MALLOC_SRCS) $(STDIO_SRCS) $(STRING_SRCS) $(TIME_SRCS) $(ERROR_SRCS) $(MATH_SRCS) $(FS_SRCS)
 OBJS = $(SRCS:.c=.o)
 
 TARGET = libsys.a
