@@ -14,12 +14,6 @@
 
 #include "../include/fsd.h"
 
-#ifdef __x86_64__
-    #define SYS_MMAP SYS_mmap
-#else
-    #define SYS_MMAP SYS_mmap2
-#endif
-
 TDIR *Sopendir(const char *name) {
     TDIR *dir = (TDIR *)syscall(SYS_mmap, 0, sizeof(TDIR), PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (!dir) {

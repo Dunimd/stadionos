@@ -28,6 +28,6 @@ void test_errorr() {
     Sperror(customErrMsg);
 
     Ssetr(BERROR);
-    Sperror("Goodbay,world!\n");
+    Sperror("\nGoodbay,world!\n");
 }
 

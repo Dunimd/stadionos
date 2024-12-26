@@ -23,17 +23,23 @@
 #include <sys/syscall.h>
 #include <sys/mman.h>
 
+#ifdef __x86_64__
+	#define SYS_mmap SYS_mmap
+#else 
+	#define SYS_mmap SYS_mmap2
+#endif
+
 typedef struct
 {
-	short 			level;
-	unsigned 		flags;
-	char 			fd;
+	short 		level;
+	unsigned 	flags;
+	char 		fd;
 	unsigned char 	hold;
-	short 			bsize;
+	short 		bsize;
 	unsigned char 	*buffer;
 	unsigned char 	*curp;
-	unsigned 		istemp;
-	short 			token;
+	unsigned 	istemp;
+	short 		token;
 }TFILE;
 
 typedef struct {
