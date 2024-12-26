@@ -14,20 +14,31 @@
 
 #include "../include/time.h"
 
+#include "../include/time.h"
+
 struct Ttm *Slocaltime(const time_t *timer) {
     static struct Ttm tm_info;
     time_t seconds = *timer;
 
     int year = 1970;
+    int days_in_year;
+
     while (seconds >= 365 * 86400) {
-        seconds -= 365 * 86400;
+        days_in_year = (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)) ? 366 : 365;
+        seconds -= days_in_year * 86400;
         year++;
     }
 
     tm_info.tm_year = year - 1900;
+
+    int month_lengths[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    if ((year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)) {
+        month_lengths[1] = 29;
+    }
+
     tm_info.tm_mon = 0;
-    while (seconds >= 30 * 86400) {
-        seconds -= 30 * 86400;
+    while (seconds >= month_lengths[tm_info.tm_mon] * 86400) {
+        seconds -= month_lengths[tm_info.tm_mon] * 86400;
         tm_info.tm_mon++;
     }
 
@@ -39,7 +50,7 @@ struct Ttm *Slocaltime(const time_t *timer) {
     tm_info.tm_min = seconds / 60;
     tm_info.tm_sec = seconds % 60;
 
-    tm_info.tm_wday = (tm_info.tm_year + (tm_info.tm_year / 4) - (tm_info.tm_year / 100) + (tm_info.tm_year / 400)) % 7;
+    tm_info.tm_wday = (tm_info.tm_year + (tm_info.tm_year / 4) - (tm_info.tm_year / 100) + (tm_info.tm_year / 400) + (tm_info.tm_mon + 1) * 31 / 12) % 7;
     tm_info.tm_yday = (tm_info.tm_year * 365 + (tm_info.tm_year / 4) - (tm_info.tm_year / 100) + (tm_info.tm_year / 400) + tm_info.tm_mday - 1);
 
     tm_info.tm_isdst = 0;

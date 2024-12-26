@@ -16,7 +16,7 @@
 
 int main() {
 
-    Sprint("\n\nTesting Standard I/O...\n");
+    Sprint("\nTesting Standard I/O...\n");
     test_stdio();  
     Sprint("Standard I/O Test Completed.\n\n");  
 

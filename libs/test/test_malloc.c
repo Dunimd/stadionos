@@ -15,23 +15,23 @@
 #include "test.h"
 
 void test_memory_management() {
-    printf("Testing Memory Management...\n");
+    Sprint("Testing Memory Management...\n");
 
     void *p1 = Smalloc(100);
-    if (p1) printf("Successfully allocated 100 bytes.\n");
+    if (p1) Sprint("Successfully allocated 100 bytes.\n");
     void *p2 = Smalloc(200);
-    if (p2) printf("Successfully allocated 200 bytes.\n");
+    if (p2) Sprint("Successfully allocated 200 bytes.\n");
 
     Sfree(p1);
-    printf("Release 100 bytes.\n");
+    Sprint("Release 100 bytes.\n");
 
     void *p3 = Srealloc(p2, 300);
-    if (p3) printf("Reassignment to 300 bytes successful.\n");
+    if (p3) Sprint("Reassignment to 300 bytes successful.\n");
 
     void *p4 = Scalloc(5, 20);
-    if (p4) printf("Successfully allocated 5 20 bytes (cleared).\n");
+    if (p4) Sprint("Successfully allocated 5 20 bytes (cleared).\n");
 
     Sfree(p3);
     Sfree(p4);
-    printf("Release all allocated memory.\n");
+    Sprint("Release all allocated memory.\n");
 }

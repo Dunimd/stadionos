@@ -18,10 +18,19 @@ void test_time() {
     time_t current_time;
     Stime(&current_time);
 
-    printf("Current time: %s\n", Sctime(&current_time));
+    Sprint("Current time: %s\n", Sctime(&current_time));
 
     struct Ttm *tm_info = Slocaltime(&current_time);
     char buffer[32];
     Sstrftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M:%S", tm_info);
-    printf("Formatting time: %s\n", buffer);
+    Sprint("Formatting time: %s\n", buffer);
+    
+    time_t now = Stime(NULL);
+    struct Ttm *local_time = Slocaltime(&now);  
+    
+    Sprint("Local time: %04d-%02d-%02d %02d:%02d:%02d\n",   
+           local_time->tm_year + 1900, local_time->tm_mon + 1, local_time->tm_mday,  
+           local_time->tm_hour, local_time->tm_min, local_time->tm_sec);  
+    
+    Sfree(local_time);
 }

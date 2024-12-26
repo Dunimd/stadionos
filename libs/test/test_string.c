@@ -16,17 +16,17 @@
 
 void test_Smemchr() {
     const char *s = "Hello, World!";
-    printf("String s: %s\n", s);
-    printf("Length of s: %zu\n", Sstrlen(s));
+    Sprint("String s: %s\n", s);
+    Sprint("Length of s: %zu\n", Sstrlen(s));
     char *result = Smemchr(s, 'W', Sstrlen(s));
-    printf("Result of Smemchr: %p, Expected: %p\n", (void*)result, (void*)(s + 7));
+    Sprint("Result of Smemchr: %p, Expected: %p\n", (void*)result, (void*)(s + 7));
     assert(result == s + 7);
 
     result = Smemchr(s, 'x', Sstrlen(s));
-    printf("Result of Smemchr for 'x': %p\n", (void*)result);
+    Sprint("Result of Smemchr for 'x': %p\n", (void*)result);
     assert(result == NULL);
 
-    printf("Smemchr tests passed.\n");
+    Sprint("Smemchr tests passed.\n");
 }
 
 void test_Smemcmp() {  
@@ -37,7 +37,7 @@ void test_Smemcmp() {
     assert(Smemcmp(s1, s2, 5) == 0);  
     assert(Smemcmp(s1, s3, 5) < 0);  
     
-    printf("Smemcmp tests passed.\n");  
+    Sprint("Smemcmp tests passed.\n");
 }  
 
 void test_Smemcpy() {  
@@ -45,7 +45,7 @@ void test_Smemcpy() {
     Smemcpy(dest, "Hello", 6);
     assert(Sstrcmp(dest, "Hello") == 0);
     
-    printf("Smemcpy tests passed.\n");  
+    Sprint("Smemcpy tests passed.\n");
 }  
 
 void test_Sstrcat() {  
@@ -53,7 +53,7 @@ void test_Sstrcat() {
     Sstrcat(dest, ", World!");  
     assert(Sstrcmp(dest, "Hello, World!") == 0);
     
-    printf("Sstrcat tests passed.\n");  
+    Sprint("Sstrcat tests passed.\n");
 }  
 
 void test_Sstrchr() {  
@@ -64,7 +64,7 @@ void test_Sstrchr() {
     result = Sstrchr(s, 'x');  
     assert(result == NULL);  
     
-    printf("Sstrchr tests passed.\n");  
+    Sprint("Sstrchr tests passed.\n");
 }  
 
 void test_Sstrcmp() {  
@@ -75,22 +75,21 @@ void test_Sstrcmp() {
     assert(Sstrcmp(s1, s2) == 0);  
     assert(Sstrcmp(s1, s3) < 0);  
     
-    printf("Sstrcmp tests passed.\n");  
+    Sprint("Sstrcmp tests passed.\n");
 }  
 
 void test_Sstrlen() {  
     assert(Sstrlen("Hello") == 5);  
     assert(Sstrlen("") == 0);  
     
-    printf("Sstrlen tests passed.\n");  
+    Sprint("Sstrlen tests passed.\n");
 }  
 
 void test_Sctype() {
     char c = 'g';
 
-    printf("isalpha(%c): %d\n", c, Sisalpha(c));
-    printf("isdigit('%c'): %d\n", c, Sisdigit(c));
-    printf("islower('%c'): %d\n", c, Sislower(c));
-    printf("toupper('%c'): %c\n", c, Stoupper(c));
-
+    Sprint("isalpha(%c): %d\n", c, Sisalpha(c));
+    Sprint("isdigit('%c'): %d\n", c, Sisdigit(c));
+    Sprint("islower('%c'): %d\n", c, Sislower(c));
+    Sprint("toupper('%c'): %c\n", c, Stoupper(c));
 }
