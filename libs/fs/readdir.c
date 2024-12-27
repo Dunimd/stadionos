@@ -14,15 +14,15 @@
 
 #include "../include/fsd.h"
 
-struct linux_dirent *Sreaddir(TDIR *dirp) {
+struct Tlinux_dirent *Sreaddir(TDIR *dirp) {
     int bytes = syscall(SYS_getdents, dirp->fd, dirp->buf, sizeof(dirp->buf));
     if (bytes <= 0) return NULL;
 
-    struct linux_dirent *entry;
+    struct Tlinux_dirent *entry;
     int offset = 0;
 
     while (offset < bytes) {
-        entry = (struct linux_dirent *)(dirp->buf + offset);
+        entry = (struct Tlinux_dirent *)(dirp->buf + offset);
         offset += entry->d_reclen;
         if (entry->d_ino != 0) {
             return entry;

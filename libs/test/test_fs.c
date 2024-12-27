@@ -33,7 +33,7 @@ int test_fs() {
         return ENOTDIR;
     }
 
-    struct linux_dirent *entry;
+    struct Tlinux_dirent *entry;
     while ((entry = Sreaddir(dir)) != NULL) {
         Sprint("Found entry: %s\n", entry->d_name);
     }
