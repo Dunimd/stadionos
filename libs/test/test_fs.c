@@ -66,7 +66,7 @@ int test_fs() {
             Sprint("Other\n");
         }
     } else {
-        Sprint("Sstat failed: %s\n", strerror(-Sstat(filename, &file_stat)));
+        Sprint("Sstat failed: %s\n", Sstrerror(-Sstat(filename, &file_stat)));
     }
 
     int dfd = open(filename, O_RDONLY);
@@ -88,7 +88,7 @@ int test_fs() {
             Sprint("Other\n");
         }
     } else {
-        Sprint("Sfstat failed: %s\n", strerror(-Sfstat(dfd, &file_stat)));
+        Sprint("Sfstat failed: %s\n", Sstrerror(-Sfstat(dfd, &file_stat)));
     }
 
     close(dfd);
