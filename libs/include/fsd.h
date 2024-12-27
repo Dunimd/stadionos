@@ -23,6 +23,8 @@
 #include <sys/syscall.h>
 #include <sys/mman.h>
 #include "errorr.h"
+#include "string.h"
+#include "malloc.h"
 
 #ifndef SYS_mmap
 #ifdef __x86_64__
@@ -61,16 +63,18 @@ struct Tlinux_dirent {
     char d_name[];
 };
 
-ssize_t Sread(int fd, void *buf, size_t count);
-ssize_t Sopen(const char *pathname, int flags, mode_t mode);
-ssize_t Swrite(int fd, const void *buf, size_t count);
-int 	Sclose(int fd);
-int 	Smkdir(const char *path, mode_t mode);
-int 	Srmdir(const char *path);
-TDIR   *Sopendir(const char *name);
-struct  Tlinux_dirent *Sreaddir(TDIR *dirp);
-int 	Sclosedir(TDIR *dirp);
-int     Sstat(const char *path, struct stat *buf);
-int     Sfstat(int fd, struct stat *buf);
+ssize_t     Sread(int fd, void *buf, size_t count);
+ssize_t     Sopen(const char *pathname, int flags, mode_t mode);
+ssize_t     Swrite(int fd, const void *buf, size_t count);
+int 	    Sclose(int fd);
+int 	    Smkdir(const char *path, mode_t mode);
+int 	    Srmdir(const char *path);
+TDIR       *Sopendir(const char *name);
+struct      Tlinux_dirent *Sreaddir(TDIR *dirp);
+int 	    Sclosedir(TDIR *dirp);
+int         Sstat(const char *path, struct stat *buf);
+int    	    Sfstat(int fd, struct stat *buf);
+const char* Sbasename(const char* path);
+char*       Sdirname(const char* path);
 
 #endif //LIBS_FSD_H
