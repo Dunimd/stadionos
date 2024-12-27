@@ -14,3 +14,10 @@
 
 #include "../include/fsd.h"
 
+int Sfstat(int fd, struct stat *buf) {
+    long result = syscall(SYS_fstat, fd, buf);
+    if (result == -1) {
+        return -error;
+    }
+    return 0;
+}

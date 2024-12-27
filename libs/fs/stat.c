@@ -15,21 +15,9 @@
 #include "../include/fsd.h"
 
 int Sstat(const char *path, struct stat *buf) {
-    if (!path || !buf) {
-        return -EINVAL;
-    }
-
-    struct Tinode *inode = NULL;
-    for (int i = 0; i < dentry_count; i++) {
-        if (strcmp(root_directory[i].name, path) == 0) {
-            inode = root_directory[i].inode;
-            break;
-        }
-    }
-
-    if (!inode) {
-        return -ENOENT;
-    }
-
-    return Sinode_to_stat(inode, buf);
-}
+    long result = syscall(SYS_stat, path, buf);  
+    if (result == -1) {  
+        return -error;
+    }  
+    return 0;
+}  

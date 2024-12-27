@@ -49,5 +49,49 @@ int test_fs() {
     }
 
     Sprint("Directory operations completed successfully.\n");
-    return SUCCESS;
+
+    struct stat file_stat;
+
+    const char *filename = "file.txt";
+    if (Sstat(filename, &file_stat) == 0) {
+        Sprint("File: %s\n", filename);
+        Sprint("Inode number: %lu\n", file_stat.st_ino);
+        Sprint("File size: %lld bytes\n", (long long)file_stat.st_size);
+        Sprint("File type: ");
+        if (S_ISREG(file_stat.st_mode)) {
+            Sprint("Regular file\n");
+        } else if (S_ISDIR(file_stat.st_mode)) {
+            Sprint("Directory\n");
+        } else {
+            Sprint("Other\n");
+        }
+    } else {
+        Sprint("Sstat failed: %s\n", strerror(-Sstat(filename, &file_stat)));
+    }
+
+    int dfd = open(filename, O_RDONLY);
+    if (dfd == -1) {
+        Sperror("open");
+        exit(EXIT_FAILURE);
+    }
+
+    if (Sfstat(dfd, &file_stat) == 0) {
+        Sprint("fstat on file descriptor %d:\n", dfd);
+        Sprint("Inode number: %lu\n", file_stat.st_ino);
+        Sprint("File size: %lld bytes\n", (long long)file_stat.st_size);
+        Sprint("File type: ");
+        if (S_ISREG(file_stat.st_mode)) {
+            Sprint("Regular file\n");
+        } else if (S_ISDIR(file_stat.st_mode)) {
+            Sprint("Directory\n");
+        } else {
+            Sprint("Other\n");
+        }
+    } else {
+        Sprint("Sfstat failed: %s\n", strerror(-Sfstat(dfd, &file_stat)));
+    }
+
+    close(dfd);
+
+    return 0;
 }
