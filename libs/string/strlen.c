@@ -14,6 +14,12 @@
 
 #include "../include/string.h"
 
+/**
+ * @brief Find the length of a string.
+ *
+ * @param str The string to find the length of.
+ * @return The length of the string.
+ */
 size_t Sstrlen(const char *str) {
     const char *s = str;
     while (*s) s++;

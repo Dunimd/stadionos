@@ -14,18 +14,25 @@
 
 #include "../include/fsd.h"
 
-ssize_t Sopen(const char *file, int flags, mode_t mode)  
-{  
-    if (file == NULL){
+/**
+ * @brief Opens a file.
+ *
+ * This function opens the file 'file' with the given 'flags' and 'mode'.
+ * It performs error checking on 'file' to ensure it is not NULL.
+ *
+ * @param file The path of the file to open.
+ * @param flags The flags for opening the file.
+ * @param mode The permissions for the new file.
+ * @return ssize_t The file descriptor, or -1 on error.
+ */
+ssize_t Sopen(const char *file, int flags, mode_t mode) {
+    if (file == NULL)
         return -1;
-    }
 
     ssize_t fd = syscall(SYS_open, file, flags, mode);  
 
-    if (fd == -1) { 
+    if (fd == -1)
         return -1;
-    }  
-    
+
     return fd;
 }
-

@@ -14,6 +14,15 @@
 
 #include "../include/fsd.h"
 
+/**
+ * @brief Creates a directory.
+ *
+ * This function creates a directory with the given 'path' and 'mode'.
+ *
+ * @param path The path of the directory to create.
+ * @param mode The permissions for the new directory.
+ * @return int 0 on success, or -1 on error.
+ */
 int Smkdir(const char *path, mode_t mode) {
     return syscall(SYS_mkdir, path, mode);
 }

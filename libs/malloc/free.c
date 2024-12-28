@@ -14,10 +14,18 @@
 
 #include "../include/malloc.h"
 
+/**
+ * @brief Frees allocated memory.
+ *
+ * This function frees the memory block pointed to by 'ptr'.
+ * It locks the mutex to ensure thread safety and then marks the block as free.
+ * It also merges adjacent free blocks to reduce fragmentation.
+ *
+ * @param ptr A pointer to the memory block to be freed.
+ */
 void Sfree(void *ptr) {  
-    if (!ptr) {
+    if (!ptr)
         return;
-    }
 
     pthread_mutex_lock(&mutex);
     TBlock *block_to_free = (TBlock *)ptr - 1;

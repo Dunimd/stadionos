@@ -14,15 +14,21 @@
 
 #include "../include/string.h"
 
+/**
+ * @brief Find the first occurrence of any character in a string that is also present in another string.
+ *
+ * @param str1 The string to search.
+ * @param str2 The string containing the characters to search for.
+ * @return A pointer to the first occurrence, or NULL if not found.
+ */
 char *Sstrpbrk(const char *str1, const char *str2) {
     const char *p;  
     while (*str1) {  
         for (p = str2; *p; p++) {  
-            if (*str1 == *p) {  
+            if (*str1 == *p)
                 return (char *)str1;
-            }  
         }  
         str1++;  
     }  
     return NULL;
-}  
+}

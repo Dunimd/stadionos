@@ -14,6 +14,14 @@
 
 #include "../include/string.h"
 
+/**
+ * @brief Copy a memory block, allowing overlapping memory.
+ *
+ * @param dest The destination memory block.
+ * @param src The source memory block.
+ * @param n The number of bytes to copy.
+ * @return A pointer to the destination memory block.
+ */
 void *Smemmove(void *dest, const void *src, size_t n) {
     char *d = dest;  
     const char *s = src;  
@@ -30,4 +38,4 @@ void *Smemmove(void *dest, const void *src, size_t n) {
         }  
     }  
     return dest;  
-} 
+}

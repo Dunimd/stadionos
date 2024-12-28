@@ -14,9 +14,19 @@
 
 #include "../include/math.h"
 
+/**
+ * @brief Calculates the floating-point remainder of a double.
+ *
+ * This function returns the floating-point remainder of the given double values.
+ * It returns NAN if the divisor is 0.
+ *
+ * @param x The dividend double value.
+ * @param y The divisor double value.
+ * @return double The remainder of x/y.
+ */
 double Sfmod(double x, double y) {  
-    if (y == 0) {  
+    if (y == 0)
         return NAN;
-    }  
+
     return x - y * Sfloor(x / y);  
-} 
+}

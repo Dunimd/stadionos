@@ -14,11 +14,30 @@
 
 #include "../include/errorr.h"
 
+/**
+ * @brief Prints an error message with a prefix.
+ *
+ * This function prints a user-defined string followed by a colon and a space,
+ * and then calls Spperror to print the corresponding error message based on
+ * the current error code retrieved by Sgetr().
+ *
+ * @param s The user-defined string to be printed before the error message.
+ */
 void Sperror(const char *s) {
     Sprint("%s: ", s);
     Spperror(Sgetr());
 }
 
+/**
+ * @brief Prints the error message corresponding to an error code.
+ *
+ * This function takes an error code as input and prints the corresponding
+ * error message. It uses a switch statement to match the error code with
+ * the appropriate error message. If the error code does not match any case,
+ * it prints "Unknown error".
+ *
+ * @param err The error code for which the error message is to be printed.
+ */
 void Spperror(int err) {
     switch (err) {
         case EEPERM:

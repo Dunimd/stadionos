@@ -14,6 +14,14 @@
 
 #include "../include/math.h"
 
+/**
+ * @brief Calculates the hyperbolic tangent of a double.
+ *
+ * This function returns the hyperbolic tangent of the given double value.
+ *
+ * @param x The double value.
+ * @return double The hyperbolic tangent of x.
+ */
 double Stanh(double x) {
     return Ssinh(x) / Scosh(x);
 }

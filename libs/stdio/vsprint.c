@@ -95,6 +95,17 @@ static void convert_float(char *buf, double num, int flags, int width, int preci
     *buf = '\0';
 }
 
+/**
+ * @brief Converts formatted input to a plain string.
+ *
+ * This function converts formatted input to a plain string according to the format string.
+ * It supports various format specifiers including integers, floats, strings, and characters.
+ *
+ * @param buf The buffer to store the converted string.
+ * @param fmt The format string.
+ * @param args The argument list.
+ * @return int The length of the converted string.
+ */
 int Svsprint(char *buf, const char *fmt, va_list args) {
     int len, i, flags, field_width, precision, qualifier;
     char *str, *s;

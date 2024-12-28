@@ -16,4 +16,4 @@
 
 char *Sstrerror(int errnum) {
     return "Error message not implemented";
-}  
+}

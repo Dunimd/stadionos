@@ -14,6 +14,14 @@
 
 #include "../include/fsd.h"
 
+/**
+ * @brief Removes a directory.
+ *
+ * This function removes the directory 'path'.
+ *
+ * @param path The path of the directory to remove.
+ * @return int 0 on success, or -1 on error.
+ */
 int Srmdir(const char *path) {
     return syscall(SYS_rmdir, path);
 }

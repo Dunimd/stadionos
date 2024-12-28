@@ -14,6 +14,14 @@
 
 #include "../include/string.h"
 
+/**
+ * @brief Fill a memory block with a specific value.
+ *
+ * @param str The memory block to fill.
+ * @param c The value to fill with.
+ * @param n The number of bytes to fill.
+ * @return A pointer to the memory block.
+ */
 void *Smemset(void *str, int c, size_t n) {
     unsigned char *p = str;
     while (n--) {

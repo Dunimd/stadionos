@@ -14,10 +14,19 @@
 
 #include "../include/fsd.h"
 
-int Sclose(int fd)  
-{  
+
+/**
+ * @brief Closes a file descriptor.
+ *
+ * This function closes the file descriptor 'fd'.
+ * It performs error checking on 'fd' to ensure it is valid.
+ *
+ * @param fd The file descriptor to close.
+ * @return int 0 on success, or -1 on error.
+ */
+int Sclose(int fd) {
     if (fd < 0)
       return -1;
       
     return syscall(SYS_close, fd);  
-} 
+}

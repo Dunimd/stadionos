@@ -14,6 +14,14 @@
 
 #include "../include/math.h"
 
+/**
+ * @brief Calculates the hyperbolic cosine of a double.
+ *
+ * This function returns the hyperbolic cosine of the given double value.
+ *
+ * @param x The double value.
+ * @return double The hyperbolic cosine of x.
+ */
 double Scosh(double x) {
- return (Sexp(x) + Sexp(-x)) / 2.0;
+    return (Sexp(x) + Sexp(-x)) / 2.0;
 }

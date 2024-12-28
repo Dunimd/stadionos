@@ -14,8 +14,12 @@
 
 #include "../include/time.h"
 
-#include "../include/time.h"
-
+/**
+ * @brief Convert a time_t value to a broken-down time structure based on local time.
+ *
+ * @param timer Pointer to a time_t value to convert.
+ * @return A pointer to a Ttm structure containing the converted time.
+ */
 struct Ttm *Slocaltime(const time_t *timer) {
     static struct Ttm tm_info;
     time_t seconds = *timer;

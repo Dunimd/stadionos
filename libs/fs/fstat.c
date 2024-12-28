@@ -14,10 +14,20 @@
 
 #include "../include/fsd.h"
 
+/**
+ * @brief Gets file status.
+ *
+ * This function retrieves the status of the file descriptor 'fd' and stores it in 'buf'.
+ *
+ * @param fd The file descriptor.
+ * @param buf The buffer to store the file status.
+ * @return int 0 on success, or -1 on error.
+ */
 int Sfstat(int fd, struct stat *buf) {
     long result = syscall(SYS_fstat, fd, buf);
-    if (result == -1) {
+
+    if (result == -1)
         return -error;
-    }
+
     return 0;
 }

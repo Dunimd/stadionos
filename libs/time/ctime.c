@@ -14,6 +14,12 @@
 
 #include "../include/time.h"
 
+/**
+ * @brief Convert a time_t value to a string representing the local time.
+ *
+ * @param timer Pointer to a time_t value to convert.
+ * @return A pointer to a string representing the time in the format "Day Mon DD HH:MM:SS YYYY".
+ */
 char *Sctime(const time_t *timer) {
     return Sasctime(Slocaltime(timer));
 }

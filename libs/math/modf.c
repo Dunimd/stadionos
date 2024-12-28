@@ -14,7 +14,16 @@
 
 #include "../include/math.h"
 
+/**
+ * @brief Splits a double into its integer and fractional parts.
+ *
+ * This function splits the given double value into its integer and fractional parts.
+ *
+ * @param x The double value to split.
+ * @param integer A pointer to store the integer part.
+ * @return double The fractional part of x.
+ */
 double Smodf(double x, double *integer) {  
     *integer = (double)((int)x);  
     return x - *integer;  
-}  
+}

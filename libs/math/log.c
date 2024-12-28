@@ -14,10 +14,18 @@
 
 #include "../include/math.h"
 
+/**
+ * @brief Calculates the natural logarithm of a double.
+ *
+ * This function returns the natural logarithm of the given double value.
+ * It returns NAN if the input value is less than or equal to 0.
+ *
+ * @param x The double value.
+ * @return double The natural logarithm of x.
+ */
 double Slog(double x) {  
-    if (x <= 0) {  
+    if (x <= 0)
         return NAN;
-    }  
 
     double result = 0.0;  
     double term;  
@@ -33,4 +41,4 @@ double Slog(double x) {
         n += 2;  
     }  
     return 2 * result;  
-} 
+}

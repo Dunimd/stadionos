@@ -14,6 +14,14 @@
 
 #include "../include/math.h"
 
+/**
+ * @brief Calculates the hyperbolic sine of a double.
+ *
+ * This function returns the hyperbolic sine of the given double value.
+ *
+ * @param x The double value.
+ * @return double The hyperbolic sine of x.
+ */
 double Ssinh(double x) {
     return (Sexp(x) - Sexp(-x)) / 2.0;
 }

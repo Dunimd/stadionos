@@ -14,6 +14,16 @@
 
 #include "../include/math.h"
 
+/**
+ * @brief Calculates the inverse tangent of two doubles.
+ *
+ * This function returns the inverse tangent of the given double values.
+ * It handles special cases where the input values are 0 or outside the range.
+ *
+ * @param y The numerator double value.
+ * @param x The denominator double value.
+ * @return double The inverse tangent of y/x.
+ */
 double Satan2(double y, double x) {
     if (x == 0) {
         if (y > 0) {
@@ -28,6 +38,16 @@ double Satan2(double y, double x) {
     return SAtan2(y, x);
 }
 
+/**
+ * @brief Calculates the inverse tangent of two doubles using a series expansion.
+ *
+ * This function returns the inverse tangent of the given double values using a series expansion.
+ * It handles special cases where the input values are 0 or outside the range.
+ *
+ * @param y The numerator double value.
+ * @param x The denominator double value.
+ * @return double The inverse tangent of y/x.
+ */
 double SAtan2(double y, double x) {
     if (x > 0) {
         return SAtan(y / x);

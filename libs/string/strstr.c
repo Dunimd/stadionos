@@ -14,6 +14,13 @@
 
 #include "../include/string.h"
 
+/**
+ * @brief Find the first occurrence of a substring in a string.
+ *
+ * @param haystack The string to search in.
+ * @param needle The substring to search for.
+ * @return A pointer to the first occurrence of needle, or NULL if not found.
+ */
 char *Sstrstr(const char *haystack, const char *needle) {
     if (!*needle) return (char *)haystack;
 
@@ -29,4 +36,4 @@ char *Sstrstr(const char *haystack, const char *needle) {
         haystack++;  
     }  
     return NULL;
-}  
+}

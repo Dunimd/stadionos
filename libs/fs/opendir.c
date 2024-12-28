@@ -14,11 +14,19 @@
 
 #include "../include/fsd.h"
 
+/**
+ * @brief Opens a directory.
+ *
+ * This function opens the directory 'name' and returns a directory stream.
+ *
+ * @param name The name of the directory to open.
+ * @return TDIR* The directory stream, or NULL on error.
+ */
 TDIR *Sopendir(const char *name) {
     TDIR *dir = (TDIR *)syscall(SYS_mmap, 0, sizeof(TDIR), PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-    if (!dir) {
+
+    if (!dir)
         return NULL;
-    }
 
     dir->fd = syscall(SYS_open, name, O_RDONLY | O_DIRECTORY);
     if (dir->fd < 0) {

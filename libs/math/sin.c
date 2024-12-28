@@ -14,6 +14,15 @@
 
 #include "../include/math.h"
 
+/**
+ * @brief Calculates the sine of a double using a series expansion.
+ *
+ * This function returns the sine of the given double value using a series expansion.
+ * It stops when the term is smaller than the defined epsilon.
+ *
+ * @param x The double value.
+ * @return double The sine of x.
+ */
 double Ssin(double x) {
     double result = x;
     double term = x;

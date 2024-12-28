@@ -14,10 +14,18 @@
 
 #include "../include/string.h"
 
+/**
+ * @brief Concatenate two strings.
+ *
+ * @param dest The destination string.
+ * @param src The source string.
+ * @return A pointer to the destination string.
+ */
 char *Sstrcat(char *dest, const char *src) {
     char *original_dest = dest;  
 
     while (*dest) dest++;  
-    while ((*dest++ = *src++));  
+    while ((*dest++ = *src++));
+
     return original_dest;  
-}  
+}

@@ -14,20 +14,37 @@
 
 #include "../include/math.h"
 
+/**
+ * @brief Calculates the inverse tangent of a double.
+ *
+ * This function returns the inverse tangent of the given double value.
+ * It handles special cases where the input is 0 or outside the range [-1, 1].
+ *
+ * @param x The double value.
+ * @return double The inverse tangent of x.
+ */
 double Satan(double x) {
-    if (x == 0) {
+    if (x == 0)
         return NAN;
-    }
+
     return SAtan(x);
 }
 
+/**
+ * @brief Calculates the inverse tangent of a double using a series expansion.
+ *
+ * This function returns the inverse tangent of the given double value using a series expansion.
+ * It handles special cases where the input is greater than 1 or less than -1.
+ *
+ * @param x The double value.
+ * @return double The inverse tangent of x.
+ */
 double SAtan(double x) {
-    if (x > 1.0) {
+    if (x > 1.0)
         return M_PI / 2 - SAtan(1.0 / x);
-    }
-    if (x < -1.0) {
+
+    if (x < -1.0)
         return -M_PI / 2 - SAtan(1.0 / x);
-    }
 
     double result = 0.0;
     double term = x;

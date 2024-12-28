@@ -14,6 +14,14 @@
 
 #include "../include/string.h"
 
+/**
+ * @brief Transform a string into a locale-specific form that can be used for comparison.
+ *
+ * @param dest The destination string buffer.
+ * @param src The source string.
+ * @param n The size of the destination buffer.
+ * @return The length of the transformed string.
+ */
 size_t Sstrxfrm(char *dest, const char *src, size_t n) {
     size_t len = 0;  
 
@@ -22,9 +30,8 @@ size_t Sstrxfrm(char *dest, const char *src, size_t n) {
         len++;  
     }  
     
-    if (n > 0) {  
+    if (n > 0)
         *dest = '\0';
-    }  
     
     while (*src) {
         len++;  

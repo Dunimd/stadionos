@@ -14,18 +14,25 @@
 
 #include "../include/string.h"
 
+/**
+ * @brief Find the length of the initial segment of a string that contains only characters in another string.
+ *
+ * @param str1 The string to search.
+ * @param str2 The string containing the characters to search for.
+ * @return The length of the initial segment.
+ */
 size_t Sstrspn(const char *str1, const char *str2) {
     const char *p;  
     size_t count;  
     for (count = 0; str1[count]; count++) {  
         for (p = str2; *p; p++) {  
-            if (str1[count] == *p) {  
+            if (str1[count] == *p)
                 break;
-            }  
-        }  
-        if (*p == '\0') {  
+        }
+
+        if (*p == '\0')
             return count;
-        }  
-    }  
+    }
+
     return count;
-}  
+}

@@ -14,6 +14,14 @@
 
 #include "../include/math.h"
 
+/**
+ * @brief Calculates the base-10 logarithm of a double.
+ *
+ * This function returns the base-10 logarithm of the given double value.
+ *
+ * @param x The double value.
+ * @return double The base-10 logarithm of x.
+ */
 double Slog10(double x) {  
     return Slog(x) / Slog(10);  
-} 
+}

@@ -14,8 +14,15 @@
   
 #include "../include/malloc.h"
 
-#define ALIGN(size) (((size) + (sizeof(void *) - 1)) & ~(sizeof(void *) - 1))  
-
+/**
+ * @brief Allocates memory.
+ *
+ * This function allocates 'size' bytes of memory, returning a pointer to the allocated block.
+ * The memory is allocated from a memory pool, and if a suitable block is not found, the function will expand the pool.
+ *
+ * @param size The size of the memory block to allocate.
+ * @return void* A pointer to the allocated memory, or NULL on error.
+ */
 void *Smalloc(size_t size) {  
     if (size == 0) {
         return NULL;
@@ -45,22 +52,36 @@ void *Smalloc(size_t size) {
     }
 
     pthread_mutex_unlock(&mutex);
-    errno = ENOMEM;
+    error = EENOMEM;
     return NULL;
 }
 
+/**
+ * @brief Initializes the memory pool.
+ *
+ * This function initializes the memory pool with a block of 'total_size' bytes.
+ *
+ * @param total_size The size of the memory pool.
+ */
 void Sinit_memory_pool(size_t total_size) {
-    head = (TBlock *)malloc(total_size);
+    head = (TBlock *)Smalloc(total_size);
+
     if (!head) {
-        errno = ENOMEM;
+        error = EENOMEM;
         return;
     }
+
     head->size = total_size - sizeof(TBlock);
     head->next = NULL;
     head->free = 1;
 }
 
+/**
+ * @brief Cleans up the memory pool.
+ *
+ * This function frees the memory pool.
+ */
 void Scleanup_memory_pool() {  
-    free(head);
+    Sfree(head);
     head = NULL;
 }

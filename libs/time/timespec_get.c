@@ -14,6 +14,13 @@
 
 #include "../include/time.h"
 
+/**
+ * @brief Get the current time as a timespec structure.
+ *
+ * @param ts Pointer to a timespec structure to store the current time.
+ * @param base The base to use for the timespec (not used in this implementation).
+ * @return The base parameter (not used in this implementation).
+ */
 int Stimespec_get(struct timespec *ts, int base) {
     struct timeval tv;
     gettimeofday(&tv, NULL);

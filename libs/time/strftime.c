@@ -14,6 +14,15 @@
 
 #include "../include/time.h"
 
+/**
+ * @brief Format a time structure into a string according to a given format.
+ *
+ * @param str The buffer to store the formatted time string.
+ * @param maxsize The maximum size of the buffer.
+ * @param format The format string for the time representation.
+ * @param timeptr Pointer to a Ttm structure containing the time to format.
+ * @return The length of the formatted string.
+ */
 size_t Sstrftime(char *str, size_t maxsize, const char *format, const struct Ttm *timeptr) {
     int len = 0;
     len += snprintf(str + len, maxsize - len, "%d-%02d-%02d", 1900 + timeptr->tm_year, timeptr->tm_mon + 1, timeptr->tm_mday);

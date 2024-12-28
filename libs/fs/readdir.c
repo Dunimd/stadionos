@@ -14,6 +14,14 @@
 
 #include "../include/fsd.h"
 
+/**
+ * @brief Reads a directory entry.
+ *
+ * This function reads the next directory entry from 'dirp'.
+ *
+ * @param dirp The directory stream.
+ * @return struct Tlinux_dirent* The directory entry, or NULL on error or end of directory.
+ */
 struct Tlinux_dirent *Sreaddir(TDIR *dirp) {
     int bytes = syscall(SYS_getdents, dirp->fd, dirp->buf, sizeof(dirp->buf));
     if (bytes <= 0) return NULL;

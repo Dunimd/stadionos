@@ -14,7 +14,17 @@
 
 #include "../include/fsd.h"
 
-ssize_t Sread(int fd, void *buf, size_t count)  
+/**
+ * @brief Reads data from a file descriptor.
+ *
+ * This function reads up to 'count' bytes from 'fd' into 'buf'.
+ *
+ * @param fd The file descriptor to read from.
+ * @param buf The buffer to store the read data.
+ * @param count The number of bytes to read.
+ * @return ssize_t The number of bytes read, or -1 on error.
+ */
+ssize_t Sread(int fd, void *buf, size_t count)
 {  
     return syscall(SYS_read, fd, buf, count);  
 }

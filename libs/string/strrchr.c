@@ -14,13 +14,19 @@
 
 #include "../include/string.h"
 
+/**
+ * @brief Find the last occurrence of a character in a string.
+ *
+ * @param str The string to search.
+ * @param c The character to find.
+ * @return A pointer to the last occurrence of c, or NULL if not found.
+ */
 char *Sstrrchr(const char *str, int c) {
     const char *last = NULL;  
     while (*str) {  
-        if (*str == (char)c) {  
+        if (*str == (char)c)
             last = str;
-        }  
         str++;  
     }  
     return (char *)last;
-}  
+}

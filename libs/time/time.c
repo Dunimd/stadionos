@@ -14,11 +14,17 @@
 
 #include "../include/time.h"
 
+/**
+ * @brief Get the current time.
+ *
+ * @param timer Pointer to a time_t variable to store the current time.
+ * @return The current time in seconds since the Epoch.
+ */
 time_t Stime(time_t *timer) {
     struct timeval tv;
     gettimeofday(&tv, NULL);
-    if (timer) {
+    if (timer)
         *timer = tv.tv_sec;
-    }
+
     return tv.tv_sec;
 }

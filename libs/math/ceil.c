@@ -14,6 +14,14 @@
 
 #include "../include/math.h"
 
+/**
+ * @brief Calculates the ceiling of a double.
+ *
+ * This function returns the ceiling of the given double value.
+ *
+ * @param x The double value.
+ * @return double The ceiling of x.
+ */
 double Sceil(double x) {  
     return (double)((int)(x + 1) - (x < (int)x ? 1 : 0));  
-} 
+}

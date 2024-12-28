@@ -14,10 +14,20 @@
 
 #include "../include/fsd.h"
 
+/**
+ * @brief Gets file status.
+ *
+ * This function retrieves the status of the file 'path' and stores it in 'buf'.
+ *
+ * @param path The path of the file.
+ * @param buf The buffer to store the file status.
+ * @return int 0 on success, or -1 on error.
+ */
 int Sstat(const char *path, struct stat *buf) {
-    long result = syscall(SYS_stat, path, buf);  
-    if (result == -1) {  
+    long result = syscall(SYS_stat, path, buf);
+
+    if (result == -1)
         return -error;
-    }  
+
     return 0;
-}  
+}

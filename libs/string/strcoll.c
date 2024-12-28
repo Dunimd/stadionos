@@ -14,6 +14,13 @@
 
 #include "../include/string.h"
 
+/**
+ * @brief Compare two strings using locale-specific rules.
+ *
+ * @param str1 The first string.
+ * @param str2 The second string.
+ * @return An integer less than, equal to, or greater than zero if str1 is found to be less than, equal to, or greater than str2, respectively.
+ */
 int Sstrcoll(const char *str1, const char *str2) {
     return strcmp(str1, str2);
-}  
+}

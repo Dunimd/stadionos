@@ -14,6 +14,14 @@
 
 #include "../include/math.h"
 
+/**
+ * @brief Calculates the floor of a double.
+ *
+ * This function returns the floor of the given double value.
+ *
+ * @param x The double value.
+ * @return double The floor of x.
+ */
 double Sfloor(double x) {  
     return (double)((int)x);  
 }

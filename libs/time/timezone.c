@@ -14,6 +14,11 @@
 
 #include "../include/time.h"
 
+/**
+ * @brief Define a list of timezones with their UTC offsets and DST information.
+ *
+ * This structure array contains various timezones with their respective UTC offsets and daylight saving time (DST) rules.
+ */
 struct Tz timezones[MAX_TIMEZONES] = {
     {"Pacific/Midway", -11 * 3600, 0, 0, 0},
     {"Pacific/Niue", -11 * 3600, 0, 0, 0},
@@ -419,6 +424,13 @@ struct Tz timezones[MAX_TIMEZONES] = {
     {"Pacific/Kiritimati", 14 * 3600, 0, 0, 0}
 };
 
+/**
+ * @brief Determine if the given time is within the daylight saving time (DST) period.
+ *
+ * @param tz Pointer to a Tz structure containing the timezone information.
+ * @param tm Pointer to a Ttm structure containing the time to check.
+ * @return 1 if the time is within the DST period, 0 otherwise.
+ */
 int Sis_dst(struct Tz *tz, struct Ttm *tm) {
     if (tm->tm_mon >= tz->dst_start_month && tm->tm_mon < tz->dst_end_month) {
         return 1;
@@ -426,6 +438,17 @@ int Sis_dst(struct Tz *tz, struct Ttm *tm) {
     return 0;
 }
 
+/**
+ * @brief Convert a UTC time to local time based on the given timezone.
+ *
+ * This function takes a time_t value representing UTC time and a timezone structure,
+ * and returns a new Ttm structure representing the equivalent local time.
+ * It accounts for the timezone's UTC offset and DST rules.
+ *
+ * @param timer Pointer to a time_t value representing the UTC time to convert.
+ * @param tz Pointer to a Tz structure containing the timezone information.
+ * @return A pointer to a new Ttm structure representing the local time.
+ */
 struct Ttm *Sconvert_to_localtime(const time_t *timer, struct Tz *tz) {
     struct tm *utc_tm = gmtime(timer);
     struct Ttm *local_tm = Smalloc(sizeof(struct Ttm));

@@ -14,6 +14,15 @@
 
 #include "../include/math.h"
 
+/**
+ * @brief Calculates the cosine of a double using a series expansion.
+ *
+ * This function returns the cosine of the given double value using a series expansion.
+ * It stops when the term is smaller than the defined epsilon.
+ *
+ * @param x The double value.
+ * @return double The cosine of x.
+ */
 double Scos(double x) {
     double result = 1.0;  
     double term = 1.0;  
@@ -25,4 +34,4 @@ double Scos(double x) {
         result += term;  
     }  
     return result;  
-}  
+}

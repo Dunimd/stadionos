@@ -14,6 +14,15 @@
 
 #include "../include/fsd.h"
 
+/**
+ * @brief Closes a directory stream.
+ *
+ * This function closes the directory stream 'dirp'.
+ * It also unmaps the memory allocated for 'dirp'.
+ *
+ * @param dirp The directory stream to close.
+ * @return int 0 on success, or -1 on error.
+ */
 int Sclosedir(TDIR *dirp) {
     int result = syscall(SYS_close, dirp->fd);
     syscall(SYS_munmap, dirp, sizeof(TDIR));

@@ -14,9 +14,19 @@
 
 #include "../include/math.h"
 
+/**
+ * @brief Calculates the power of a double to another double.
+ *
+ * This function returns the value of x raised to the power of y.
+ * It returns NAN if x is negative and y is not an integer.
+ *
+ * @param x The base double value.
+ * @param y The exponent double value.
+ * @return double The result of x raised to the power of y.
+ */
 double Spow(double x, double y) {  
-    if (x < 0 && (y - (int)y) != 0) {  
+    if (x < 0 && (y - (int)y) != 0)
         return NAN;
-    }  
+
     return Sexp(y * Slog(x));  
 }

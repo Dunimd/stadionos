@@ -13,7 +13,18 @@
  */
 
 #include "../include/time.h"
-
+/**
+ * @brief Convert a local time structure to a time_t value.
+ *
+ * @param timeptr Pointer to a Ttm structure containing the local time to convert.
+ * @return A time_t value representing the converted time.
+ */
+/**
+ * @brief Convert a local time structure to a time_t value.
+ *
+ * @param timeptr Pointer to a Ttm structure containing the local time to convert.
+ * @return A time_t value representing the converted time.
+ */
 time_t Smktime(struct Ttm *timeptr) {
     time_t seconds = 0;
 

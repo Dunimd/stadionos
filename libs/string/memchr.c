@@ -14,12 +14,17 @@
 
 #include "../include/string.h"
 
-#include <stddef.h>
-
+/**
+ * @brief Find the first occurrence of a character in a memory block.
+ *
+ * @param str The memory block to search.
+ * @param c The character to find.
+ * @param n The number of bytes to search.
+ * @return A pointer to the first occurrence of c, or NULL if not found.
+ */
 void *Smemchr(const void *str, int c, size_t n) {
-    if (str == NULL || n == 0) {
+    if (str == NULL || n == 0)
         return NULL;
-    }
 
     const unsigned char *s = (const unsigned char *)str;
 
@@ -29,6 +34,5 @@ void *Smemchr(const void *str, int c, size_t n) {
         }
         s++;
     }
-
     return NULL;
 }

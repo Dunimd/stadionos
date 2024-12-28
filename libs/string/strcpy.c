@@ -14,8 +14,15 @@
 
 #include "../include/string.h"
 
+/**
+ * @brief Copy a string.
+ *
+ * @param dest The destination string.
+ * @param src The source string.
+ * @return A pointer to the destination string.
+ */
 char *Sstrcpy(char *dest, const char *src) {
     char *original_dest = dest;  
     while ((*dest++ = *src++));
     return original_dest;  
-}  
+}

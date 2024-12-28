@@ -14,9 +14,18 @@
 
 #include "../include/math.h"
 
+/**
+ * @brief Calculates the inverse cosine of a double.
+ *
+ * This function returns the inverse cosine of the given double value.
+ * It checks if the input value is within the valid range [-1, 1] and returns NAN if not.
+ *
+ * @param x The double value.
+ * @return double The inverse cosine of x.
+ */
 double Scos(double x) {
-    if (x < -1.0 || x > 1.0) {  
+    if (x < -1.0 || x > 1.0)
         return NAN;
-    }  
+
     return Satan2(Ssqrt(1 - x * x), x);
-} 
+}

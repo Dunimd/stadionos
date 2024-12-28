@@ -14,6 +14,14 @@
 
 #include "../include/string.h"
 
+/**
+ * @brief Concatenate two strings, with a specified length.
+ *
+ * @param dest The destination string.
+ * @param src The source string.
+ * @param n The maximum number of bytes to concatenate.
+ * @return A pointer to the destination string.
+ */
 char *Sstrncat(char *dest, const char *src, size_t n) {
     char *original_dest = dest;  
 
@@ -24,4 +32,4 @@ char *Sstrncat(char *dest, const char *src, size_t n) {
     }  
     *dest = '\0';  
     return original_dest;  
-}  
+}

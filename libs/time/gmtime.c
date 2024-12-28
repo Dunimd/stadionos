@@ -14,6 +14,12 @@
 
 #include "../include/time.h"
 
+/**
+ * @brief Convert a time_t value to a broken-down time structure based on UTC.
+ *
+ * @param timer Pointer to a time_t value to convert.
+ * @return A pointer to a Ttm structure containing the converted time.
+ */
 struct Ttm *Sgmtime(const time_t *timer) {
     return Slocaltime(timer);
 }

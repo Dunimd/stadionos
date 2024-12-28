@@ -14,10 +14,19 @@
 
 #include "../include/math.h"
 
+/**
+ * @brief Calculates the square root of a double.
+ *
+ * This function returns the square root of the given double value.
+ * It returns NAN if the input value is negative.
+ *
+ * @param x The double value.
+ * @return double The square root of x.
+ */
 double Ssqrt(double x) {  
-    if (x < 0) {  
+    if (x < 0)
         return NAN;
-    }  
+
     if (x == 0) return 0;
     double guess = x / 2.0;
     double result;  
@@ -29,4 +38,4 @@ double Ssqrt(double x) {
         }  
         guess = result;  
     }  
-}  
+}

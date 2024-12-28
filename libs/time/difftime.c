@@ -14,6 +14,13 @@
 
 #include "../include/time.h"
 
+/**
+ * @brief Calculate the difference between two time_t values.
+ *
+ * @param time1 The later time.
+ * @param time2 The earlier time.
+ * @return The difference in seconds between time1 and time2.
+ */
 double Sdifftime(time_t time1, time_t time2) {
     return (double)(time1 - time2);
 }

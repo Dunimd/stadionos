@@ -14,12 +14,19 @@
 
 #include "../include/string.h"
 
+/**
+ * @brief Find the first occurrence of a character in a string.
+ *
+ * @param str The string to search.
+ * @param c The character to find.
+ * @return A pointer to the first occurrence of c, or NULL if not found.
+ */
 char *Sstrchr(const char *str, int c) {
     while (*str) {  
-        if (*str == (char)c) {  
-            return (char *)str;  
-        }  
+        if (*str == (char)c)
+            return (char *)str;
+
         str++;  
     }  
     return NULL;  
-}  
+}

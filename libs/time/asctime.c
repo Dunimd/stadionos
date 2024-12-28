@@ -14,6 +14,12 @@
 
 #include "../include/time.h"
 
+/**
+ * @brief Convert a time structure into a string representing the local time.
+ *
+ * @param timeptr Pointer to a Ttm structure containing the time to convert.
+ * @return A pointer to a string representing the time in the format "Day Mon DD HH:MM:SS YYYY".
+ */
 char *Sasctime(const struct Ttm *timeptr) {
     static char buffer[26];
     snprintf(buffer, sizeof(buffer), "%c %2d %02d:%02d:%02d %d",

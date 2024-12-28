@@ -14,6 +14,14 @@
 
 #include "../include/string.h"
 
+/**
+ * @brief Copy a string, with a specified length.
+ *
+ * @param dest The destination string.
+ * @param src The source string.
+ * @param n The maximum number of bytes to copy.
+ * @return A pointer to the destination string.
+ */
 char *Sstrncpy(char *dest, const char *src, size_t n) {
     char *original_dest = dest;  
     while (n && (*dest++ = *src++));  

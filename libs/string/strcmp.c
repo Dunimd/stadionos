@@ -14,10 +14,17 @@
 
 #include "../include/string.h"
 
+/**
+ * @brief Compare two strings.
+ *
+ * @param str1 The first string.
+ * @param str2 The second string.
+ * @return An integer less than, equal to, or greater than zero if str1 is found to be less than, equal to, or greater than str2, respectively.
+ */
 int Sstrcmp(const char *str1, const char *str2) {
     while (*str1 && (*str1 == *str2)) {  
         str1++;  
         str2++;  
     }  
     return *(unsigned char *)str1 - *(unsigned char *)str2;  
-}  
+}

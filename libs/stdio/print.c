@@ -14,6 +14,16 @@
 
 #include "../include/print.h"
 
+/**
+ * @brief Prints formatted output to the standard output.
+ *
+ * This function prints formatted output to the standard output (file descriptor 1).
+ * It uses the Svsprint function to convert the formatted string into a plain string,
+ * which is then written to the standard output using Swrite.
+ *
+ * @param fmt The format string.
+ * @return void
+ */
 void Sprint(const char *fmt,...) {
 	char buffer[256];
 	va_list args;

@@ -14,18 +14,23 @@
 
 #include "../include/fsd.h"
 
+/**
+ * @brief Extracts the directory name from a path.
+ *
+ * This function duplicates the path, finds the last slash, and null-terminates the string at that point.
+ *
+ * @param path The path from which to extract the directory name.
+ * @return char* The directory name, or NULL if no slash is found.
+ */
 char* Sdirname(const char* path) {
-
 	char *dir = strdup(path);
 	char *base = Sstrchr(dir, '/');
 
 	if (base) {
 		*base = '\0';
-	}
-	else {
+	} else {
 		Sfree(dir);
 		return NULL;
 	}
 	return dir;
-
 }

@@ -14,6 +14,14 @@
 
 #include "../include/math.h"
 
+/**
+ * @brief Calculates the absolute value of a double.
+ *
+ * This function returns the absolute value of the given double value.
+ *
+ * @param x The double value.
+ * @return double The absolute value of x.
+ */
 double Sfabs(double x) {
     return Sabsolute(x);
 }

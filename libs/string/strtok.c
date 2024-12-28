@@ -14,6 +14,13 @@
 
 #include "../include/string.h"
 
+/**
+ * @brief Tokenize a string using a set of delimiters.
+ *
+ * @param str The string to tokenize. If NULL, the tokenizer will continue scanning the string from where it left off.
+ * @param delim A string containing the delimiter characters.
+ * @return A pointer to the next token, or NULL if no more tokens are found.
+ */
 char *Sstrtok(char *str, const char *delim) {
     static char *saved_str;
     if (str) saved_str = str;
