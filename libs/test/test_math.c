@@ -1,5 +1,5 @@
 /*
-* Copyright (c) 2024 Wenze Wei
+ * Copyright (c) 2024 Wenze Wei
  *
  * This file is part of GenesisOS.
  *

@@ -58,7 +58,11 @@ int main() {
 
     Sprint("Testing Math...\n");  
     test_math();  
-    Sprint("Math Test Completed.\n\n");  
+    Sprint("Math Test Completed.\n\n");
+
+    Sprint("Testing Process...\n");
+    test_process();
+    Sprint("Process Test Completed.\n\n");
 
     Sprint("Testing Filesystem...\n");  
     test_fs();  
