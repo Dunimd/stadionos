@@ -21,406 +21,406 @@ void Sperror(const char *s) {
 
 void Spperror(int err) {
     switch (err) {
-        case EPERM:
+        case EEPERM:
             Sprint("Operation not permitted");
             break;
-        case ENOENT:
+        case EENOENT:
             Sprint("No such file or directory");
             break;
-        case ESRCH:
+        case EESRCH:
             Sprint("No such process");
             break;
-        case EINTR:
+        case EEINTR:
             Sprint("Interrupted system call");
             break;
-        case EIO:
+        case EEIO:
             Sprint("Input/output error");
             break;
-        case ENXIO:
+        case EENXIO:
             Sprint("No such device or address");
             break;
-        case E2BIG:
+        case EE2BIG:
             Sprint("Argument list too long");
             break;
-        case ENOEXEC:
+        case EENOEXEC:
             Sprint("Exec format error");
             break;
-        case EBADF:
+        case EEBADF:
             Sprint("Bad file descriptor");
             break;
-        case ECHILD:
+        case EECHILD:
             Sprint("No child processes");
             break;
-        case EAGAIN:
+        case EEAGAIN:
             Sprint("Resource temporarily unavailable");
             break;
-        case ENOMEM:
+        case EENOMEM:
             Sprint("Cannot allocate memory");
             break;
-        case EACCES:
+        case EEACCES:
             Sprint("Permission denied");
             break;
-        case EFAULT:
+        case EEFAULT:
             Sprint("Bad address");
             break;
-        case ENOTBLK:
+        case EENOTBLK:
             Sprint("Block device required");
             break;
-        case EBUSY:
+        case EEBUSY:
             Sprint("Device or resource busy");
             break;
-        case EEXIST:
+        case EEEXIST:
             Sprint("File exists");
             break;
-        case EXDEV:
+        case EEXDEV:
             Sprint("Invalid cross-device link");
             break;
-        case ENODEV:
+        case EENODEV:
             Sprint("No such device");
             break;
-        case ENOTDIR:
+        case EENOTDIR:
             Sprint("Not a directory");
             break;
-        case EISDIR:
+        case EEISDIR:
             Sprint("Is a directory");
             break;
-        case EINVAL:
+        case EEINVAL:
             Sprint("Invalid argument");
             break;
-        case ENFILE:
+        case EENFILE:
             Sprint("Too many open files in system");
             break;
-        case EMFILE:
+        case EEMFILE:
             Sprint("Too many open files");
             break;
-        case ETXTBSY:
+        case EETXTBSY:
             Sprint("Text file busy");
             break;
-        case EFBIG:
+        case EEFBIG:
             Sprint("File too large");
             break;
-        case ENOSPC:
+        case EENOSPC:
             Sprint("No space left on device");
             break;
-        case ESPIPE:
+        case EESPIPE:
             Sprint("Illegal seek");
             break;
-        case EROFS:
+        case EEROFS:
             Sprint("Read-only file system");
             break;
-        case EMLINK:
+        case EEMLINK:
             Sprint("Too many links");
             break;
-        case EPIPE:
+        case EEPIPE:
             Sprint("Broken pipe");
             break;
-        case EDOM:
+        case EEDOM:
             Sprint("Numerical argument out of domain");
             break;
-        case ERANGE:
+        case EERANGE:
             Sprint("Numerical result out of range");
             break;
-        case EDEADLK:
+        case EEDEADLK:
             Sprint("Resource deadlock avoided");
             break;
-        case ENAMETOOLONG:
+        case EENAMETOOLONG:
             Sprint("File name too long");
             break;
-        case ENOLCK:
+        case EENOLCK:
             Sprint("No locks available");
             break;
-        case ENOSYS:
+        case EENOSYS:
             Sprint("Function not implemented");
             break;
-        case ENOTEMPTY:
+        case EENOTEMPTY:
             Sprint("Directory not empty");
             break;
-        case ELOOP:
+        case EELOOP:
             Sprint("Too many levels of symbolic links");
             break;
-        case EWOULDBLOCK:
+        case EEWOULDBLOCK:
             Sprint("Operation would block");
             break;
-        case ENOMSG:
+        case EENOMSG:
             Sprint("No message of desired type");
             break;
-        case EIDRM:
+        case EEIDRM:
             Sprint("Identifier removed");
             break;
-        case ECHRNG:
+        case EECHRNG:
             Sprint("Channel number out of range");
             break;
-        case EL2NSYNC:
+        case EEL2NSYNC:
             Sprint("Level 2 not synchronized");
             break;
-        case EL3HLT:
+        case EEL3HLT:
             Sprint("Level 3 halted");
             break;
-        case EL3RST:
+        case EEL3RST:
             Sprint("Level 3 reset");
             break;
-        case ELNRNG:
+        case EELNRNG:
             Sprint("Link number out of range");
             break;
-        case EUNATCH:
+        case EEUNATCH:
             Sprint("Protocol driver not attached");
             break;
-        case ENOCSI:
+        case EENOCSI:
             Sprint("No CSI structure available");
             break;
-        case EL2HLT:
+        case EEL2HLT:
             Sprint("Level 2 halted");
             break;
-        case EBADE:
+        case EEBADE:
             Sprint("Invalid exchange");
             break;
-        case EBADR:
+        case EEBADR:
             Sprint("Invalid request descriptor");
             break;
-        case EXFULL:
+        case EEXFULL:
             Sprint("Exchange full");
             break;
-        case ENOANO:
+        case EENOANO:
             Sprint("No anode");
             break;
-        case EBADRQC:
+        case EEBADRQC:
             Sprint("Invalid request code");
             break;
-        case EBADSLT:
+        case EEBADSLT:
             Sprint("Invalid slot");
             break;
-        case EDEADLOCK:
+        case EEDEADLOCK:
             Sprint("Resource deadlock avoided");
             break;
-        case EBFONT:
+        case EEBFONT:
             Sprint("Bad font file format");
             break;
-        case ENOSTR:
+        case EENOSTR:
             Sprint("Device not a stream");
             break;
-        case ENODATA:
+        case EENODATA:
             Sprint("No data available");
             break;
-        case ETIME:
+        case EETIME:
             Sprint("Timer expired");
             break;
-        case ENOSR:
+        case EENOSR:
             Sprint("Out of streams resources");
             break;
-        case ENONET:
+        case EENONET:
             Sprint("Machine is not on the network");
             break;
-        case ENOPKG:
+        case EENOPKG:
             Sprint("Package not installed");
             break;
-        case EREMOTE:
+        case EEREMOTE:
             Sprint("Object is remote");
             break;
-        case ENOLINK:
+        case EENOLINK:
             Sprint("Link has been severed");
             break;
-        case EADV:
+        case EEADV:
             Sprint("Advertise error");
             break;
-        case ESRMNT:
+        case EESRMNT:
             Sprint("Srmount error");
             break;
-        case ECOMM:
+        case EECOMM:
             Sprint("Communication error on send");
             break;
-        case EPROTO:
+        case EEPROTO:
             Sprint("Protocol error");
             break;
-        case EMULTIHOP:
+        case EEMULTIHOP:
             Sprint("Multihop attempted");
             break;
-        case EDOTDOT:
+        case EEDOTDOT:
             Sprint("RFS specific error");
             break;
-        case EBADMSG:
+        case EEBADMSG:
             Sprint("Bad message");
             break;
-        case EOVERFLOW:
+        case EEOVERFLOW:
             Sprint("Value too large for defined data type");
             break;
-        case ENOTUNIQ:
+        case EENOTUNIQ:
             Sprint("Name not unique on network");
             break;
-        case EBADFD:
+        case EEBADFD:
             Sprint("File descriptor in bad state");
             break;
-        case EREMCHG:
+        case EEREMCHG:
             Sprint("Remote address changed");
             break;
-        case ELIBACC:
+        case EELIBACC:
             Sprint("Can not access a needed shared library");
             break;
-        case ELIBBAD:
+        case EELIBBAD:
             Sprint("Accessing a corrupted shared library");
             break;
-        case ELIBSCN:
+        case EELIBSCN:
             Sprint(".lib section in a.out corrupted");
             break;
-        case ELIBMAX:
+        case EELIBMAX:
             Sprint("Attempting to link in too many shared libraries");
             break;
-        case ELIBEXEC:
+        case EELIBEXEC:
             Sprint("Cannot exec a shared library directly");
             break;
-        case EILSEQ:
+        case EEILSEQ:
             Sprint("Invalid or incomplete multibyte or wide character");
             break;
-        case ERESTART:
+        case EERESTART:
             Sprint("Interrupted system call should be restarted");
             break;
-        case ESTRPIPE:
+        case EESTRPIPE:
             Sprint("Streams pipe error");
             break;
-        case EUSERS:
+        case EEUSERS:
             Sprint("Too many users");
             break;
-        case ENOTSOCK:
+        case EENOTSOCK:
             Sprint("Socket operation on non-socket");
             break;
-        case EDESTADDRREQ:
+        case EEDESTADDRREQ:
             Sprint("Destination address required");
             break;
-        case EMSGSIZE:
+        case EEMSGSIZE:
             Sprint("Message too long");
             break;
-        case EPROTOTYPE:
+        case EEPROTOTYPE:
             Sprint("Protocol wrong type for socket");
             break;
-        case ENOPROTOOPT:
+        case EENOPROTOOPT:
             Sprint("Protocol not available");
             break;
-        case EPROTONOSUPPORT:
+        case EEPROTONOSUPPORT:
             Sprint("Protocol not supported");
             break;
-        case ESOCKTNOSUPPORT:
+        case EESOCKTNOSUPPORT:
             Sprint("Socket type not supported");
             break;
-        case EOPNOTSUPP:
+        case EEOPNOTSUPP:
             Sprint("Operation not supported");
             break;
-        case EPFNOSUPPORT:
+        case EEPFNOSUPPORT:
             Sprint("Protocol family not supported");
             break;
-        case EAFNOSUPPORT:
+        case EEAFNOSUPPORT:
             Sprint("Address family not supported by protocol");
             break;
-        case EADDRINUSE:
+        case EEADDRINUSE:
             Sprint("Address already in use");
             break;
-        case EADDRNOTAVAIL:
+        case EEADDRNOTAVAIL:
             Sprint("Cannot assign requested address");
             break;
-        case ENETDOWN:
+        case EENETDOWN:
             Sprint("Network is down");
             break;
-        case ENETUNREACH:
+        case EENETUNREACH:
             Sprint("Network is unreachable");
             break;
-        case ENETRESET:
+        case EENETRESET:
             Sprint("Network dropped connection on reset");
             break;
-        case ECONNABORTED:
+        case EECONNABORTED:
             Sprint("Software caused connection abort");
             break;
-        case ECONNRESET:
+        case EECONNRESET:
             Sprint("Connection reset by peer");
             break;
-        case ENOBUFS:
+        case EENOBUFS:
             Sprint("No buffer space available");
             break;
-        case EISCONN:
+        case EEISCONN:
             Sprint("Transport endpoint is already connected");
             break;
-        case ENOTCONN:
+        case EENOTCONN:
             Sprint("Transport endpoint is not connected");
             break;
-        case ESHUTDOWN:
+        case EESHUTDOWN:
             Sprint("Cannot send after transport endpoint shutdown");
             break;
-        case ETOOMANYREFS:
+        case EETOOMANYREFS:
             Sprint("Too many references: cannot splice");
             break;
-        case ETIMEDOUT:
+        case EETIMEDOUT:
             Sprint("Connection timed out");
             break;
-        case ECONNREFUSED:
+        case EECONNREFUSED:
             Sprint("Connection refused");
             break;
-        case EHOSTDOWN:
+        case EEHOSTDOWN:
             Sprint("Host is down");
             break;
-        case EHOSTUNREACH:
+        case EEHOSTUNREACH:
             Sprint("No route to host");
             break;
-        case EALREADY:
+        case EEALREADY:
             Sprint("Operation already in progress");
             break;
-        case EINPROGRESS:
+        case EEINPROGRESS:
             Sprint("Operation now in progress");
             break;
-        case ESTALE:
+        case EESTALE:
             Sprint("Stale file handle");
             break;
-        case EUCLEAN:
+        case EEUCLEAN:
             Sprint("Structure needs cleaning");
             break;
-        case ENOTNAM:
+        case EENOTNAM:
             Sprint("Not a XENIX named type file");
             break;
-        case ENAVAIL:
+        case EENAVAIL:
             Sprint("No XENIX semaphores available");
             break;
-        case EISNAM:
+        case EEISNAM:
             Sprint("Is a named type file");
             break;
-        case EREMOTEIO:
+        case EEREMOTEIO:
             Sprint("Remote I/O error");
             break;
-        case EDQUOT:
+        case EEDQUOT:
             Sprint("Disk quota exceeded");
             break;
-        case ENOMEDIUM:
+        case EENOMEDIUM:
             Sprint("No medium found");
             break;
-        case EMEDIUMTYPE:
+        case EEMEDIUMTYPE:
             Sprint("Wrong medium type");
             break;
-        case ECANCELED:
+        case EECANCELED:
             Sprint("Operation canceled");
             break;
-        case ENOKEY:
+        case EENOKEY:
             Sprint("Required key not available");
             break;
-        case EKEYEXPIRED:
+        case EEKEYEXPIRED:
             Sprint("Key has expired");
             break;
-        case EKEYREVOKED:
+        case EEKEYREVOKED:
             Sprint("Key has been revoked");
             break;
-        case EKEYREJECTED:
+        case EEKEYREJECTED:
             Sprint("Key was rejected by service");
             break;
-        case EOWNERDEAD:
+        case EEOWNERDEAD:
             Sprint("Owner died");
             break;
-        case ENOTRECOVERABLE:
+        case EENOTRECOVERABLE:
             Sprint("State not recoverable");
             break;
-	case BERROR:
-	    exit(1);
-	    break;
-        case RETAIN1:
+	    case EBERROR:
+	        exit(1);
+	        break;
+        case ERETAIN1:
             Sprint("Retain error");
             break;
-        case RETAIN2:
+        case ERETAIN2:
             Sprint("Retain error");
             break;
-        case RETAIN3:
+        case ERETAIN3:
             Sprint("Retain error");
             break;
         default:

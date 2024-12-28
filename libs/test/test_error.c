@@ -15,9 +15,9 @@
 #include "test.h"
 
 void test_errorr() {
-    Ssetr(EPERM);
+    Ssetr(EEPERM);
     int err = Sgetr();
-    if (err == EPERM) {
+    if (err == EEPERM) {
         Sprint("Ssetr and Sgetr test passed.\n");
     } else {
         Sprint("Ssetr and Sgetr test failed.\n");
@@ -27,7 +27,7 @@ void test_errorr() {
     char *customErrMsg = "Operation not permitted\n";
     Sperror(customErrMsg);
 
-    Ssetr(BERROR);
+    Ssetr(EBERROR);
     Sperror("\nGoodbay,world!");
 }
 

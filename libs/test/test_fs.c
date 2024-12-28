@@ -93,5 +93,13 @@ int test_fs() {
 
     close(dfd);
 
+    const char* path = "/home/user/example.txt";
+    const char* file = Sbasename(path);
+    Sprint("The file name is: %s\n", filename);
+
+    char* directory = Sdirname(path);
+    Sprint("The directory is: %s\n", directory);
+    Sfree(directory);
+
     return 0;
 }
