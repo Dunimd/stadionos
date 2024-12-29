@@ -41,4 +41,23 @@ ssize_t Swrite(int fd, const void *buf, size_t count) {
         return -1;
 
     return bytes_written;
-} 
+}
+
+int SXwrite(const char *file, const char *key, const char *value) {
+    ssize_t fd = SXopen(file, "a", 0666);
+    if (fd == -1) {
+        perror("打开文件失败");
+        return -1;
+    }
+
+    char buffer[512];
+    int len = snprintf(buffer, sizeof(buffer), "%s=%s\n", key, value);
+    if (Swrite(fd, buffer, len) < 0) {
+        perror("写入文件失败");
+        Sclose(fd);
+        return -1;
+    }
+
+    Sclose(fd);
+    return 0;
+}

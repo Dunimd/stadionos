@@ -36,3 +36,16 @@ ssize_t Sopen(const char *file, int flags, mode_t mode) {
 
     return fd;
 }
+
+ssize_t SXopen(const char *file, const char *mode ,mode_t permissions) {
+    if (file == NULL)
+        return -1;
+
+    int flags = Sflags(mode);
+    ssize_t fd = Sopen(file, flags, permissions);
+
+    if (fd == -1)
+        return -1;
+
+    return fd;
+}

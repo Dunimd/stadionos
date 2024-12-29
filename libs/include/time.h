@@ -18,7 +18,7 @@
 #include <time.h>
 #include <stdio.h>
 #include <sys/time.h>
-#include "malloc.h"
+#include "./malloc.h"
 
 #define MAX_TIMEZONES 500
 

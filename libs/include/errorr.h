@@ -15,7 +15,7 @@
 #ifndef LIBS_ERRORR_H
 #define LIBS_ERRORR_H
 
-#include "print.h"
+#include "./print.h"
 #include <pthread.h>
 #include <stdlib.h>
 

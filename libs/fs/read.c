@@ -28,3 +28,44 @@ ssize_t Sread(int fd, void *buf, size_t count)
 {  
     return syscall(SYS_read, fd, buf, count);  
 }
+
+ssize_t SXread(const char *filename, const char *key, void *buf, size_t bufsize) {
+    int fd = SXopen(filename, "r", 0);
+    if (fd < 0) {
+        perror("SXopen");
+        return -1;
+    }
+
+    char tempBuf[1024];
+    ssize_t bytesRead;
+
+    while ((bytesRead = Sread(fd, tempBuf, sizeof(tempBuf) - 1)) > 0) {
+        tempBuf[bytesRead] = '\0';
+
+        char *line = Sstrtok(tempBuf, "\n");
+        while (line != NULL) {
+            if (Sstrncmp(line, key, Sstrlen(key)) == 0 && line[Sstrlen(key)] == '=') {
+                char *value = line + Sstrlen(key) + 1;
+                size_t valueLen = Sstrlen(value);
+
+                if (valueLen > bufsize - 1) {
+                    valueLen = bufsize - 1;
+                }
+
+                Sstrncpy((char *)buf, value, valueLen);
+                ((char *)buf)[valueLen] = '\0';
+
+                Sclose(fd);
+                return valueLen;
+            }
+            line = Sstrtok(NULL, "\n");
+        }
+    }
+
+    if (bytesRead < 0) {
+        perror("Sread");
+    }
+
+    Sclose(fd);
+    return -1;
+}

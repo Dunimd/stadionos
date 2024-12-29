@@ -22,7 +22,7 @@
 #include <stdio.h>
 #include <limits.h>
 #include <stdint.h>
-#include "../include/string.h"
+#include "string.h"
 #include <ctype.h> 
 
 #define ZEROPAD         1

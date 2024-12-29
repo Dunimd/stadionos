@@ -15,8 +15,8 @@
 #ifndef LIBS_PRINT_H
 #define LIBS_PRINT_H
 
-#include "fsd.h"
-#include "vsprint.h"
+#include "./fsd.h"
+#include "./vsprint.h"
 #include <stdarg.h>
 
 void Sprint(const char *fmt,...);
