@@ -26,6 +26,7 @@
 
 char global_usr[256];
 
-#define usr (global_usr)
+#define CONFIG_USR "./usr.cfg"
+#define USR (global_usr)
 
 #endif //LIBS_LPI_H

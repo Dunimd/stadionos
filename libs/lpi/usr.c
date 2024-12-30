@@ -14,11 +14,13 @@
 
 #include "../include/lpi.h"
 
-void Susr() {
+void Sgusr() {
     const char *key = "usr";
 
-    ssize_t readLen = SXread("config.txt", key, global_usr, sizeof(global_usr));
+    ssize_t readLen = SXread(CONFIG_USR, key, global_usr, sizeof(global_usr));
     if (readLen < 0) {
         Sprint("读取失败或未找到键: %s。\n", key);
     }
 }
+
+void Ssusr( 
