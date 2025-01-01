@@ -29,6 +29,20 @@ ssize_t Sread(int fd, void *buf, size_t count)
     return syscall(SYS_read, fd, buf, count);  
 }
 
+/**
+ * @brief Reads a value associated with a key from a file (FOR SYSTEM COMPONENTS ONLY).
+ *
+ * This function reads the value associated with 'key' from the file specified by 'filename'.
+ * It opens the file, reads line by line, and searches for the key. When the key is found,
+ * it extracts the value, trims any leading or trailing whitespace, and copies it to 'buf'.
+ * IMPORTANT: This function is critical and should only be used by system components.
+ *
+ * @param filename The path of the file to read from.
+ * @param key The key to search for.
+ * @param buf The buffer to store the read value.
+ * @param bufsize The size of the buffer.
+ * @return ssize_t The length of the value string, or -1 on error.
+ */
 ssize_t SXread(const char *filename, const char *key, void *buf, size_t bufsize) {
     int fd = SXopen(filename, "r", 0);
     if (fd < 0) {
@@ -44,27 +58,41 @@ ssize_t SXread(const char *filename, const char *key, void *buf, size_t bufsize)
 
         char *line = Sstrtok(tempBuf, "\n");
         while (line != NULL) {
-            if (Sstrncmp(line, key, Sstrlen(key)) == 0 && line[Sstrlen(key)] == '=') {
-                char *value = line + Sstrlen(key) + 1;
-                size_t valueLen = Sstrlen(value);
+            char *trimmedLine = line;
+            while (*trimmedLine == ' ') trimmedLine++;
 
-                if (valueLen > bufsize - 1) {
-                    valueLen = bufsize - 1;
+            char *equalSign = Sstrchr(trimmedLine, '=');
+            if (equalSign != NULL) {
+                *equalSign = '\0';
+
+                if (Sstrncmp(trimmedLine, key, Sstrlen(key)) == 0) {
+                    char *valueStart = equalSign + 1;
+
+                    while (*valueStart == ' ') valueStart++;
+
+                    char *valueEnd = valueStart;
+                    while (*valueEnd != '\0' && *valueEnd != '\n') valueEnd++;
+
+                    size_t valueLen = valueEnd - valueStart;
+
+                    if (valueLen > bufsize - 1) {
+                        valueLen = bufsize - 1;
+                    }
+
+                    Sstrncpy((char *)buf, valueStart, valueLen);
+                    ((char *)buf)[valueLen] = '\0';
+
+                    Sclose(fd);
+                    return valueLen;
                 }
-
-                Sstrncpy((char *)buf, value, valueLen);
-                ((char *)buf)[valueLen] = '\0';
-
-                Sclose(fd);
-                return valueLen;
             }
+
             line = Sstrtok(NULL, "\n");
         }
     }
 
-    if (bytesRead < 0) {
+    if (bytesRead < 0)
         perror("Sread");
-    }
 
     Sclose(fd);
     return -1;

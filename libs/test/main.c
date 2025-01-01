@@ -15,6 +15,9 @@
 #include "test.h"  
 
 int main() {
+    Sprint("\nTesting Standard LPI...\n");
+    test_lpi();
+    Sprint("Standard LPI Test Completed.\n\n");
 
     Sprint("\nTesting Standard I/O...\n");
     test_stdio();  

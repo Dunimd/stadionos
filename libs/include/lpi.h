@@ -24,9 +24,11 @@
 #include "./string.h"
 #include "./time.h"
 
-char global_usr[256];
+#define GLOBAL_BUFFER_SIZE 1024
+#define CONFIG_USR "./usr.cof"
+#define USR Sgusr()
 
-#define CONFIG_USR "./usr.cfg"
-#define USR (global_usr)
+int Srcof(const char *file, const char *key, char *global);
+char* Sgusr();
 
 #endif //LIBS_LPI_H

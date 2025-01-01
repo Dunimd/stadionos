@@ -14,13 +14,20 @@
 
 #include "../include/lpi.h"
 
-void Sgusr() {
-    const char *key = "usr";
+char global_usr[256] = {0};
 
-    ssize_t readLen = SXread(CONFIG_USR, key, global_usr, sizeof(global_usr));
-    if (readLen < 0) {
-        Sprint("读取失败或未找到键: %s。\n", key);
-    }
+/**
+ * @brief Retrieves the user configuration.
+ *
+ * This function retrieves the user configuration by reading from the CONFIG_USR file.
+ * It uses Srinc to perform the read operation and returns a pointer to the global user configuration string.
+ * FOR SYSTEM COMPONENTS ONLY: This function is critical and should only be used by system components.
+ *
+ * @return char* Pointer to the user configuration string, or NULL on error.
+ */
+char* Sgusr() {
+    if (Srcof(CONFIG_USR, "usr", global_usr) == 0)
+        return global_usr;
+
+    return NULL;
 }
-
-void Ssusr( 

@@ -23,6 +23,7 @@
 #include "./math.h"
 #include "./errorr.h"
 #include "./process.h"
+#include "./lpi.h"
 #include <stdio.h>
 #include <fcntl.h>
 #include <unistd.h>
@@ -44,7 +45,8 @@ void test_Sctype();
 void test_time();
 void test_math();
 void test_errorr();
-int test_process();
+void test_lpi();
+int  test_process();
 int  test_fs();
 
 #endif //LIBS_TEST_H

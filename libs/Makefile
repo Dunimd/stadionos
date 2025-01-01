@@ -21,6 +21,7 @@ MATH_DIR    = math
 ERROR_DIR   = error
 FS_DIR      = fs
 PROCESS_DIR = process
+LPI_DIR     = lpi
 
 MALLOC_SRCS  = $(wildcard $(MALLOC_DIR)/*.c)
 STDIO_SRCS   = $(wildcard $(STDIO_DIR)/*.c)
@@ -30,8 +31,9 @@ ERROR_SRCS   = $(wildcard $(ERROR_DIR)/*.c)
 MATH_SRCS    = $(wildcard $(MATH_DIR)/*.c)
 FS_SRCS      = $(wildcard $(FS_DIR)/*.c)
 PROCESS_SRCS = $(wildcard $(PROCESS_DIR)/*.c)
+LPI_SRCS     = $(wildcard $(LPI_DIR)/*.c)
 
-SRCS = $(MALLOC_SRCS) $(STDIO_SRCS) $(STRING_SRCS) $(TIME_SRCS) $(ERROR_SRCS) $(MATH_SRCS) $(FS_SRCS) $(PROCESS_SRCS)
+SRCS = $(MALLOC_SRCS) $(STDIO_SRCS) $(STRING_SRCS) $(TIME_SRCS) $(ERROR_SRCS) $(MATH_SRCS) $(FS_SRCS) $(PROCESS_SRCS) $(LPI_SRCS)
 OBJS = $(SRCS:.c=.o)
 
 TARGET = libsys.a

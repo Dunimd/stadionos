@@ -43,6 +43,18 @@ ssize_t Swrite(int fd, const void *buf, size_t count) {
     return bytes_written;
 }
 
+/**
+ * @brief Writes a key-value pair to a file (FOR SYSTEM COMPONENTS ONLY).
+ *
+ * This function writes the key-value pair to the file specified by 'file'.
+ * It opens the file in append mode and writes the formatted string "key=value\n" to the file.
+ * IMPORTANT: This function is critical and should only be used by system components.
+ *
+ * @param file The path of the file to write to.
+ * @param key The key to write.
+ * @param value The value to write.
+ * @return int 0 on success, or -1 on error.
+ */
 int SXwrite(const char *file, const char *key, const char *value) {
     ssize_t fd = SXopen(file, "a", 0666);
     if (fd == -1) {

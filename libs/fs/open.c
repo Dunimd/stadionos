@@ -37,6 +37,18 @@ ssize_t Sopen(const char *file, int flags, mode_t mode) {
     return fd;
 }
 
+/**
+ * @brief Opens a file with a specified mode string (FOR SYSTEM COMPONENTS ONLY).
+ *
+ * This function opens the file specified by 'file' with the mode string 'mode' and 'permissions'.
+ * It translates the mode string to the corresponding flags and opens the file.
+ * IMPORTANT: This function is critical and should only be used by system components.
+ *
+ * @param file The path of the file to open.
+ * @param mode The mode string for opening the file (e.g., "r", "w", "a").
+ * @param permissions The permissions for the new file.
+ * @return ssize_t The file descriptor, or -1 on error.
+ */
 ssize_t SXopen(const char *file, const char *mode ,mode_t permissions) {
     if (file == NULL)
         return -1;
