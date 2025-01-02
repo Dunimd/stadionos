@@ -1,7 +1,7 @@
 /*
  * Copyright (c) 2024 Wenze Wei
  *
- * This file is part of GenesisOS.
+ * This file is part of EpochOS.
  *
  * This Source Code Form is subject to the terms of the GNU General Public License, v. 2.0.
  * You can obtain a copy of the GPL at
@@ -12,8 +12,8 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#ifndef GENESISOS_PHYSICS_H
-#define GENESISOS_PHYSICS_H
+#ifndef EPOCHOS_PHYSICS_H
+#define EPOCHOS_PHYSICS_H
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -32,4 +32,4 @@ int del(const char* name, const char* password);
 int del_root(const char* name);
 int rename_home(const char* name, const char* new_name);
 
-#endif //GENESISOS_PHYSICS_H
+#endif //EPOCHOS_PHYSICS_H

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) 2024 Wenze Wei
  *
- * This file is part of GenesisOS.
+ * This file is part of EpochOS.
  *
  * This Source Code Form is subject to the terms of the GNU General Public License, v. 2.0.
  * You can obtain a copy of the GPL at
@@ -12,8 +12,8 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#ifndef GENESISOS_SUROOT_H
-#define GENESISOS_SUROOT_H
+#ifndef EPOCHOS_SUROOT_H
+#define EPOCHOS_SUROOT_H
 
 #define _GNU_SOURCE
 #include <sched.h>
@@ -130,4 +130,4 @@ typedef enum {
 
 }Susceptible;
 
-#endif //GENESISOS_SUROOT_H
+#endif //EPOCHOS_SUROOT_H

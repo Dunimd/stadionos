@@ -1,6 +1,6 @@
 # Copyright (c) 2024 Wenze Wei
 #
-# This file is part of GenesisOS.
+# This file is part of EpochOS.
 #
 # This Source Code Form is subject to the terms of the GNU General Public License, v. 2.0.
 # You can obtain a copy of the GPL at

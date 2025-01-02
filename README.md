@@ -1,4 +1,4 @@
-# GenesisOS
+# EpochOS
 
 #### 介绍
 基于Linux内核的全新操作系统,从头构建，使用C/C++混合编写，提供了完整的开发套件，完整的适配方案，让使用无缝衔接。
@@ -12,7 +12,7 @@
 #### 系统特性
 1. 统一OS，弹性部署：一套操作系统，满足大大小小所有设备的需求，小到耳机，大到车机，手机等，让不同设备使用同一语言无缝沟通。
 
-2. 硬件互助，资源共享：搭载 GenesisOS 的每个设备都不是孤立的，在系统层让多终端融为一体，成为“超级终端”，终端之间能力互助共享，带来无缝协同体验。
+2. 硬件互助，资源共享：搭载 EpochOS 的每个设备都不是孤立的，在系统层让多终端融为一体，成为“超级终端”，终端之间能力互助共享，带来无缝协同体验。
 
 3. 一次开发，多端部署：开发者基于统一分布式应用框架，写一次代码，就可以部署在多种终端上。
 
@@ -20,7 +20,7 @@
 
 1.  冰之（ @mf2022 or @mf2023，Wenze Wei ）
 
-##### [GenesisOS in Github](https://github.com/mf2023/GenesisOS.git)
-##### [GenesisOS in Gitee](https://gitee.com/mf2022/genesisos.git)
+##### [EpochOS in Github](https://github.com/mf2023/GenesisOS.git)
+##### [EpochOS in Gitee](https://gitee.com/mf2022/epochos.git)
 
 ![qq.jpg](welcome/qq.jpg)

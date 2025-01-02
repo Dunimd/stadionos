@@ -1,7 +1,7 @@
 /*
  * Copyright (c) 2024 Wenze Wei
  *
- * This file is part of GenesisOS.
+ * This file is part of EpochOS.
  *
  * This Source Code Form is subject to the terms of the GNU General Public License, v. 2.0.
  * You can obtain a copy of the GPL at
@@ -28,7 +28,8 @@
 #define CONFIG_USR "./usr.cof"
 #define USR Sgusr()
 
-int Srcof(const char *file, const char *key, char *global);
+int   Srcof(const char *file, const char *key, char *global);
+int   Swcof(const char *file, const char *key, const char *value);
 char* Sgusr();
 
 #endif //LIBS_LPI_H

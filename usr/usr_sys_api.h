@@ -1,7 +1,7 @@
 /*
  * Copyright (c) 2024 Wenze Wei
  *
- * This file is part of GenesisOS.
+ * This file is part of EpochOS.
  *
  * This Source Code Form is subject to the terms of the GNU General Public License, v. 2.0.
  * You can obtain a copy of the GPL at
@@ -12,8 +12,8 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#ifndef GENESISOS_USR_API_H
-#define GENESISOS_USR_API_H
+#ifndef EPOCHOS_USR_API_H
+#define EPOCHOS_USR_API_H
 
 #include <code.h>
 #include <usr_db.h>
@@ -25,4 +25,4 @@ int lock_usr(const char* name,const char* password);
 int unlock_usr(const char* name,const char* password);
 int add_usr(const char* name,const char* password,int uid,const char* home,const char* shell,const char* things);
 
-#endif //GENESISOS_USR_API_H
+#endif //EPOCHOS_USR_API_H

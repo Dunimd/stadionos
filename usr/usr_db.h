@@ -1,7 +1,7 @@
 /*
  * Copyright (c) 2024 Wenze Wei
  *
- * This file is part of GenesisOS.
+ * This file is part of EpochOS.
  *
  * This Source Code Form is subject to the terms of the GNU General Public License, v. 2.0.
  * You can obtain a copy of the GPL at
@@ -12,8 +12,8 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#ifndef GENESISOS_USR_DB_H
-#define GENESISOS_USR_DB_H
+#ifndef EPOCHOS_USR_DB_H
+#define EPOCHOS_USR_DB_H
 
 #include <code.h>
 #include <GError.h>
@@ -51,4 +51,4 @@ int revise_name_db(const char* name,const char* password,const char* new_name,co
 int get_usr_info_db(const char* name, const char* password, int *uid, char **home, char **shell);
 int add_usr_db(const char* name,const char* password,int uid,const char* home,const char* shell,const char* things);
 
-#endif //GENESISOS_USR_DB_H
+#endif //EPOCHOS_USR_DB_H

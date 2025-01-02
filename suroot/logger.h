@@ -1,7 +1,7 @@
 /*
  * Copyright (c) 2024 Wenze Wei
  *
- * This file is part of GenesisOS.
+ * This file is part of EpochOS.
  *
  * This Source Code Form is subject to the terms of the GNU General Public License, v. 2.0.
  * You can obtain a copy of the GPL at
@@ -12,8 +12,8 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#ifndef GENESISOS_LOGGER_H
-#define GENESISOS_LOGGER_H
+#ifndef EPOCHOS_LOGGER_H
+#define EPOCHOS_LOGGER_H
 
 #include <code.h>
 #include <errno.h>
@@ -35,4 +35,4 @@ extern const char* system_log_add_i;
 int log_init();
 int sys_log(const char* name,const char* value);
 
-#endif //GENESISOS_LOGGER_H
+#endif //EPOCHOS_LOGGER_H

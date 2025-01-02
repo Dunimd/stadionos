@@ -1,7 +1,7 @@
 /*
 * Copyright (c) 2024 Wenze Wei
  *
- * This file is part of GenesisOS.
+ * This file is part of EpochOS.
  *
  * This Source Code Form is subject to the terms of the GNU General Public License, v. 2.0.
  * You can obtain a copy of the GPL at
@@ -112,7 +112,8 @@ int    	    Sfstat(int fd, struct stat *buf);
 const char* Sbasename(const char* path);
 char*       Sdirname(const char* path);
 int         Sflags(const char *mode);
-ssize_t SXopen(const char *file, const char *mode ,mode_t permissions);
-ssize_t SXread(const char *filename, const char *key, void *buf, size_t bufsize);
+ssize_t     SXopen(const char *file, const char *mode ,mode_t permissions);
+ssize_t     SXread(const char *filename, const char *key, void *buf, size_t bufsize);
+int         SXwrite(const char *file, const char *key, const char *value);
 
 #endif //LIBS_FSD_H

@@ -1,7 +1,7 @@
 /*
  * Copyright (c) 2024 Wenze Wei
  *
- * This file is part of GenesisOS.
+ * This file is part of EpochOS.
  *
  * This Source Code Form is subject to the terms of the GNU General Public License, v. 2.0.
  * You can obtain a copy of the GPL at
@@ -16,7 +16,7 @@
 
 int test_fs() {
     int fd = Sopen("file.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);
-    const char *data = "Hello,GenesisOS!";
+    const char *data = "Hello,EpochOS!";
     Swrite(fd,data,Sstrlen(data));
     Sclose(fd);
 

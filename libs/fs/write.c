@@ -1,7 +1,7 @@
 /*
  * Copyright (c) 2024 Wenze Wei
  *
- * This file is part of GenesisOS.
+ * This file is part of EpochOS.
  *
  * This Source Code Form is subject to the terms of the GNU General Public License, v. 2.0.
  * You can obtain a copy of the GPL at
@@ -57,15 +57,13 @@ ssize_t Swrite(int fd, const void *buf, size_t count) {
  */
 int SXwrite(const char *file, const char *key, const char *value) {
     ssize_t fd = SXopen(file, "a", 0666);
-    if (fd == -1) {
-        perror("打开文件失败");
+    if (fd == -1)
         return -1;
-    }
 
     char buffer[512];
     int len = snprintf(buffer, sizeof(buffer), "%s=%s\n", key, value);
+
     if (Swrite(fd, buffer, len) < 0) {
-        perror("写入文件失败");
         Sclose(fd);
         return -1;
     }
