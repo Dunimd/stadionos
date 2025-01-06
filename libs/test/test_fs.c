@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Wenze Wei
+ * Copyright © 2024-2025 Wenze Wei
  *
  * This file is part of EpochOS.
  *
@@ -15,7 +15,7 @@
 #include "test.h"
 
 int test_fs() {
-    int fd = Sopen("file.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    int fd = Sopen("file.txt", DO_WRONLY | DO_CREAT | DO_TRUNC, 0644);
     const char *data = "Hello,EpochOS!";
     Swrite(fd,data,Sstrlen(data));
     Sclose(fd);
@@ -69,7 +69,7 @@ int test_fs() {
         Sprint("Sstat failed: %s\n", Sstrerror(-Sstat(filename, &file_stat)));
     }
 
-    int dfd = open(filename, O_RDONLY);
+    int dfd = open(filename, DO_RDONLY);
     if (dfd == -1) {
         Sperror("open");
         exit(EXIT_FAILURE);

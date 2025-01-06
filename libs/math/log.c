@@ -1,5 +1,5 @@
 /*
-* Copyright (c) 2024 Wenze Wei
+ * Copyright © 2024-2025 Wenze Wei
  *
  * This file is part of EpochOS.
  *
@@ -25,7 +25,7 @@
  */
 double Slog(double x) {  
     if (x <= 0)
-        return NAN;
+        return DNAN;
 
     double result = 0.0;  
     double term;  
@@ -35,7 +35,7 @@ double Slog(double x) {
     term = (x - 1) / (x + 1);  
     double term_squared = term * term;  
 
-    while (Sabsolute(term) > EPSILON) {
+    while (Sabsolute(term) > DEPSILON) {
         result += term / n;  
         term *= term_squared;  
         n += 2;  

@@ -1,5 +1,5 @@
 /*
-* Copyright (c) 2024 Wenze Wei
+ * Copyright © 2024-2025 Wenze Wei
  *
  * This file is part of EpochOS.
  *
@@ -25,7 +25,7 @@
  */
 double Scos(double x) {
     if (x < -1.0 || x > 1.0)
-        return NAN;
+        return DNAN;
 
     return Satan2(Ssqrt(1 - x * x), x);
 }

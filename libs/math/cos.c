@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Wenze Wei
+ * Copyright © 2024-2025 Wenze Wei
  *
  * This file is part of EpochOS.
  *
@@ -28,7 +28,7 @@ double Scos(double x) {
     double term = 1.0;  
     int n = 0;  
 
-    while (Sabsolute(term) > EPSILON) {
+    while (Sabsolute(term) > DEPSILON) {
         n++;  
         term *= -x * x / (2 * n * (2 * n - 1));
         result += term;  

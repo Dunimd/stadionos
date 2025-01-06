@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Wenze Wei
+ * Copyright © 2024-2025 Wenze Wei
  *
  * This file is part of EpochOS.
  *
@@ -26,7 +26,7 @@
  */
 double Spow(double x, double y) {  
     if (x < 0 && (y - (int)y) != 0)
-        return NAN;
+        return DNAN;
 
     return Sexp(y * Slog(x));  
 }

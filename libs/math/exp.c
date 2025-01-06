@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Wenze Wei
+ * Copyright © 2024-2025 Wenze Wei
  *
  * This file is part of EpochOS.
  *
@@ -28,7 +28,7 @@ double Sexp(double x) {
     double term = 1.0;
     int n = 1;
 
-    while (Sabsolute(term) > EPSILON) {
+    while (Sabsolute(term) > DEPSILON) {
         term *= x / n;
         result += term;
         n++;

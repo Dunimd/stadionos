@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Wenze Wei
+ * Copyright © 2024-2025 Wenze Wei
  *
  * This file is part of EpochOS.
  *
@@ -25,7 +25,7 @@
  */
 double Satan(double x) {
     if (x == 0)
-        return NAN;
+        return DNAN;
 
     return SAtan(x);
 }
@@ -41,10 +41,10 @@ double Satan(double x) {
  */
 double SAtan(double x) {
     if (x > 1.0)
-        return M_PI / 2 - SAtan(1.0 / x);
+        return DM_PI / 2 - SAtan(1.0 / x);
 
     if (x < -1.0)
-        return -M_PI / 2 - SAtan(1.0 / x);
+        return -DM_PI / 2 - SAtan(1.0 / x);
 
     double result = 0.0;
     double term = x;

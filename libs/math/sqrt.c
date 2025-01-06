@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Wenze Wei
+ * Copyright © 2024-2025 Wenze Wei
  *
  * This file is part of EpochOS.
  *
@@ -25,7 +25,7 @@
  */
 double Ssqrt(double x) {  
     if (x < 0)
-        return NAN;
+        return DNAN;
 
     if (x == 0) return 0;
     double guess = x / 2.0;
@@ -33,7 +33,7 @@ double Ssqrt(double x) {
 
     while (true) {  
         result = 0.5 * (guess + x / guess);
-        if (Sabsolute(result - guess) < EPSILON) {
+        if (Sabsolute(result - guess) < DEPSILON) {
             return result;  
         }  
         guess = result;  

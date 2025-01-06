@@ -1,5 +1,5 @@
 /*
-* Copyright (c) 2024 Wenze Wei
+ * Copyright © 2024-2025 Wenze Wei
  *
  * This file is part of EpochOS.
  *
@@ -37,40 +37,40 @@
 #define S_ISREG(m)  (((m) & S_IFMT) == S_IFREG)
 #define S_ISDIR(m)  (((m) & S_IFMT) == S_IFDIR)
 
-#define O_RDONLY   00
-#define O_WRONLY   01
-#define O_RDWR     02
-#define O_CREAT    0100
-#define O_EXCL     0200
-#define O_TRUNC    01000
-#define O_APPEND   02000
-#define O_NONBLOCK 04000
-#define O_DSYNC    010000
-#define O_RSYNC    040000
-#define O_SYNC     0100000
-#define S_IRUSR    00400
-#define S_IWUSR    00200
-#define S_IXUSR    00100
-#define S_IRGRP    00040
-#define S_IWGRP    00020
-#define S_IXGRP    00010
-#define S_IROTH    00004
-#define S_IWOTH    00002
-#define S_IXOTH    00001
-#define S_IFMT     0170000
-#define S_IFREG    0100000
-#define S_IFDIR    0040000
-#define S_IFCHR    0020000
-#define S_IFBLK    0060000
-#define S_IFIFO    0010000
-#define S_IFLNK    0120000
-#define S_IFSOCK   0140000
-#define S_ISUID    04000
-#define S_ISGID    02000
-#define S_ISVTX    01000
-#define STDIN_FILENO    0
-#define STDOUT_FILENO   1
-#define STDERR_FILENO   2
+#define DO_RDONLY   00
+#define DO_WRONLY   01
+#define DO_RDWR     02
+#define DO_CREAT    0100
+#define DO_EXCL     0200
+#define DO_TRUNC    01000
+#define DO_APPEND   02000
+#define DO_NONBLOCK 04000
+#define DO_DSYNC    010000
+#define DO_RSYNC    040000
+#define DO_SYNC     0100000
+#define DS_IRUSR    00400
+#define DS_IWUSR    00200
+#define DS_IXUSR    00100
+#define DS_IRGRP    00040
+#define DS_IWGRP    00020
+#define DS_IXGRP    00010
+#define DS_IROTH    00004
+#define DS_IWOTH    00002
+#define DS_IXOTH    00001
+#define DS_IFMT     0170000
+#define DS_IFREG    0100000
+#define DS_IFDIR    0040000
+#define DS_IFCHR    0020000
+#define DS_IFBLK    0060000
+#define DS_IFIFO    0010000
+#define DS_IFLNK    0120000
+#define DS_IFSOCK   0140000
+#define DS_ISUID    04000
+#define DS_ISGID    02000
+#define DS_ISVTX    01000
+#define DSTDIN_FILENO    0
+#define DSTDOUT_FILENO   1
+#define DSTDERR_FILENO   2
 
 typedef struct
 {

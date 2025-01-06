@@ -1,4 +1,4 @@
-# Copyright (c) 2024 Wenze Wei
+# Copyright © 2024-2025 Wenze Wei
 #
 # This file is part of EpochOS.
 #

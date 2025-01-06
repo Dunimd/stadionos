@@ -1,4 +1,4 @@
-# Copyright (c) 2024 Wenze Wei
+# Copyright © 2024-2025 Wenze Wei
 #
 # This file is part of EpochOS.
 #
@@ -11,29 +11,11 @@
 # the specific language governing rights and limitations under the License.
 
 CC = gcc
-CFLAGS = -g -fPIC -Wfatal-errors
+CFLAGS = -g -fPIC -Wfatal-errors -Wno-error=unused-function
 
-MALLOC_DIR  = malloc
-STDIO_DIR   = stdio
-STRING_DIR  = string
-TIME_DIR    = time
-MATH_DIR    = math
-ERROR_DIR   = error
-FS_DIR      = fs
-PROCESS_DIR = process
-LPI_DIR     = lpi
+SRC_DIRS = malloc stdio string time math error fs process lpi wayland
 
-MALLOC_SRCS  = $(wildcard $(MALLOC_DIR)/*.c)
-STDIO_SRCS   = $(wildcard $(STDIO_DIR)/*.c)
-STRING_SRCS  = $(wildcard $(STRING_DIR)/*.c)
-TIME_SRCS    = $(wildcard $(TIME_DIR)/*.c)
-ERROR_SRCS   = $(wildcard $(ERROR_DIR)/*.c)
-MATH_SRCS    = $(wildcard $(MATH_DIR)/*.c)
-FS_SRCS      = $(wildcard $(FS_DIR)/*.c)
-PROCESS_SRCS = $(wildcard $(PROCESS_DIR)/*.c)
-LPI_SRCS     = $(wildcard $(LPI_DIR)/*.c)
-
-SRCS = $(MALLOC_SRCS) $(STDIO_SRCS) $(STRING_SRCS) $(TIME_SRCS) $(ERROR_SRCS) $(MATH_SRCS) $(FS_SRCS) $(PROCESS_SRCS) $(LPI_SRCS)
+SRCS = $(shell find $(SRC_DIRS) -name "*.c")
 OBJS = $(SRCS:.c=.o)
 
 TARGET = libsys.a

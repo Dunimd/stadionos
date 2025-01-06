@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Wenze Wei
+ * Copyright © 2024-2025 Wenze Wei
  *
  * This file is part of EpochOS.
  *
@@ -27,11 +27,11 @@
 double Satan2(double y, double x) {
     if (x == 0) {
         if (y > 0) {
-            return M_PI / 2;
+            return DM_PI / 2;
         } else if (y < 0) {
-            return -M_PI / 2;
+            return -DM_PI / 2;
         } else {
-            return NAN;
+            return DNAN;
         }
     }
 
@@ -52,14 +52,14 @@ double SAtan2(double y, double x) {
     if (x > 0) {
         return SAtan(y / x);
     } else if (x < 0 && y >= 0) {
-        return SAtan(y / x) + M_PI;
+        return SAtan(y / x) + DM_PI;
     } else if (x < 0 && y < 0) {
-        return SAtan(y / x) - M_PI;
+        return SAtan(y / x) - DM_PI;
     } else if (x == 0 && y > 0) {
-        return M_PI / 2;
+        return DM_PI / 2;
     } else if (x == 0 && y < 0) {
-        return -M_PI / 2;
+        return -DM_PI / 2;
     }
 
-    return NAN;
+    return DNAN;
 }

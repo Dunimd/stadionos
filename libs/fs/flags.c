@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024 Wenze Wei
+ * Copyright © 2024-2025 Wenze Wei
  *
  * This file is part of EpochOS.
  *
@@ -25,22 +25,22 @@ int Sflags(const char *mode) {
         return -1;
 
     if (Sstrcmp(mode, "r") == 0) {
-        return O_RDONLY;
+        return DO_RDONLY;
     }
     else if (Sstrcmp(mode, "w") == 0) {
-        return O_WRONLY | O_CREAT | O_TRUNC;
+        return DO_WRONLY | DO_CREAT | DO_TRUNC;
     }
     else if (Sstrcmp(mode, "a") == 0) {
-        return O_WRONLY | O_CREAT | O_APPEND;
+        return DO_WRONLY | DO_CREAT | DO_APPEND;
     }
     else if (Sstrcmp(mode, "r+") == 0) {
-        return O_RDWR;
+        return DO_RDWR;
     }
     else if (Sstrcmp(mode, "w+") == 0) {
-        return O_RDWR | O_CREAT | O_TRUNC;
+        return DO_RDWR | DO_CREAT | DO_TRUNC;
     }
     else if (Sstrcmp(mode, "a+") == 0) {
-        return O_RDWR | O_CREAT | O_APPEND;
+        return DO_RDWR | DO_CREAT | DO_APPEND;
     }
 
     return -1;
