@@ -12,15 +12,8 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#ifndef OS_COMPATIBILITY_H
-#define OS_COMPATIBILITY_H
+#include "test.h"
 
-#include <sys/types.h>
-
-int
-os_create_anonymous_file(off_t size);
-
-int
-os_resize_anonymous_file(int fd, off_t size);
-
-#endif /* OS_COMPATIBILITY_H */
+void test_wayland() {
+    Sconnectw();
+}

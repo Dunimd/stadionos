@@ -12,16 +12,14 @@
  * the specific language governing rights and limitations under the License.
  */
 
-
-
 #ifndef WAYLAND_SERVER_CORE_H
 #define WAYLAND_SERVER_CORE_H
 
 #include <sys/types.h>
 #include <stdint.h>
 #include <stdbool.h>
-#include "./wayland-util.h"
-#include "./wayland-version.h"
+#include "wayland-util.h"
+#include "wayland-version.h"
 
 #ifdef  __cplusplus
 extern "C" {
@@ -208,10 +206,6 @@ wl_display_flush_clients(struct wl_display *display);
 void
 wl_display_destroy_clients(struct wl_display *display);
 
-void
-wl_display_set_default_max_buffer_size(struct wl_display *display,
-				       size_t max_buffer_size);
-
 struct wl_client;
 
 typedef void (*wl_global_bind_func_t)(struct wl_client *client, void *data,
@@ -256,8 +250,8 @@ wl_global_destroy(struct wl_global *global);
  * A filter function enables the server to decide which globals to
  * advertise to each client.
  *
- * When a wl_global filter is set, the given callback function will be
- * called during wl_global advertisement and binding.
+ * When a wl_global filter is set, the given callback funtion will be
+ * called during wl_global advertisment and binding.
  *
  * This function should return true if the global object should be made
  * visible to the client or false otherwise.
@@ -273,16 +267,6 @@ wl_display_set_global_filter(struct wl_display *display,
 
 const struct wl_interface *
 wl_global_get_interface(const struct wl_global *global);
-
-uint32_t
-wl_global_get_name(const struct wl_global *global,
-                   const struct wl_client *client);
-
-uint32_t
-wl_global_get_version(const struct wl_global *global);
-
-struct wl_display *
-wl_global_get_display(const struct wl_global *global);
 
 void *
 wl_global_get_user_data(const struct wl_global *global);
@@ -329,14 +313,6 @@ struct wl_listener *
 wl_client_get_destroy_listener(struct wl_client *client,
 			       wl_notify_func_t notify);
 
-void
-wl_client_add_destroy_late_listener(struct wl_client *client,
-				    struct wl_listener *listener);
-
-struct wl_listener *
-wl_client_get_destroy_late_listener(struct wl_client *client,
-				    wl_notify_func_t notify);
-
 struct wl_resource *
 wl_client_get_object(struct wl_client *client, uint32_t id);
 
@@ -359,19 +335,6 @@ void
 wl_client_for_each_resource(struct wl_client *client,
                             wl_client_for_each_resource_iterator_func_t iterator,
                             void *user_data);
-
-typedef void (*wl_user_data_destroy_func_t)(void *data);
-
-void
-wl_client_set_user_data(struct wl_client *client,
-			void *data,
-			wl_user_data_destroy_func_t dtor);
-
-void *
-wl_client_get_user_data(struct wl_client *client);
-
-void
-wl_client_set_max_buffer_size(struct wl_client *client, size_t max_buffer_size);
 
 /** \class wl_listener
  *
@@ -504,9 +467,6 @@ wl_signal_emit(struct wl_signal *signal, void *data)
 		l->notify(l, data);
 }
 
-void
-wl_signal_emit_mutable(struct wl_signal *signal, void *data);
-
 typedef void (*wl_resource_destroy_func_t)(struct wl_resource *resource);
 
 /*
@@ -541,10 +501,7 @@ void
 wl_resource_queue_event_array(struct wl_resource *resource,
 			      uint32_t opcode, union wl_argument *args);
 
-void
-wl_resource_post_error_vargs(struct wl_resource *resource,
-			     uint32_t code, const char *msg, va_list argp);
-
+/* msg is a printf format string, variable args are its args. */
 void
 wl_resource_post_error(struct wl_resource *resource,
 		       uint32_t code, const char *msg, ...) WL_PRINTF(3, 4);
@@ -668,11 +625,10 @@ wl_display_init_shm(struct wl_display *display);
 uint32_t *
 wl_display_add_shm_format(struct wl_display *display, uint32_t format);
 
-WL_DEPRECATED
 struct wl_shm_buffer *
 wl_shm_buffer_create(struct wl_client *client,
 		     uint32_t id, int32_t width, int32_t height,
-		     int32_t stride, uint32_t format);
+		     int32_t stride, uint32_t format) WL_DEPRECATED;
 
 void
 wl_log_set_handler_server(wl_log_func_t handler);

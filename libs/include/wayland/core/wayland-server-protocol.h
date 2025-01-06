@@ -17,7 +17,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
-#include "./wayland-server.h"
+#include "wayland-server.h"
 
 #ifdef  __cplusplus
 extern "C" {
@@ -51,7 +51,6 @@ struct wl_resource;
  * - @subpage page_iface_wl_region - region interface
  * - @subpage page_iface_wl_subcompositor - sub-surface compositing
  * - @subpage page_iface_wl_subsurface - sub-surface interface to a wl_surface
- * - @subpage page_iface_wl_fixes - wayland protocol fixes
  * @section page_copyright_wayland Copyright
  * <pre>
  *
@@ -89,7 +88,6 @@ struct wl_data_device_manager;
 struct wl_data_offer;
 struct wl_data_source;
 struct wl_display;
-struct wl_fixes;
 struct wl_keyboard;
 struct wl_output;
 struct wl_pointer;
@@ -187,9 +185,6 @@ extern const struct wl_interface wl_registry_interface;
  *
  * Clients can handle the 'done' event to get notified when
  * the related request is done.
- *
- * Note, because wl_callback objects are created from multiple independent
- * factory interfaces, the wl_callback interface is frozen at version 1.
  * @section page_iface_wl_callback_api API
  * See @ref iface_wl_callback.
  */
@@ -198,9 +193,6 @@ extern const struct wl_interface wl_registry_interface;
  *
  * Clients can handle the 'done' event to get notified when
  * the related request is done.
- *
- * Note, because wl_callback objects are created from multiple independent
- * factory interfaces, the wl_callback interface is frozen at version 1.
  */
 extern const struct wl_interface wl_callback_interface;
 #endif
@@ -266,8 +258,8 @@ extern const struct wl_interface wl_shm_pool_interface;
  * Clients can create wl_shm_pool objects using the create_pool
  * request.
  *
- * On binding the wl_shm object one or more format events
- * are emitted to inform clients about the valid pixel formats
+ * At connection setup time, the wl_shm object emits one or more
+ * format events to inform clients about the valid pixel formats
  * that can be used for buffers.
  * @section page_iface_wl_shm_api API
  * See @ref iface_wl_shm.
@@ -281,8 +273,8 @@ extern const struct wl_interface wl_shm_pool_interface;
  * Clients can create wl_shm_pool objects using the create_pool
  * request.
  *
- * On binding the wl_shm object one or more format events
- * are emitted to inform clients about the valid pixel formats
+ * At connection setup time, the wl_shm object emits one or more
+ * format events to inform clients about the valid pixel formats
  * that can be used for buffers.
  */
 extern const struct wl_interface wl_shm_interface;
@@ -294,20 +286,10 @@ extern const struct wl_interface wl_shm_interface;
  * @section page_iface_wl_buffer_desc Description
  *
  * A buffer provides the content for a wl_surface. Buffers are
- * created through factory interfaces such as wl_shm, wp_linux_buffer_params
- * (from the linux-dmabuf protocol extension) or similar. It has a width and
- * a height and can be attached to a wl_surface, but the mechanism by which a
- * client provides and updates the contents is defined by the buffer factory
- * interface.
- *
- * Color channels are assumed to be electrical rather than optical (in other
- * words, encoded with a transfer function) unless otherwise specified. If
- * the buffer uses a format that has an alpha channel, the alpha channel is
- * assumed to be premultiplied into the electrical color channel values
- * (after transfer function encoding) unless otherwise specified.
- *
- * Note, because wl_buffer objects are created from multiple independent
- * factory interfaces, the wl_buffer interface is frozen at version 1.
+ * created through factory interfaces such as wl_drm, wl_shm or
+ * similar. It has a width and a height and can be attached to a
+ * wl_surface, but the mechanism by which a client provides and
+ * updates the contents is defined by the buffer factory interface.
  * @section page_iface_wl_buffer_api API
  * See @ref iface_wl_buffer.
  */
@@ -315,20 +297,10 @@ extern const struct wl_interface wl_shm_interface;
  * @defgroup iface_wl_buffer The wl_buffer interface
  *
  * A buffer provides the content for a wl_surface. Buffers are
- * created through factory interfaces such as wl_shm, wp_linux_buffer_params
- * (from the linux-dmabuf protocol extension) or similar. It has a width and
- * a height and can be attached to a wl_surface, but the mechanism by which a
- * client provides and updates the contents is defined by the buffer factory
- * interface.
- *
- * Color channels are assumed to be electrical rather than optical (in other
- * words, encoded with a transfer function) unless otherwise specified. If
- * the buffer uses a format that has an alpha channel, the alpha channel is
- * assumed to be premultiplied into the electrical color channel values
- * (after transfer function encoding) unless otherwise specified.
- *
- * Note, because wl_buffer objects are created from multiple independent
- * factory interfaces, the wl_buffer interface is frozen at version 1.
+ * created through factory interfaces such as wl_drm, wl_shm or
+ * similar. It has a width and a height and can be attached to a
+ * wl_surface, but the mechanism by which a client provides and
+ * updates the contents is defined by the buffer factory interface.
  */
 extern const struct wl_interface wl_buffer_interface;
 #endif
@@ -455,8 +427,7 @@ extern const struct wl_interface wl_data_device_manager_interface;
  * a basic surface.
  *
  * Note! This protocol is deprecated and not intended for production use.
- * For desktop-style user interfaces, use xdg_shell. Compositors and clients
- * should not implement this interface.
+ * For desktop-style user interfaces, use xdg_shell.
  * @section page_iface_wl_shell_api API
  * See @ref iface_wl_shell.
  */
@@ -470,8 +441,7 @@ extern const struct wl_interface wl_data_device_manager_interface;
  * a basic surface.
  *
  * Note! This protocol is deprecated and not intended for production use.
- * For desktop-style user interfaces, use xdg_shell. Compositors and clients
- * should not implement this interface.
+ * For desktop-style user interfaces, use xdg_shell.
  */
 extern const struct wl_interface wl_shell_interface;
 #endif
@@ -548,9 +518,8 @@ extern const struct wl_interface wl_shell_surface_interface;
  * that this request gives a role to a wl_surface. Often, this
  * request also creates a new protocol object that represents the
  * role and adds additional functionality to wl_surface. When a
- * client wants to destroy a wl_surface, they must destroy this role
- * object before the wl_surface, otherwise a defunct_role_object error is
- * sent.
+ * client wants to destroy a wl_surface, they must destroy this 'role
+ * object' before the wl_surface.
  *
  * Destroying the role object does not remove the role from the
  * wl_surface, but it may stop the wl_surface from "playing the role".
@@ -596,9 +565,8 @@ extern const struct wl_interface wl_shell_surface_interface;
  * that this request gives a role to a wl_surface. Often, this
  * request also creates a new protocol object that represents the
  * role and adds additional functionality to wl_surface. When a
- * client wants to destroy a wl_surface, they must destroy this role
- * object before the wl_surface, otherwise a defunct_role_object error is
- * sent.
+ * client wants to destroy a wl_surface, they must destroy this 'role
+ * object' before the wl_surface.
  *
  * Destroying the role object does not remove the role from the
  * wl_surface, but it may stop the wl_surface from "playing the role".
@@ -673,16 +641,6 @@ extern const struct wl_interface wl_pointer_interface;
  *
  * The wl_keyboard interface represents one or more keyboards
  * associated with a seat.
- *
- * Each wl_keyboard has the following logical state:
- *
- * - an active surface (possibly null),
- * - the keys currently logically down,
- * - the active modifiers,
- * - the active group.
- *
- * By default, the active surface is null, the keys currently logically down
- * are empty, the active modifiers and the active group are 0.
  * @section page_iface_wl_keyboard_api API
  * See @ref iface_wl_keyboard.
  */
@@ -691,16 +649,6 @@ extern const struct wl_interface wl_pointer_interface;
  *
  * The wl_keyboard interface represents one or more keyboards
  * associated with a seat.
- *
- * Each wl_keyboard has the following logical state:
- *
- * - an active surface (possibly null),
- * - the keys currently logically down,
- * - the active modifiers,
- * - the active group.
- *
- * By default, the active surface is null, the keys currently logically down
- * are empty, the active modifiers and the active group are 0.
  */
 extern const struct wl_interface wl_keyboard_interface;
 #endif
@@ -865,7 +813,7 @@ extern const struct wl_interface wl_subcompositor_interface;
  * wl_surface state directly. A sub-surface is initially in the
  * synchronized mode.
  *
- * Sub-surfaces also have another kind of state, which is managed by
+ * Sub-surfaces have also other kind of state, which is managed by
  * wl_subsurface requests, as opposed to wl_surface requests. This
  * state includes the sub-surface position relative to the parent
  * surface (wl_subsurface.set_position), and the stacking order of
@@ -884,18 +832,15 @@ extern const struct wl_interface wl_subcompositor_interface;
  * synchronized mode, and then assume that all its child and grand-child
  * sub-surfaces are synchronized, too, without explicitly setting them.
  *
- * Destroying a sub-surface takes effect immediately. If you need to
- * synchronize the removal of a sub-surface to the parent surface update,
- * unmap the sub-surface first by attaching a NULL wl_buffer, update parent,
- * and then destroy the sub-surface.
+ * If the wl_surface associated with the wl_subsurface is destroyed, the
+ * wl_subsurface object becomes inert. Note, that destroying either object
+ * takes effect immediately. If you need to synchronize the removal
+ * of a sub-surface to the parent surface update, unmap the sub-surface
+ * first by attaching a NULL wl_buffer, update parent, and then destroy
+ * the sub-surface.
  *
  * If the parent wl_surface object is destroyed, the sub-surface is
  * unmapped.
- *
- * A sub-surface never has the keyboard focus of any seat.
- *
- * The wl_surface.offset request is ignored: clients must use set_position
- * instead to move the sub-surface.
  * @section page_iface_wl_subsurface_api API
  * See @ref iface_wl_subsurface.
  */
@@ -923,7 +868,7 @@ extern const struct wl_interface wl_subcompositor_interface;
  * wl_surface state directly. A sub-surface is initially in the
  * synchronized mode.
  *
- * Sub-surfaces also have another kind of state, which is managed by
+ * Sub-surfaces have also other kind of state, which is managed by
  * wl_subsurface requests, as opposed to wl_surface requests. This
  * state includes the sub-surface position relative to the parent
  * surface (wl_subsurface.set_position), and the stacking order of
@@ -942,39 +887,17 @@ extern const struct wl_interface wl_subcompositor_interface;
  * synchronized mode, and then assume that all its child and grand-child
  * sub-surfaces are synchronized, too, without explicitly setting them.
  *
- * Destroying a sub-surface takes effect immediately. If you need to
- * synchronize the removal of a sub-surface to the parent surface update,
- * unmap the sub-surface first by attaching a NULL wl_buffer, update parent,
- * and then destroy the sub-surface.
+ * If the wl_surface associated with the wl_subsurface is destroyed, the
+ * wl_subsurface object becomes inert. Note, that destroying either object
+ * takes effect immediately. If you need to synchronize the removal
+ * of a sub-surface to the parent surface update, unmap the sub-surface
+ * first by attaching a NULL wl_buffer, update parent, and then destroy
+ * the sub-surface.
  *
  * If the parent wl_surface object is destroyed, the sub-surface is
  * unmapped.
- *
- * A sub-surface never has the keyboard focus of any seat.
- *
- * The wl_surface.offset request is ignored: clients must use set_position
- * instead to move the sub-surface.
  */
 extern const struct wl_interface wl_subsurface_interface;
-#endif
-#ifndef WL_FIXES_INTERFACE
-#define WL_FIXES_INTERFACE
-/**
- * @page page_iface_wl_fixes wl_fixes
- * @section page_iface_wl_fixes_desc Description
- *
- * This global fixes problems with other core-protocol interfaces that
- * cannot be fixed in these interfaces themselves.
- * @section page_iface_wl_fixes_api API
- * See @ref iface_wl_fixes.
- */
-/**
- * @defgroup iface_wl_fixes The wl_fixes interface
- *
- * This global fixes problems with other core-protocol interfaces that
- * cannot be fixed in these interfaces themselves.
- */
-extern const struct wl_interface wl_fixes_interface;
 #endif
 
 #ifndef WL_DISPLAY_ERROR_ENUM
@@ -1004,28 +927,6 @@ enum wl_display_error {
 	 */
 	WL_DISPLAY_ERROR_IMPLEMENTATION = 3,
 };
-/**
- * @ingroup iface_wl_display
- * Validate a wl_display error value.
- *
- * @return true on success, false on error.
- * @ref wl_display_error
- */
-static inline bool
-wl_display_error_is_valid(uint32_t value, uint32_t version) {
-	switch (value) {
-	case WL_DISPLAY_ERROR_INVALID_OBJECT:
-		return version >= 1;
-	case WL_DISPLAY_ERROR_INVALID_METHOD:
-		return version >= 1;
-	case WL_DISPLAY_ERROR_NO_MEMORY:
-		return version >= 1;
-	case WL_DISPLAY_ERROR_IMPLEMENTATION:
-		return version >= 1;
-	default:
-		return false;
-	}
-}
 #endif /* WL_DISPLAY_ERROR_ENUM */
 
 /**
@@ -1046,8 +947,7 @@ struct wl_display_interface {
 	 * compositor after the callback is fired and as such the client
 	 * must not attempt to use it after that point.
 	 *
-	 * The callback_data passed in the callback is undefined and should
-	 * be ignored.
+	 * The callback_data passed in the callback is the event serial.
 	 * @param callback callback object for the sync request
 	 */
 	void (*sync)(struct wl_client *client,
@@ -1263,12 +1163,6 @@ struct wl_shm_pool_interface {
 	 * for the pool from the file descriptor passed when the pool was
 	 * created, but using the new size. This request can only be used
 	 * to make the pool bigger.
-	 *
-	 * This request only changes the amount of bytes that are mmapped
-	 * by the server and does not touch the file corresponding to the
-	 * file descriptor passed at creation time. It is the client's
-	 * responsibility to ensure that the file is at least as big as the
-	 * new pool size.
 	 * @param size new size of the pool, in bytes
 	 */
 	void (*resize)(struct wl_client *client,
@@ -1312,26 +1206,6 @@ enum wl_shm_error {
 	 */
 	WL_SHM_ERROR_INVALID_FD = 2,
 };
-/**
- * @ingroup iface_wl_shm
- * Validate a wl_shm error value.
- *
- * @return true on success, false on error.
- * @ref wl_shm_error
- */
-static inline bool
-wl_shm_error_is_valid(uint32_t value, uint32_t version) {
-	switch (value) {
-	case WL_SHM_ERROR_INVALID_FORMAT:
-		return version >= 1;
-	case WL_SHM_ERROR_INVALID_STRIDE:
-		return version >= 1;
-	case WL_SHM_ERROR_INVALID_FD:
-		return version >= 1;
-	default:
-		return false;
-	}
-}
 #endif /* WL_SHM_ERROR_ENUM */
 
 #ifndef WL_SHM_FORMAT_ENUM
@@ -1349,9 +1223,6 @@ wl_shm_error_is_valid(uint32_t value, uint32_t version) {
  * The drm format codes match the macros defined in drm_fourcc.h, except
  * argb8888 and xrgb8888. The formats actually supported by the compositor
  * will be reported by the format event.
- *
- * For all wl_shm formats and unless specified in another protocol
- * extension, pre-multiplied alpha is used for pixel values.
  */
 enum wl_shm_format {
 	/**
@@ -1724,353 +1595,7 @@ enum wl_shm_format {
 	 * 2x2 subsampled Cr:Cb plane 16 bits per channel
 	 */
 	WL_SHM_FORMAT_P016 = 0x36313050,
-	/**
-	 * [63:0] A:x:B:x:G:x:R:x 10:6:10:6:10:6:10:6 little endian
-	 */
-	WL_SHM_FORMAT_AXBXGXRX106106106106 = 0x30314241,
-	/**
-	 * 2x2 subsampled Cr:Cb plane
-	 */
-	WL_SHM_FORMAT_NV15 = 0x3531564e,
-	WL_SHM_FORMAT_Q410 = 0x30313451,
-	WL_SHM_FORMAT_Q401 = 0x31303451,
-	/**
-	 * [63:0] x:R:G:B 16:16:16:16 little endian
-	 */
-	WL_SHM_FORMAT_XRGB16161616 = 0x38345258,
-	/**
-	 * [63:0] x:B:G:R 16:16:16:16 little endian
-	 */
-	WL_SHM_FORMAT_XBGR16161616 = 0x38344258,
-	/**
-	 * [63:0] A:R:G:B 16:16:16:16 little endian
-	 */
-	WL_SHM_FORMAT_ARGB16161616 = 0x38345241,
-	/**
-	 * [63:0] A:B:G:R 16:16:16:16 little endian
-	 */
-	WL_SHM_FORMAT_ABGR16161616 = 0x38344241,
-	/**
-	 * [7:0] C0:C1:C2:C3:C4:C5:C6:C7 1:1:1:1:1:1:1:1 eight pixels/byte
-	 */
-	WL_SHM_FORMAT_C1 = 0x20203143,
-	/**
-	 * [7:0] C0:C1:C2:C3 2:2:2:2 four pixels/byte
-	 */
-	WL_SHM_FORMAT_C2 = 0x20203243,
-	/**
-	 * [7:0] C0:C1 4:4 two pixels/byte
-	 */
-	WL_SHM_FORMAT_C4 = 0x20203443,
-	/**
-	 * [7:0] D0:D1:D2:D3:D4:D5:D6:D7 1:1:1:1:1:1:1:1 eight pixels/byte
-	 */
-	WL_SHM_FORMAT_D1 = 0x20203144,
-	/**
-	 * [7:0] D0:D1:D2:D3 2:2:2:2 four pixels/byte
-	 */
-	WL_SHM_FORMAT_D2 = 0x20203244,
-	/**
-	 * [7:0] D0:D1 4:4 two pixels/byte
-	 */
-	WL_SHM_FORMAT_D4 = 0x20203444,
-	/**
-	 * [7:0] D
-	 */
-	WL_SHM_FORMAT_D8 = 0x20203844,
-	/**
-	 * [7:0] R0:R1:R2:R3:R4:R5:R6:R7 1:1:1:1:1:1:1:1 eight pixels/byte
-	 */
-	WL_SHM_FORMAT_R1 = 0x20203152,
-	/**
-	 * [7:0] R0:R1:R2:R3 2:2:2:2 four pixels/byte
-	 */
-	WL_SHM_FORMAT_R2 = 0x20203252,
-	/**
-	 * [7:0] R0:R1 4:4 two pixels/byte
-	 */
-	WL_SHM_FORMAT_R4 = 0x20203452,
-	/**
-	 * [15:0] x:R 6:10 little endian
-	 */
-	WL_SHM_FORMAT_R10 = 0x20303152,
-	/**
-	 * [15:0] x:R 4:12 little endian
-	 */
-	WL_SHM_FORMAT_R12 = 0x20323152,
-	/**
-	 * [31:0] A:Cr:Cb:Y 8:8:8:8 little endian
-	 */
-	WL_SHM_FORMAT_AVUY8888 = 0x59555641,
-	/**
-	 * [31:0] X:Cr:Cb:Y 8:8:8:8 little endian
-	 */
-	WL_SHM_FORMAT_XVUY8888 = 0x59555658,
-	/**
-	 * 2x2 subsampled Cr:Cb plane 10 bits per channel packed
-	 */
-	WL_SHM_FORMAT_P030 = 0x30333050,
 };
-/**
- * @ingroup iface_wl_shm
- * Validate a wl_shm format value.
- *
- * @return true on success, false on error.
- * @ref wl_shm_format
- */
-static inline bool
-wl_shm_format_is_valid(uint32_t value, uint32_t version) {
-	switch (value) {
-	case WL_SHM_FORMAT_ARGB8888:
-		return version >= 1;
-	case WL_SHM_FORMAT_XRGB8888:
-		return version >= 1;
-	case WL_SHM_FORMAT_C8:
-		return version >= 1;
-	case WL_SHM_FORMAT_RGB332:
-		return version >= 1;
-	case WL_SHM_FORMAT_BGR233:
-		return version >= 1;
-	case WL_SHM_FORMAT_XRGB4444:
-		return version >= 1;
-	case WL_SHM_FORMAT_XBGR4444:
-		return version >= 1;
-	case WL_SHM_FORMAT_RGBX4444:
-		return version >= 1;
-	case WL_SHM_FORMAT_BGRX4444:
-		return version >= 1;
-	case WL_SHM_FORMAT_ARGB4444:
-		return version >= 1;
-	case WL_SHM_FORMAT_ABGR4444:
-		return version >= 1;
-	case WL_SHM_FORMAT_RGBA4444:
-		return version >= 1;
-	case WL_SHM_FORMAT_BGRA4444:
-		return version >= 1;
-	case WL_SHM_FORMAT_XRGB1555:
-		return version >= 1;
-	case WL_SHM_FORMAT_XBGR1555:
-		return version >= 1;
-	case WL_SHM_FORMAT_RGBX5551:
-		return version >= 1;
-	case WL_SHM_FORMAT_BGRX5551:
-		return version >= 1;
-	case WL_SHM_FORMAT_ARGB1555:
-		return version >= 1;
-	case WL_SHM_FORMAT_ABGR1555:
-		return version >= 1;
-	case WL_SHM_FORMAT_RGBA5551:
-		return version >= 1;
-	case WL_SHM_FORMAT_BGRA5551:
-		return version >= 1;
-	case WL_SHM_FORMAT_RGB565:
-		return version >= 1;
-	case WL_SHM_FORMAT_BGR565:
-		return version >= 1;
-	case WL_SHM_FORMAT_RGB888:
-		return version >= 1;
-	case WL_SHM_FORMAT_BGR888:
-		return version >= 1;
-	case WL_SHM_FORMAT_XBGR8888:
-		return version >= 1;
-	case WL_SHM_FORMAT_RGBX8888:
-		return version >= 1;
-	case WL_SHM_FORMAT_BGRX8888:
-		return version >= 1;
-	case WL_SHM_FORMAT_ABGR8888:
-		return version >= 1;
-	case WL_SHM_FORMAT_RGBA8888:
-		return version >= 1;
-	case WL_SHM_FORMAT_BGRA8888:
-		return version >= 1;
-	case WL_SHM_FORMAT_XRGB2101010:
-		return version >= 1;
-	case WL_SHM_FORMAT_XBGR2101010:
-		return version >= 1;
-	case WL_SHM_FORMAT_RGBX1010102:
-		return version >= 1;
-	case WL_SHM_FORMAT_BGRX1010102:
-		return version >= 1;
-	case WL_SHM_FORMAT_ARGB2101010:
-		return version >= 1;
-	case WL_SHM_FORMAT_ABGR2101010:
-		return version >= 1;
-	case WL_SHM_FORMAT_RGBA1010102:
-		return version >= 1;
-	case WL_SHM_FORMAT_BGRA1010102:
-		return version >= 1;
-	case WL_SHM_FORMAT_YUYV:
-		return version >= 1;
-	case WL_SHM_FORMAT_YVYU:
-		return version >= 1;
-	case WL_SHM_FORMAT_UYVY:
-		return version >= 1;
-	case WL_SHM_FORMAT_VYUY:
-		return version >= 1;
-	case WL_SHM_FORMAT_AYUV:
-		return version >= 1;
-	case WL_SHM_FORMAT_NV12:
-		return version >= 1;
-	case WL_SHM_FORMAT_NV21:
-		return version >= 1;
-	case WL_SHM_FORMAT_NV16:
-		return version >= 1;
-	case WL_SHM_FORMAT_NV61:
-		return version >= 1;
-	case WL_SHM_FORMAT_YUV410:
-		return version >= 1;
-	case WL_SHM_FORMAT_YVU410:
-		return version >= 1;
-	case WL_SHM_FORMAT_YUV411:
-		return version >= 1;
-	case WL_SHM_FORMAT_YVU411:
-		return version >= 1;
-	case WL_SHM_FORMAT_YUV420:
-		return version >= 1;
-	case WL_SHM_FORMAT_YVU420:
-		return version >= 1;
-	case WL_SHM_FORMAT_YUV422:
-		return version >= 1;
-	case WL_SHM_FORMAT_YVU422:
-		return version >= 1;
-	case WL_SHM_FORMAT_YUV444:
-		return version >= 1;
-	case WL_SHM_FORMAT_YVU444:
-		return version >= 1;
-	case WL_SHM_FORMAT_R8:
-		return version >= 1;
-	case WL_SHM_FORMAT_R16:
-		return version >= 1;
-	case WL_SHM_FORMAT_RG88:
-		return version >= 1;
-	case WL_SHM_FORMAT_GR88:
-		return version >= 1;
-	case WL_SHM_FORMAT_RG1616:
-		return version >= 1;
-	case WL_SHM_FORMAT_GR1616:
-		return version >= 1;
-	case WL_SHM_FORMAT_XRGB16161616F:
-		return version >= 1;
-	case WL_SHM_FORMAT_XBGR16161616F:
-		return version >= 1;
-	case WL_SHM_FORMAT_ARGB16161616F:
-		return version >= 1;
-	case WL_SHM_FORMAT_ABGR16161616F:
-		return version >= 1;
-	case WL_SHM_FORMAT_XYUV8888:
-		return version >= 1;
-	case WL_SHM_FORMAT_VUY888:
-		return version >= 1;
-	case WL_SHM_FORMAT_VUY101010:
-		return version >= 1;
-	case WL_SHM_FORMAT_Y210:
-		return version >= 1;
-	case WL_SHM_FORMAT_Y212:
-		return version >= 1;
-	case WL_SHM_FORMAT_Y216:
-		return version >= 1;
-	case WL_SHM_FORMAT_Y410:
-		return version >= 1;
-	case WL_SHM_FORMAT_Y412:
-		return version >= 1;
-	case WL_SHM_FORMAT_Y416:
-		return version >= 1;
-	case WL_SHM_FORMAT_XVYU2101010:
-		return version >= 1;
-	case WL_SHM_FORMAT_XVYU12_16161616:
-		return version >= 1;
-	case WL_SHM_FORMAT_XVYU16161616:
-		return version >= 1;
-	case WL_SHM_FORMAT_Y0L0:
-		return version >= 1;
-	case WL_SHM_FORMAT_X0L0:
-		return version >= 1;
-	case WL_SHM_FORMAT_Y0L2:
-		return version >= 1;
-	case WL_SHM_FORMAT_X0L2:
-		return version >= 1;
-	case WL_SHM_FORMAT_YUV420_8BIT:
-		return version >= 1;
-	case WL_SHM_FORMAT_YUV420_10BIT:
-		return version >= 1;
-	case WL_SHM_FORMAT_XRGB8888_A8:
-		return version >= 1;
-	case WL_SHM_FORMAT_XBGR8888_A8:
-		return version >= 1;
-	case WL_SHM_FORMAT_RGBX8888_A8:
-		return version >= 1;
-	case WL_SHM_FORMAT_BGRX8888_A8:
-		return version >= 1;
-	case WL_SHM_FORMAT_RGB888_A8:
-		return version >= 1;
-	case WL_SHM_FORMAT_BGR888_A8:
-		return version >= 1;
-	case WL_SHM_FORMAT_RGB565_A8:
-		return version >= 1;
-	case WL_SHM_FORMAT_BGR565_A8:
-		return version >= 1;
-	case WL_SHM_FORMAT_NV24:
-		return version >= 1;
-	case WL_SHM_FORMAT_NV42:
-		return version >= 1;
-	case WL_SHM_FORMAT_P210:
-		return version >= 1;
-	case WL_SHM_FORMAT_P010:
-		return version >= 1;
-	case WL_SHM_FORMAT_P012:
-		return version >= 1;
-	case WL_SHM_FORMAT_P016:
-		return version >= 1;
-	case WL_SHM_FORMAT_AXBXGXRX106106106106:
-		return version >= 1;
-	case WL_SHM_FORMAT_NV15:
-		return version >= 1;
-	case WL_SHM_FORMAT_Q410:
-		return version >= 1;
-	case WL_SHM_FORMAT_Q401:
-		return version >= 1;
-	case WL_SHM_FORMAT_XRGB16161616:
-		return version >= 1;
-	case WL_SHM_FORMAT_XBGR16161616:
-		return version >= 1;
-	case WL_SHM_FORMAT_ARGB16161616:
-		return version >= 1;
-	case WL_SHM_FORMAT_ABGR16161616:
-		return version >= 1;
-	case WL_SHM_FORMAT_C1:
-		return version >= 1;
-	case WL_SHM_FORMAT_C2:
-		return version >= 1;
-	case WL_SHM_FORMAT_C4:
-		return version >= 1;
-	case WL_SHM_FORMAT_D1:
-		return version >= 1;
-	case WL_SHM_FORMAT_D2:
-		return version >= 1;
-	case WL_SHM_FORMAT_D4:
-		return version >= 1;
-	case WL_SHM_FORMAT_D8:
-		return version >= 1;
-	case WL_SHM_FORMAT_R1:
-		return version >= 1;
-	case WL_SHM_FORMAT_R2:
-		return version >= 1;
-	case WL_SHM_FORMAT_R4:
-		return version >= 1;
-	case WL_SHM_FORMAT_R10:
-		return version >= 1;
-	case WL_SHM_FORMAT_R12:
-		return version >= 1;
-	case WL_SHM_FORMAT_AVUY8888:
-		return version >= 1;
-	case WL_SHM_FORMAT_XVUY8888:
-		return version >= 1;
-	case WL_SHM_FORMAT_P030:
-		return version >= 1;
-	default:
-		return false;
-	}
-}
 #endif /* WL_SHM_FORMAT_ENUM */
 
 /**
@@ -2095,17 +1620,6 @@ struct wl_shm_interface {
 			    uint32_t id,
 			    int32_t fd,
 			    int32_t size);
-	/**
-	 * release the shm object
-	 *
-	 * Using this request a client can tell the server that it is not
-	 * going to use the shm object anymore.
-	 *
-	 * Objects created via this interface remain unaffected.
-	 * @since 2
-	 */
-	void (*release)(struct wl_client *client,
-			struct wl_resource *resource);
 };
 
 #define WL_SHM_FORMAT 0
@@ -2119,10 +1633,6 @@ struct wl_shm_interface {
  * @ingroup iface_wl_shm
  */
 #define WL_SHM_CREATE_POOL_SINCE_VERSION 1
-/**
- * @ingroup iface_wl_shm
- */
-#define WL_SHM_RELEASE_SINCE_VERSION 2
 
 /**
  * @ingroup iface_wl_shm
@@ -2196,28 +1706,6 @@ enum wl_data_offer_error {
 	 */
 	WL_DATA_OFFER_ERROR_INVALID_OFFER = 3,
 };
-/**
- * @ingroup iface_wl_data_offer
- * Validate a wl_data_offer error value.
- *
- * @return true on success, false on error.
- * @ref wl_data_offer_error
- */
-static inline bool
-wl_data_offer_error_is_valid(uint32_t value, uint32_t version) {
-	switch (value) {
-	case WL_DATA_OFFER_ERROR_INVALID_FINISH:
-		return version >= 1;
-	case WL_DATA_OFFER_ERROR_INVALID_ACTION_MASK:
-		return version >= 1;
-	case WL_DATA_OFFER_ERROR_INVALID_ACTION:
-		return version >= 1;
-	case WL_DATA_OFFER_ERROR_INVALID_OFFER:
-		return version >= 1;
-	default:
-		return false;
-	}
-}
 #endif /* WL_DATA_OFFER_ERROR_ENUM */
 
 /**
@@ -2433,24 +1921,6 @@ enum wl_data_source_error {
 	 */
 	WL_DATA_SOURCE_ERROR_INVALID_SOURCE = 1,
 };
-/**
- * @ingroup iface_wl_data_source
- * Validate a wl_data_source error value.
- *
- * @return true on success, false on error.
- * @ref wl_data_source_error
- */
-static inline bool
-wl_data_source_error_is_valid(uint32_t value, uint32_t version) {
-	switch (value) {
-	case WL_DATA_SOURCE_ERROR_INVALID_ACTION_MASK:
-		return version >= 1;
-	case WL_DATA_SOURCE_ERROR_INVALID_SOURCE:
-		return version >= 1;
-	default:
-		return false;
-	}
-}
 #endif /* WL_DATA_SOURCE_ERROR_ENUM */
 
 /**
@@ -2622,29 +2092,7 @@ enum wl_data_device_error {
 	 * given wl_surface has another role
 	 */
 	WL_DATA_DEVICE_ERROR_ROLE = 0,
-	/**
-	 * source has already been used
-	 */
-	WL_DATA_DEVICE_ERROR_USED_SOURCE = 1,
 };
-/**
- * @ingroup iface_wl_data_device
- * Validate a wl_data_device error value.
- *
- * @return true on success, false on error.
- * @ref wl_data_device_error
- */
-static inline bool
-wl_data_device_error_is_valid(uint32_t value, uint32_t version) {
-	switch (value) {
-	case WL_DATA_DEVICE_ERROR_ROLE:
-		return version >= 1;
-	case WL_DATA_DEVICE_ERROR_USED_SOURCE:
-		return version >= 1;
-	default:
-		return false;
-	}
-}
 #endif /* WL_DATA_DEVICE_ERROR_ENUM */
 
 /**
@@ -2662,8 +2110,7 @@ struct wl_data_device_interface {
 	 * for the eventual data transfer. If source is NULL, enter, leave
 	 * and motion events are sent only to the client that initiated the
 	 * drag and the client is expected to handle the data passing
-	 * internally. If source is destroyed, the drag-and-drop session
-	 * will be cancelled.
+	 * internally.
 	 *
 	 * The origin surface is the surface where the drag originates and
 	 * the client must have an active implicit grab that matches the
@@ -2672,18 +2119,17 @@ struct wl_data_device_interface {
 	 * The icon surface is an optional (can be NULL) surface that
 	 * provides an icon to be moved around with the cursor. Initially,
 	 * the top-left corner of the icon surface is placed at the cursor
-	 * hotspot, but subsequent wl_surface.offset requests can move the
+	 * hotspot, but subsequent wl_surface.attach request can move the
 	 * relative position. Attach requests must be confirmed with
 	 * wl_surface.commit as usual. The icon surface is given the role
 	 * of a drag-and-drop icon. If the icon surface already has another
 	 * role, it raises a protocol error.
 	 *
-	 * The input region is ignored for wl_surfaces with the role of a
-	 * drag-and-drop icon.
-	 *
-	 * The given source may not be used in any further set_selection or
-	 * start_drag requests. Attempting to reuse a previously-used
-	 * source may send a used_source error.
+	 * The current and pending input regions of the icon wl_surface are
+	 * cleared, and wl_surface.set_input_region is ignored until the
+	 * wl_surface is no longer used as the icon surface. When the use
+	 * as an icon ends, the current and pending input regions become
+	 * undefined, and the wl_surface is unmapped.
 	 * @param source data source for the eventual transfer
 	 * @param origin surface where the drag originates
 	 * @param icon drag-and-drop icon surface
@@ -2702,10 +2148,6 @@ struct wl_data_device_interface {
 	 * data from the source on behalf of the client.
 	 *
 	 * To unset the selection, set the source to NULL.
-	 *
-	 * The given source may not be used in any further set_selection or
-	 * start_drag requests. Attempting to reuse a previously-used
-	 * source may send a used_source error.
 	 * @param source data source for the selection
 	 * @param serial serial number of the event that triggered this request
 	 */
@@ -2892,26 +2334,6 @@ enum wl_data_device_manager_dnd_action {
 	 */
 	WL_DATA_DEVICE_MANAGER_DND_ACTION_ASK = 4,
 };
-/**
- * @ingroup iface_wl_data_device_manager
- * Validate a wl_data_device_manager dnd_action value.
- *
- * @return true on success, false on error.
- * @ref wl_data_device_manager_dnd_action
- */
-static inline bool
-wl_data_device_manager_dnd_action_is_valid(uint32_t value, uint32_t version) {
-	uint32_t valid = 0;
-	if (version >= 1)
-		valid |= WL_DATA_DEVICE_MANAGER_DND_ACTION_NONE;
-	if (version >= 1)
-		valid |= WL_DATA_DEVICE_MANAGER_DND_ACTION_COPY;
-	if (version >= 1)
-		valid |= WL_DATA_DEVICE_MANAGER_DND_ACTION_MOVE;
-	if (version >= 1)
-		valid |= WL_DATA_DEVICE_MANAGER_DND_ACTION_ASK;
-	return (value & ~valid) == 0;
-}
 #endif /* WL_DATA_DEVICE_MANAGER_DND_ACTION_ENUM */
 
 /**
@@ -2959,22 +2381,6 @@ enum wl_shell_error {
 	 */
 	WL_SHELL_ERROR_ROLE = 0,
 };
-/**
- * @ingroup iface_wl_shell
- * Validate a wl_shell error value.
- *
- * @return true on success, false on error.
- * @ref wl_shell_error
- */
-static inline bool
-wl_shell_error_is_valid(uint32_t value, uint32_t version) {
-	switch (value) {
-	case WL_SHELL_ERROR_ROLE:
-		return version >= 1;
-	default:
-		return false;
-	}
-}
 #endif /* WL_SHELL_ERROR_ENUM */
 
 /**
@@ -3054,36 +2460,6 @@ enum wl_shell_surface_resize {
 	 */
 	WL_SHELL_SURFACE_RESIZE_BOTTOM_RIGHT = 10,
 };
-/**
- * @ingroup iface_wl_shell_surface
- * Validate a wl_shell_surface resize value.
- *
- * @return true on success, false on error.
- * @ref wl_shell_surface_resize
- */
-static inline bool
-wl_shell_surface_resize_is_valid(uint32_t value, uint32_t version) {
-	uint32_t valid = 0;
-	if (version >= 1)
-		valid |= WL_SHELL_SURFACE_RESIZE_NONE;
-	if (version >= 1)
-		valid |= WL_SHELL_SURFACE_RESIZE_TOP;
-	if (version >= 1)
-		valid |= WL_SHELL_SURFACE_RESIZE_BOTTOM;
-	if (version >= 1)
-		valid |= WL_SHELL_SURFACE_RESIZE_LEFT;
-	if (version >= 1)
-		valid |= WL_SHELL_SURFACE_RESIZE_TOP_LEFT;
-	if (version >= 1)
-		valid |= WL_SHELL_SURFACE_RESIZE_BOTTOM_LEFT;
-	if (version >= 1)
-		valid |= WL_SHELL_SURFACE_RESIZE_RIGHT;
-	if (version >= 1)
-		valid |= WL_SHELL_SURFACE_RESIZE_TOP_RIGHT;
-	if (version >= 1)
-		valid |= WL_SHELL_SURFACE_RESIZE_BOTTOM_RIGHT;
-	return (value & ~valid) == 0;
-}
 #endif /* WL_SHELL_SURFACE_RESIZE_ENUM */
 
 #ifndef WL_SHELL_SURFACE_TRANSIENT_ENUM
@@ -3101,20 +2477,6 @@ enum wl_shell_surface_transient {
 	 */
 	WL_SHELL_SURFACE_TRANSIENT_INACTIVE = 0x1,
 };
-/**
- * @ingroup iface_wl_shell_surface
- * Validate a wl_shell_surface transient value.
- *
- * @return true on success, false on error.
- * @ref wl_shell_surface_transient
- */
-static inline bool
-wl_shell_surface_transient_is_valid(uint32_t value, uint32_t version) {
-	uint32_t valid = 0;
-	if (version >= 1)
-		valid |= WL_SHELL_SURFACE_TRANSIENT_INACTIVE;
-	return (value & ~valid) == 0;
-}
 #endif /* WL_SHELL_SURFACE_TRANSIENT_ENUM */
 
 #ifndef WL_SHELL_SURFACE_FULLSCREEN_METHOD_ENUM
@@ -3145,28 +2507,6 @@ enum wl_shell_surface_fullscreen_method {
 	 */
 	WL_SHELL_SURFACE_FULLSCREEN_METHOD_FILL = 3,
 };
-/**
- * @ingroup iface_wl_shell_surface
- * Validate a wl_shell_surface fullscreen_method value.
- *
- * @return true on success, false on error.
- * @ref wl_shell_surface_fullscreen_method
- */
-static inline bool
-wl_shell_surface_fullscreen_method_is_valid(uint32_t value, uint32_t version) {
-	switch (value) {
-	case WL_SHELL_SURFACE_FULLSCREEN_METHOD_DEFAULT:
-		return version >= 1;
-	case WL_SHELL_SURFACE_FULLSCREEN_METHOD_SCALE:
-		return version >= 1;
-	case WL_SHELL_SURFACE_FULLSCREEN_METHOD_DRIVER:
-		return version >= 1;
-	case WL_SHELL_SURFACE_FULLSCREEN_METHOD_FILL:
-		return version >= 1;
-	default:
-		return false;
-	}
-}
 #endif /* WL_SHELL_SURFACE_FULLSCREEN_METHOD_ENUM */
 
 /**
@@ -3502,39 +2842,7 @@ enum wl_surface_error {
 	 * buffer size is invalid
 	 */
 	WL_SURFACE_ERROR_INVALID_SIZE = 2,
-	/**
-	 * buffer offset is invalid
-	 */
-	WL_SURFACE_ERROR_INVALID_OFFSET = 3,
-	/**
-	 * surface was destroyed before its role object
-	 */
-	WL_SURFACE_ERROR_DEFUNCT_ROLE_OBJECT = 4,
 };
-/**
- * @ingroup iface_wl_surface
- * Validate a wl_surface error value.
- *
- * @return true on success, false on error.
- * @ref wl_surface_error
- */
-static inline bool
-wl_surface_error_is_valid(uint32_t value, uint32_t version) {
-	switch (value) {
-	case WL_SURFACE_ERROR_INVALID_SCALE:
-		return version >= 1;
-	case WL_SURFACE_ERROR_INVALID_TRANSFORM:
-		return version >= 1;
-	case WL_SURFACE_ERROR_INVALID_SIZE:
-		return version >= 1;
-	case WL_SURFACE_ERROR_INVALID_OFFSET:
-		return version >= 1;
-	case WL_SURFACE_ERROR_DEFUNCT_ROLE_OBJECT:
-		return version >= 1;
-	default:
-		return false;
-	}
-}
 #endif /* WL_SURFACE_ERROR_ENUM */
 
 /**
@@ -3564,15 +2872,7 @@ struct wl_surface_interface {
 	 * buffer's upper left corner, relative to the current buffer's
 	 * upper left corner, in surface-local coordinates. In other words,
 	 * the x and y, combined with the new surface size define in which
-	 * directions the surface's size changes. Setting anything other
-	 * than 0 as x and y arguments is discouraged, and should instead
-	 * be replaced with using the separate wl_surface.offset request.
-	 *
-	 * When the bound wl_surface version is 5 or higher, passing any
-	 * non-zero x or y is a protocol violation, and will result in an
-	 * 'invalid_offset' error being raised. The x and y arguments are
-	 * ignored and do not change the pending state. To achieve
-	 * equivalent semantics, use wl_surface.offset.
+	 * directions the surface's size changes.
 	 *
 	 * Surface contents are double-buffered state, see
 	 * wl_surface.commit.
@@ -3602,24 +2902,12 @@ struct wl_surface_interface {
 	 * storage or use wp_linux_buffer_release.
 	 *
 	 * Destroying the wl_buffer after wl_buffer.release does not change
-	 * the surface contents. Destroying the wl_buffer before
-	 * wl_buffer.release is allowed as long as the underlying buffer
-	 * storage isn't re-used (this can happen e.g. on client process
-	 * termination). However, if the client destroys the wl_buffer
-	 * before receiving the wl_buffer.release event and mutates the
-	 * underlying buffer storage, the surface contents become undefined
-	 * immediately.
+	 * the surface contents. However, if the client destroys the
+	 * wl_buffer before receiving the wl_buffer.release event, the
+	 * surface contents become undefined immediately.
 	 *
 	 * If wl_surface.attach is sent with a NULL wl_buffer, the
 	 * following wl_surface.commit will remove the surface content.
-	 *
-	 * If a pending wl_buffer has been destroyed, the result is not
-	 * specified. Many compositors are known to remove the surface
-	 * content on the following wl_surface.commit, but this behaviour
-	 * is not universal. Clients seeking to maximise compatibility
-	 * should not destroy pending buffers and should ensure that they
-	 * explicitly remove content from surfaces, even after destroying
-	 * buffers.
 	 * @param buffer buffer of surface contents
 	 * @param x surface-local x coordinate
 	 * @param y surface-local y coordinate
@@ -3776,21 +3064,16 @@ struct wl_surface_interface {
 	 *
 	 * Surface state (input, opaque, and damage regions, attached
 	 * buffers, etc.) is double-buffered. Protocol requests modify the
-	 * pending state, as opposed to the active state in use by the
-	 * compositor.
+	 * pending state, as opposed to the current state in use by the
+	 * compositor. A commit request atomically applies all pending
+	 * state, replacing the current state. After commit, the new
+	 * pending state is as documented for each related request.
 	 *
-	 * A commit request atomically creates a content update from the
-	 * pending state, even if the pending state has not been touched.
-	 * The content update is placed in a queue until it becomes active.
-	 * After commit, the new pending state is as documented for each
-	 * related request.
-	 *
-	 * When the content update is applied, the wl_buffer is applied
-	 * before all other state. This means that all coordinates in
-	 * double-buffered state are relative to the newly attached
-	 * wl_buffers, except for wl_surface.attach itself. If there is no
-	 * newly attached wl_buffer, the coordinates are relative to the
-	 * previous content update.
+	 * On commit, a pending wl_buffer is applied first, and all other
+	 * state second. This means that all coordinates in double-buffered
+	 * state are relative to the new wl_buffer coming into use, except
+	 * for wl_surface.attach itself. If there is no pending wl_buffer,
+	 * the coordinates are relative to the current surface contents.
 	 *
 	 * All requests that need a commit to become effective are
 	 * documented to affect double-buffered state.
@@ -3802,13 +3085,10 @@ struct wl_surface_interface {
 	/**
 	 * sets the buffer transformation
 	 *
-	 * This request sets the transformation that the client has
-	 * already applied to the content of the buffer. The accepted
-	 * values for the transform parameter are the values for
-	 * wl_output.transform.
-	 *
-	 * The compositor applies the inverse of this transformation
-	 * whenever it uses the buffer contents.
+	 * This request sets an optional transformation on how the
+	 * compositor interprets the contents of the buffer attached to the
+	 * surface. The accepted values for the transform parameter are the
+	 * values for wl_output.transform.
 	 *
 	 * Buffer transform is double-buffered state, see
 	 * wl_surface.commit.
@@ -3870,9 +3150,9 @@ struct wl_surface_interface {
 	 * a buffer that is larger (by a factor of scale in each dimension)
 	 * than the desired surface size.
 	 *
-	 * If scale is not greater than 0 the invalid_scale protocol error
-	 * is raised.
-	 * @param scale scale for interpreting buffer contents
+	 * If scale is not positive the invalid_scale protocol error is
+	 * raised.
+	 * @param scale positive scale for interpreting buffer contents
 	 * @since 3
 	 */
 	void (*set_buffer_scale)(struct wl_client *client,
@@ -3927,39 +3207,10 @@ struct wl_surface_interface {
 			      int32_t y,
 			      int32_t width,
 			      int32_t height);
-	/**
-	 * set the surface contents offset
-	 *
-	 * The x and y arguments specify the location of the new pending
-	 * buffer's upper left corner, relative to the current buffer's
-	 * upper left corner, in surface-local coordinates. In other words,
-	 * the x and y, combined with the new surface size define in which
-	 * directions the surface's size changes.
-	 *
-	 * The exact semantics of wl_surface.offset are role-specific.
-	 * Refer to the documentation of specific roles for more
-	 * information.
-	 *
-	 * Surface location offset is double-buffered state, see
-	 * wl_surface.commit.
-	 *
-	 * This request is semantically equivalent to and the replaces the
-	 * x and y arguments in the wl_surface.attach request in wl_surface
-	 * versions prior to 5. See wl_surface.attach for details.
-	 * @param x surface-local x coordinate
-	 * @param y surface-local y coordinate
-	 * @since 5
-	 */
-	void (*offset)(struct wl_client *client,
-		       struct wl_resource *resource,
-		       int32_t x,
-		       int32_t y);
 };
 
 #define WL_SURFACE_ENTER 0
 #define WL_SURFACE_LEAVE 1
-#define WL_SURFACE_PREFERRED_BUFFER_SCALE 2
-#define WL_SURFACE_PREFERRED_BUFFER_TRANSFORM 3
 
 /**
  * @ingroup iface_wl_surface
@@ -3969,14 +3220,6 @@ struct wl_surface_interface {
  * @ingroup iface_wl_surface
  */
 #define WL_SURFACE_LEAVE_SINCE_VERSION 1
-/**
- * @ingroup iface_wl_surface
- */
-#define WL_SURFACE_PREFERRED_BUFFER_SCALE_SINCE_VERSION 6
-/**
- * @ingroup iface_wl_surface
- */
-#define WL_SURFACE_PREFERRED_BUFFER_TRANSFORM_SINCE_VERSION 6
 
 /**
  * @ingroup iface_wl_surface
@@ -4018,10 +3261,6 @@ struct wl_surface_interface {
  * @ingroup iface_wl_surface
  */
 #define WL_SURFACE_DAMAGE_BUFFER_SINCE_VERSION 4
-/**
- * @ingroup iface_wl_surface
- */
-#define WL_SURFACE_OFFSET_SINCE_VERSION 5
 
 /**
  * @ingroup iface_wl_surface
@@ -4047,30 +3286,6 @@ wl_surface_send_leave(struct wl_resource *resource_, struct wl_resource *output)
 	wl_resource_post_event(resource_, WL_SURFACE_LEAVE, output);
 }
 
-/**
- * @ingroup iface_wl_surface
- * Sends an preferred_buffer_scale event to the client owning the resource.
- * @param resource_ The client's resource
- * @param factor preferred scaling factor
- */
-static inline void
-wl_surface_send_preferred_buffer_scale(struct wl_resource *resource_, int32_t factor)
-{
-	wl_resource_post_event(resource_, WL_SURFACE_PREFERRED_BUFFER_SCALE, factor);
-}
-
-/**
- * @ingroup iface_wl_surface
- * Sends an preferred_buffer_transform event to the client owning the resource.
- * @param resource_ The client's resource
- * @param transform preferred transform
- */
-static inline void
-wl_surface_send_preferred_buffer_transform(struct wl_resource *resource_, uint32_t transform)
-{
-	wl_resource_post_event(resource_, WL_SURFACE_PREFERRED_BUFFER_TRANSFORM, transform);
-}
-
 #ifndef WL_SEAT_CAPABILITY_ENUM
 #define WL_SEAT_CAPABILITY_ENUM
 /**
@@ -4094,57 +3309,7 @@ enum wl_seat_capability {
 	 */
 	WL_SEAT_CAPABILITY_TOUCH = 4,
 };
-/**
- * @ingroup iface_wl_seat
- * Validate a wl_seat capability value.
- *
- * @return true on success, false on error.
- * @ref wl_seat_capability
- */
-static inline bool
-wl_seat_capability_is_valid(uint32_t value, uint32_t version) {
-	uint32_t valid = 0;
-	if (version >= 1)
-		valid |= WL_SEAT_CAPABILITY_POINTER;
-	if (version >= 1)
-		valid |= WL_SEAT_CAPABILITY_KEYBOARD;
-	if (version >= 1)
-		valid |= WL_SEAT_CAPABILITY_TOUCH;
-	return (value & ~valid) == 0;
-}
 #endif /* WL_SEAT_CAPABILITY_ENUM */
-
-#ifndef WL_SEAT_ERROR_ENUM
-#define WL_SEAT_ERROR_ENUM
-/**
- * @ingroup iface_wl_seat
- * wl_seat error values
- *
- * These errors can be emitted in response to wl_seat requests.
- */
-enum wl_seat_error {
-	/**
-	 * get_pointer, get_keyboard or get_touch called on seat without the matching capability
-	 */
-	WL_SEAT_ERROR_MISSING_CAPABILITY = 0,
-};
-/**
- * @ingroup iface_wl_seat
- * Validate a wl_seat error value.
- *
- * @return true on success, false on error.
- * @ref wl_seat_error
- */
-static inline bool
-wl_seat_error_is_valid(uint32_t value, uint32_t version) {
-	switch (value) {
-	case WL_SEAT_ERROR_MISSING_CAPABILITY:
-		return version >= 1;
-	default:
-		return false;
-	}
-}
-#endif /* WL_SEAT_ERROR_ENUM */
 
 /**
  * @ingroup iface_wl_seat
@@ -4160,8 +3325,7 @@ struct wl_seat_interface {
 	 * This request only takes effect if the seat has the pointer
 	 * capability, or has had the pointer capability in the past. It is
 	 * a protocol violation to issue this request on a seat that has
-	 * never had the pointer capability. The missing_capability error
-	 * will be sent in this case.
+	 * never had the pointer capability.
 	 * @param id seat pointer
 	 */
 	void (*get_pointer)(struct wl_client *client,
@@ -4176,8 +3340,7 @@ struct wl_seat_interface {
 	 * This request only takes effect if the seat has the keyboard
 	 * capability, or has had the keyboard capability in the past. It
 	 * is a protocol violation to issue this request on a seat that has
-	 * never had the keyboard capability. The missing_capability error
-	 * will be sent in this case.
+	 * never had the keyboard capability.
 	 * @param id seat keyboard
 	 */
 	void (*get_keyboard)(struct wl_client *client,
@@ -4192,8 +3355,7 @@ struct wl_seat_interface {
 	 * This request only takes effect if the seat has the touch
 	 * capability, or has had the touch capability in the past. It is a
 	 * protocol violation to issue this request on a seat that has
-	 * never had the touch capability. The missing_capability error
-	 * will be sent in this case.
+	 * never had the touch capability.
 	 * @param id seat touch interface
 	 */
 	void (*get_touch)(struct wl_client *client,
@@ -4271,22 +3433,6 @@ enum wl_pointer_error {
 	 */
 	WL_POINTER_ERROR_ROLE = 0,
 };
-/**
- * @ingroup iface_wl_pointer
- * Validate a wl_pointer error value.
- *
- * @return true on success, false on error.
- * @ref wl_pointer_error
- */
-static inline bool
-wl_pointer_error_is_valid(uint32_t value, uint32_t version) {
-	switch (value) {
-	case WL_POINTER_ERROR_ROLE:
-		return version >= 1;
-	default:
-		return false;
-	}
-}
 #endif /* WL_POINTER_ERROR_ENUM */
 
 #ifndef WL_POINTER_BUTTON_STATE_ENUM
@@ -4308,24 +3454,6 @@ enum wl_pointer_button_state {
 	 */
 	WL_POINTER_BUTTON_STATE_PRESSED = 1,
 };
-/**
- * @ingroup iface_wl_pointer
- * Validate a wl_pointer button_state value.
- *
- * @return true on success, false on error.
- * @ref wl_pointer_button_state
- */
-static inline bool
-wl_pointer_button_state_is_valid(uint32_t value, uint32_t version) {
-	switch (value) {
-	case WL_POINTER_BUTTON_STATE_RELEASED:
-		return version >= 1;
-	case WL_POINTER_BUTTON_STATE_PRESSED:
-		return version >= 1;
-	default:
-		return false;
-	}
-}
 #endif /* WL_POINTER_BUTTON_STATE_ENUM */
 
 #ifndef WL_POINTER_AXIS_ENUM
@@ -4346,24 +3474,6 @@ enum wl_pointer_axis {
 	 */
 	WL_POINTER_AXIS_HORIZONTAL_SCROLL = 1,
 };
-/**
- * @ingroup iface_wl_pointer
- * Validate a wl_pointer axis value.
- *
- * @return true on success, false on error.
- * @ref wl_pointer_axis
- */
-static inline bool
-wl_pointer_axis_is_valid(uint32_t value, uint32_t version) {
-	switch (value) {
-	case WL_POINTER_AXIS_VERTICAL_SCROLL:
-		return version >= 1;
-	case WL_POINTER_AXIS_HORIZONTAL_SCROLL:
-		return version >= 1;
-	default:
-		return false;
-	}
-}
 #endif /* WL_POINTER_AXIS_ENUM */
 
 #ifndef WL_POINTER_AXIS_SOURCE_ENUM
@@ -4412,68 +3522,7 @@ enum wl_pointer_axis_source {
  * @ingroup iface_wl_pointer
  */
 #define WL_POINTER_AXIS_SOURCE_WHEEL_TILT_SINCE_VERSION 6
-/**
- * @ingroup iface_wl_pointer
- * Validate a wl_pointer axis_source value.
- *
- * @return true on success, false on error.
- * @ref wl_pointer_axis_source
- */
-static inline bool
-wl_pointer_axis_source_is_valid(uint32_t value, uint32_t version) {
-	switch (value) {
-	case WL_POINTER_AXIS_SOURCE_WHEEL:
-		return version >= 1;
-	case WL_POINTER_AXIS_SOURCE_FINGER:
-		return version >= 1;
-	case WL_POINTER_AXIS_SOURCE_CONTINUOUS:
-		return version >= 1;
-	case WL_POINTER_AXIS_SOURCE_WHEEL_TILT:
-		return version >= 6;
-	default:
-		return false;
-	}
-}
 #endif /* WL_POINTER_AXIS_SOURCE_ENUM */
-
-#ifndef WL_POINTER_AXIS_RELATIVE_DIRECTION_ENUM
-#define WL_POINTER_AXIS_RELATIVE_DIRECTION_ENUM
-/**
- * @ingroup iface_wl_pointer
- * axis relative direction
- *
- * This specifies the direction of the physical motion that caused a
- * wl_pointer.axis event, relative to the wl_pointer.axis direction.
- */
-enum wl_pointer_axis_relative_direction {
-	/**
-	 * physical motion matches axis direction
-	 */
-	WL_POINTER_AXIS_RELATIVE_DIRECTION_IDENTICAL = 0,
-	/**
-	 * physical motion is the inverse of the axis direction
-	 */
-	WL_POINTER_AXIS_RELATIVE_DIRECTION_INVERTED = 1,
-};
-/**
- * @ingroup iface_wl_pointer
- * Validate a wl_pointer axis_relative_direction value.
- *
- * @return true on success, false on error.
- * @ref wl_pointer_axis_relative_direction
- */
-static inline bool
-wl_pointer_axis_relative_direction_is_valid(uint32_t value, uint32_t version) {
-	switch (value) {
-	case WL_POINTER_AXIS_RELATIVE_DIRECTION_IDENTICAL:
-		return version >= 1;
-	case WL_POINTER_AXIS_RELATIVE_DIRECTION_INVERTED:
-		return version >= 1;
-	default:
-		return false;
-	}
-}
-#endif /* WL_POINTER_AXIS_RELATIVE_DIRECTION_ENUM */
 
 /**
  * @ingroup iface_wl_pointer
@@ -4500,22 +3549,20 @@ struct wl_pointer_interface {
 	 * where (x, y) are the coordinates of the pointer location, in
 	 * surface-local coordinates.
 	 *
-	 * On wl_surface.offset requests to the pointer surface, hotspot_x
-	 * and hotspot_y are decremented by the x and y parameters passed
-	 * to the request. The offset must be applied by wl_surface.commit
-	 * as usual.
+	 * On surface.attach requests to the pointer surface, hotspot_x and
+	 * hotspot_y are decremented by the x and y parameters passed to
+	 * the request. Attach must be confirmed by wl_surface.commit as
+	 * usual.
 	 *
 	 * The hotspot can also be updated by passing the currently set
 	 * pointer surface to this request with new values for hotspot_x
 	 * and hotspot_y.
 	 *
-	 * The input region is ignored for wl_surfaces with the role of a
-	 * cursor. When the use as a cursor ends, the wl_surface is
-	 * unmapped.
-	 *
-	 * The serial parameter must match the latest wl_pointer.enter
-	 * serial number sent to the client. Otherwise the request will be
-	 * ignored.
+	 * The current and pending input regions of the wl_surface are
+	 * cleared, and wl_surface.set_input_region is ignored until the
+	 * wl_surface is no longer used as the cursor. When the use as a
+	 * cursor ends, the current and pending input regions become
+	 * undefined, and the wl_surface is unmapped.
 	 * @param serial serial number of the enter event
 	 * @param surface pointer surface
 	 * @param hotspot_x surface-local x coordinate
@@ -4550,8 +3597,6 @@ struct wl_pointer_interface {
 #define WL_POINTER_AXIS_SOURCE 6
 #define WL_POINTER_AXIS_STOP 7
 #define WL_POINTER_AXIS_DISCRETE 8
-#define WL_POINTER_AXIS_VALUE120 9
-#define WL_POINTER_AXIS_RELATIVE_DIRECTION 10
 
 /**
  * @ingroup iface_wl_pointer
@@ -4589,14 +3634,6 @@ struct wl_pointer_interface {
  * @ingroup iface_wl_pointer
  */
 #define WL_POINTER_AXIS_DISCRETE_SINCE_VERSION 5
-/**
- * @ingroup iface_wl_pointer
- */
-#define WL_POINTER_AXIS_VALUE120_SINCE_VERSION 8
-/**
- * @ingroup iface_wl_pointer
- */
-#define WL_POINTER_AXIS_RELATIVE_DIRECTION_SINCE_VERSION 9
 
 /**
  * @ingroup iface_wl_pointer
@@ -4727,32 +3764,6 @@ wl_pointer_send_axis_discrete(struct wl_resource *resource_, uint32_t axis, int3
 	wl_resource_post_event(resource_, WL_POINTER_AXIS_DISCRETE, axis, discrete);
 }
 
-/**
- * @ingroup iface_wl_pointer
- * Sends an axis_value120 event to the client owning the resource.
- * @param resource_ The client's resource
- * @param axis axis type
- * @param value120 scroll distance as fraction of 120
- */
-static inline void
-wl_pointer_send_axis_value120(struct wl_resource *resource_, uint32_t axis, int32_t value120)
-{
-	wl_resource_post_event(resource_, WL_POINTER_AXIS_VALUE120, axis, value120);
-}
-
-/**
- * @ingroup iface_wl_pointer
- * Sends an axis_relative_direction event to the client owning the resource.
- * @param resource_ The client's resource
- * @param axis axis type
- * @param direction physical direction relative to axis motion
- */
-static inline void
-wl_pointer_send_axis_relative_direction(struct wl_resource *resource_, uint32_t axis, uint32_t direction)
-{
-	wl_resource_post_event(resource_, WL_POINTER_AXIS_RELATIVE_DIRECTION, axis, direction);
-}
-
 #ifndef WL_KEYBOARD_KEYMAP_FORMAT_ENUM
 #define WL_KEYBOARD_KEYMAP_FORMAT_ENUM
 /**
@@ -4768,28 +3779,10 @@ enum wl_keyboard_keymap_format {
 	 */
 	WL_KEYBOARD_KEYMAP_FORMAT_NO_KEYMAP = 0,
 	/**
-	 * libxkbcommon compatible, null-terminated string; to determine the xkb keycode, clients must add 8 to the key event keycode
+	 * libxkbcommon compatible; to determine the xkb keycode, clients must add 8 to the key event keycode
 	 */
 	WL_KEYBOARD_KEYMAP_FORMAT_XKB_V1 = 1,
 };
-/**
- * @ingroup iface_wl_keyboard
- * Validate a wl_keyboard keymap_format value.
- *
- * @return true on success, false on error.
- * @ref wl_keyboard_keymap_format
- */
-static inline bool
-wl_keyboard_keymap_format_is_valid(uint32_t value, uint32_t version) {
-	switch (value) {
-	case WL_KEYBOARD_KEYMAP_FORMAT_NO_KEYMAP:
-		return version >= 1;
-	case WL_KEYBOARD_KEYMAP_FORMAT_XKB_V1:
-		return version >= 1;
-	default:
-		return false;
-	}
-}
 #endif /* WL_KEYBOARD_KEYMAP_FORMAT_ENUM */
 
 #ifndef WL_KEYBOARD_KEY_STATE_ENUM
@@ -4799,14 +3792,6 @@ wl_keyboard_keymap_format_is_valid(uint32_t value, uint32_t version) {
  * physical key state
  *
  * Describes the physical state of a key that produced the key event.
- *
- * Since version 10, the key can be in a "repeated" pseudo-state which
- * means the same as "pressed", but is used to signal repetition in the
- * key event.
- *
- * The key may only enter the repeated state after entering the pressed
- * state and before entering the released state. This event may be
- * generated multiple times while the key is down.
  */
 enum wl_keyboard_key_state {
 	/**
@@ -4817,36 +3802,7 @@ enum wl_keyboard_key_state {
 	 * key is pressed
 	 */
 	WL_KEYBOARD_KEY_STATE_PRESSED = 1,
-	/**
-	 * key was repeated
-	 * @since 10
-	 */
-	WL_KEYBOARD_KEY_STATE_REPEATED = 2,
 };
-/**
- * @ingroup iface_wl_keyboard
- */
-#define WL_KEYBOARD_KEY_STATE_REPEATED_SINCE_VERSION 10
-/**
- * @ingroup iface_wl_keyboard
- * Validate a wl_keyboard key_state value.
- *
- * @return true on success, false on error.
- * @ref wl_keyboard_key_state
- */
-static inline bool
-wl_keyboard_key_state_is_valid(uint32_t value, uint32_t version) {
-	switch (value) {
-	case WL_KEYBOARD_KEY_STATE_RELEASED:
-		return version >= 1;
-	case WL_KEYBOARD_KEY_STATE_PRESSED:
-		return version >= 1;
-	case WL_KEYBOARD_KEY_STATE_REPEATED:
-		return version >= 10;
-	default:
-		return false;
-	}
-}
 #endif /* WL_KEYBOARD_KEY_STATE_ENUM */
 
 /**
@@ -4921,7 +3877,7 @@ wl_keyboard_send_keymap(struct wl_resource *resource_, uint32_t format, int32_t 
  * @param resource_ The client's resource
  * @param serial serial number of the enter event
  * @param surface surface gaining keyboard focus
- * @param keys the keys currently logically down
+ * @param keys the currently pressed keys
  */
 static inline void
 wl_keyboard_send_enter(struct wl_resource *resource_, uint32_t serial, struct wl_resource *surface, struct wl_array *keys)
@@ -5173,42 +4129,17 @@ enum wl_output_subpixel {
 	 */
 	WL_OUTPUT_SUBPIXEL_VERTICAL_BGR = 5,
 };
-/**
- * @ingroup iface_wl_output
- * Validate a wl_output subpixel value.
- *
- * @return true on success, false on error.
- * @ref wl_output_subpixel
- */
-static inline bool
-wl_output_subpixel_is_valid(uint32_t value, uint32_t version) {
-	switch (value) {
-	case WL_OUTPUT_SUBPIXEL_UNKNOWN:
-		return version >= 1;
-	case WL_OUTPUT_SUBPIXEL_NONE:
-		return version >= 1;
-	case WL_OUTPUT_SUBPIXEL_HORIZONTAL_RGB:
-		return version >= 1;
-	case WL_OUTPUT_SUBPIXEL_HORIZONTAL_BGR:
-		return version >= 1;
-	case WL_OUTPUT_SUBPIXEL_VERTICAL_RGB:
-		return version >= 1;
-	case WL_OUTPUT_SUBPIXEL_VERTICAL_BGR:
-		return version >= 1;
-	default:
-		return false;
-	}
-}
 #endif /* WL_OUTPUT_SUBPIXEL_ENUM */
 
 #ifndef WL_OUTPUT_TRANSFORM_ENUM
 #define WL_OUTPUT_TRANSFORM_ENUM
 /**
  * @ingroup iface_wl_output
- * transformation applied to buffer contents
+ * transform from framebuffer to output
  *
- * This describes transformations that clients and compositors apply to
- * buffer contents.
+ * This describes the transform that a compositor will apply to a
+ * surface to compensate for the rotation or mirroring of an
+ * output device.
  *
  * The flipped values correspond to an initial flip around a
  * vertical axis followed by rotation.
@@ -5252,36 +4183,6 @@ enum wl_output_transform {
 	 */
 	WL_OUTPUT_TRANSFORM_FLIPPED_270 = 7,
 };
-/**
- * @ingroup iface_wl_output
- * Validate a wl_output transform value.
- *
- * @return true on success, false on error.
- * @ref wl_output_transform
- */
-static inline bool
-wl_output_transform_is_valid(uint32_t value, uint32_t version) {
-	switch (value) {
-	case WL_OUTPUT_TRANSFORM_NORMAL:
-		return version >= 1;
-	case WL_OUTPUT_TRANSFORM_90:
-		return version >= 1;
-	case WL_OUTPUT_TRANSFORM_180:
-		return version >= 1;
-	case WL_OUTPUT_TRANSFORM_270:
-		return version >= 1;
-	case WL_OUTPUT_TRANSFORM_FLIPPED:
-		return version >= 1;
-	case WL_OUTPUT_TRANSFORM_FLIPPED_90:
-		return version >= 1;
-	case WL_OUTPUT_TRANSFORM_FLIPPED_180:
-		return version >= 1;
-	case WL_OUTPUT_TRANSFORM_FLIPPED_270:
-		return version >= 1;
-	default:
-		return false;
-	}
-}
 #endif /* WL_OUTPUT_TRANSFORM_ENUM */
 
 #ifndef WL_OUTPUT_MODE_ENUM
@@ -5303,22 +4204,6 @@ enum wl_output_mode {
 	 */
 	WL_OUTPUT_MODE_PREFERRED = 0x2,
 };
-/**
- * @ingroup iface_wl_output
- * Validate a wl_output mode value.
- *
- * @return true on success, false on error.
- * @ref wl_output_mode
- */
-static inline bool
-wl_output_mode_is_valid(uint32_t value, uint32_t version) {
-	uint32_t valid = 0;
-	if (version >= 1)
-		valid |= WL_OUTPUT_MODE_CURRENT;
-	if (version >= 1)
-		valid |= WL_OUTPUT_MODE_PREFERRED;
-	return (value & ~valid) == 0;
-}
 #endif /* WL_OUTPUT_MODE_ENUM */
 
 /**
@@ -5341,8 +4226,6 @@ struct wl_output_interface {
 #define WL_OUTPUT_MODE 1
 #define WL_OUTPUT_DONE 2
 #define WL_OUTPUT_SCALE 3
-#define WL_OUTPUT_NAME 4
-#define WL_OUTPUT_DESCRIPTION 5
 
 /**
  * @ingroup iface_wl_output
@@ -5360,14 +4243,6 @@ struct wl_output_interface {
  * @ingroup iface_wl_output
  */
 #define WL_OUTPUT_SCALE_SINCE_VERSION 2
-/**
- * @ingroup iface_wl_output
- */
-#define WL_OUTPUT_NAME_SINCE_VERSION 4
-/**
- * @ingroup iface_wl_output
- */
-#define WL_OUTPUT_DESCRIPTION_SINCE_VERSION 4
 
 /**
  * @ingroup iface_wl_output
@@ -5385,7 +4260,7 @@ struct wl_output_interface {
  * @param subpixel subpixel orientation of the output
  * @param make textual description of the manufacturer
  * @param model textual description of the model
- * @param transform additional transformation applied to buffer contents during presentation
+ * @param transform transform that maps framebuffer to output
  */
 static inline void
 wl_output_send_geometry(struct wl_resource *resource_, int32_t x, int32_t y, int32_t physical_width, int32_t physical_height, int32_t subpixel, const char *make, const char *model, int32_t transform)
@@ -5429,30 +4304,6 @@ static inline void
 wl_output_send_scale(struct wl_resource *resource_, int32_t factor)
 {
 	wl_resource_post_event(resource_, WL_OUTPUT_SCALE, factor);
-}
-
-/**
- * @ingroup iface_wl_output
- * Sends an name event to the client owning the resource.
- * @param resource_ The client's resource
- * @param name output name
- */
-static inline void
-wl_output_send_name(struct wl_resource *resource_, const char *name)
-{
-	wl_resource_post_event(resource_, WL_OUTPUT_NAME, name);
-}
-
-/**
- * @ingroup iface_wl_output
- * Sends an description event to the client owning the resource.
- * @param resource_ The client's resource
- * @param description output description
- */
-static inline void
-wl_output_send_description(struct wl_resource *resource_, const char *description)
-{
-	wl_resource_post_event(resource_, WL_OUTPUT_DESCRIPTION, description);
 }
 
 /**
@@ -5520,29 +4371,7 @@ enum wl_subcompositor_error {
 	 * the to-be sub-surface is invalid
 	 */
 	WL_SUBCOMPOSITOR_ERROR_BAD_SURFACE = 0,
-	/**
-	 * the to-be sub-surface parent is invalid
-	 */
-	WL_SUBCOMPOSITOR_ERROR_BAD_PARENT = 1,
 };
-/**
- * @ingroup iface_wl_subcompositor
- * Validate a wl_subcompositor error value.
- *
- * @return true on success, false on error.
- * @ref wl_subcompositor_error
- */
-static inline bool
-wl_subcompositor_error_is_valid(uint32_t value, uint32_t version) {
-	switch (value) {
-	case WL_SUBCOMPOSITOR_ERROR_BAD_SURFACE:
-		return version >= 1;
-	case WL_SUBCOMPOSITOR_ERROR_BAD_PARENT:
-		return version >= 1;
-	default:
-		return false;
-	}
-}
 #endif /* WL_SUBCOMPOSITOR_ERROR_ENUM */
 
 /**
@@ -5567,17 +4396,13 @@ struct wl_subcompositor_interface {
 	 * wl_surface into a sub-surface.
 	 *
 	 * The to-be sub-surface must not already have another role, and it
-	 * must not have an existing wl_subsurface object. Otherwise the
-	 * bad_surface protocol error is raised.
+	 * must not have an existing wl_subsurface object. Otherwise a
+	 * protocol error is raised.
 	 *
 	 * Adding sub-surfaces to a parent is a double-buffered operation
 	 * on the parent (see wl_surface.commit). The effect of adding a
 	 * sub-surface becomes visible on the next time the state of the
 	 * parent surface is applied.
-	 *
-	 * The parent surface must not be one of the child surface's
-	 * descendants, and the parent must be different from the child
-	 * surface, otherwise the bad_parent protocol error is raised.
 	 *
 	 * This request modifies the behaviour of wl_surface.commit request
 	 * on the sub-surface, see the documentation on wl_subsurface
@@ -5611,22 +4436,6 @@ enum wl_subsurface_error {
 	 */
 	WL_SUBSURFACE_ERROR_BAD_SURFACE = 0,
 };
-/**
- * @ingroup iface_wl_subsurface
- * Validate a wl_subsurface error value.
- *
- * @return true on success, false on error.
- * @ref wl_subsurface_error
- */
-static inline bool
-wl_subsurface_error_is_valid(uint32_t value, uint32_t version) {
-	switch (value) {
-	case WL_SUBSURFACE_ERROR_BAD_SURFACE:
-		return version >= 1;
-	default:
-		return false;
-	}
-}
 #endif /* WL_SUBSURFACE_ERROR_ENUM */
 
 /**
@@ -5640,7 +4449,8 @@ struct wl_subsurface_interface {
 	 * The sub-surface interface is removed from the wl_surface
 	 * object that was turned into a sub-surface with a
 	 * wl_subcompositor.get_subsurface request. The wl_surface's
-	 * association to the parent is deleted. The wl_surface is unmapped
+	 * association to the parent is deleted, and the wl_surface loses
+	 * its role as a sub-surface. The wl_surface is unmapped
 	 * immediately.
 	 */
 	void (*destroy)(struct wl_client *client,
@@ -5655,7 +4465,9 @@ struct wl_subsurface_interface {
 	 * Negative values are allowed.
 	 *
 	 * The scheduled coordinates will take effect whenever the state of
-	 * the parent surface is applied.
+	 * the parent surface is applied. When this happens depends on
+	 * whether the parent surface is in synchronized mode or not. See
+	 * wl_subsurface.set_sync and wl_subsurface.set_desync for details.
 	 *
 	 * If more than one set_position request is invoked by the client
 	 * before the commit of the parent surface, the position of a new
@@ -5682,7 +4494,9 @@ struct wl_subsurface_interface {
 	 * The z-order is double-buffered. Requests are handled in order
 	 * and applied immediately to a pending state. The final pending
 	 * state is copied to the active state the next time the state of
-	 * the parent surface is applied.
+	 * the parent surface is applied. When this happens depends on
+	 * whether the parent surface is in synchronized mode or not. See
+	 * wl_subsurface.set_sync and wl_subsurface.set_desync for details.
 	 *
 	 * A new sub-surface is initially added as the top-most in the
 	 * stack of its siblings and parent.
@@ -5773,47 +4587,6 @@ struct wl_subsurface_interface {
  * @ingroup iface_wl_subsurface
  */
 #define WL_SUBSURFACE_SET_DESYNC_SINCE_VERSION 1
-
-/**
- * @ingroup iface_wl_fixes
- * @struct wl_fixes_interface
- */
-struct wl_fixes_interface {
-	/**
-	 * destroys this object
-	 *
-	 * 
-	 */
-	void (*destroy)(struct wl_client *client,
-			struct wl_resource *resource);
-	/**
-	 * destroy a wl_registry
-	 *
-	 * This request destroys a wl_registry object.
-	 *
-	 * The client should no longer use the wl_registry after making
-	 * this request.
-	 *
-	 * The compositor will emit a wl_display.delete_id event with the
-	 * object ID of the registry and will no longer emit any events on
-	 * the registry. The client should re-use the object ID once it
-	 * receives the wl_display.delete_id event.
-	 * @param registry the registry to destroy
-	 */
-	void (*destroy_registry)(struct wl_client *client,
-				 struct wl_resource *resource,
-				 struct wl_resource *registry);
-};
-
-
-/**
- * @ingroup iface_wl_fixes
- */
-#define WL_FIXES_DESTROY_SINCE_VERSION 1
-/**
- * @ingroup iface_wl_fixes
- */
-#define WL_FIXES_DESTROY_REGISTRY_SINCE_VERSION 1
 
 #ifdef  __cplusplus
 }

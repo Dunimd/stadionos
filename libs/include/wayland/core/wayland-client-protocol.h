@@ -17,7 +17,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
-#include "./wayland-client-core.h"
+#include "wayland-client.h"
 
 #ifdef  __cplusplus
 extern "C" {
@@ -48,7 +48,6 @@ extern "C" {
  * - @subpage page_iface_wl_region - region interface
  * - @subpage page_iface_wl_subcompositor - sub-surface compositing
  * - @subpage page_iface_wl_subsurface - sub-surface interface to a wl_surface
- * - @subpage page_iface_wl_fixes - wayland protocol fixes
  * @section page_copyright_wayland Copyright
  * <pre>
  *
@@ -86,7 +85,6 @@ struct wl_data_device_manager;
 struct wl_data_offer;
 struct wl_data_source;
 struct wl_display;
-struct wl_fixes;
 struct wl_keyboard;
 struct wl_output;
 struct wl_pointer;
@@ -184,9 +182,6 @@ extern const struct wl_interface wl_registry_interface;
  *
  * Clients can handle the 'done' event to get notified when
  * the related request is done.
- *
- * Note, because wl_callback objects are created from multiple independent
- * factory interfaces, the wl_callback interface is frozen at version 1.
  * @section page_iface_wl_callback_api API
  * See @ref iface_wl_callback.
  */
@@ -195,9 +190,6 @@ extern const struct wl_interface wl_registry_interface;
  *
  * Clients can handle the 'done' event to get notified when
  * the related request is done.
- *
- * Note, because wl_callback objects are created from multiple independent
- * factory interfaces, the wl_callback interface is frozen at version 1.
  */
 extern const struct wl_interface wl_callback_interface;
 #endif
@@ -263,8 +255,8 @@ extern const struct wl_interface wl_shm_pool_interface;
  * Clients can create wl_shm_pool objects using the create_pool
  * request.
  *
- * On binding the wl_shm object one or more format events
- * are emitted to inform clients about the valid pixel formats
+ * At connection setup time, the wl_shm object emits one or more
+ * format events to inform clients about the valid pixel formats
  * that can be used for buffers.
  * @section page_iface_wl_shm_api API
  * See @ref iface_wl_shm.
@@ -278,8 +270,8 @@ extern const struct wl_interface wl_shm_pool_interface;
  * Clients can create wl_shm_pool objects using the create_pool
  * request.
  *
- * On binding the wl_shm object one or more format events
- * are emitted to inform clients about the valid pixel formats
+ * At connection setup time, the wl_shm object emits one or more
+ * format events to inform clients about the valid pixel formats
  * that can be used for buffers.
  */
 extern const struct wl_interface wl_shm_interface;
@@ -291,20 +283,10 @@ extern const struct wl_interface wl_shm_interface;
  * @section page_iface_wl_buffer_desc Description
  *
  * A buffer provides the content for a wl_surface. Buffers are
- * created through factory interfaces such as wl_shm, wp_linux_buffer_params
- * (from the linux-dmabuf protocol extension) or similar. It has a width and
- * a height and can be attached to a wl_surface, but the mechanism by which a
- * client provides and updates the contents is defined by the buffer factory
- * interface.
- *
- * Color channels are assumed to be electrical rather than optical (in other
- * words, encoded with a transfer function) unless otherwise specified. If
- * the buffer uses a format that has an alpha channel, the alpha channel is
- * assumed to be premultiplied into the electrical color channel values
- * (after transfer function encoding) unless otherwise specified.
- *
- * Note, because wl_buffer objects are created from multiple independent
- * factory interfaces, the wl_buffer interface is frozen at version 1.
+ * created through factory interfaces such as wl_drm, wl_shm or
+ * similar. It has a width and a height and can be attached to a
+ * wl_surface, but the mechanism by which a client provides and
+ * updates the contents is defined by the buffer factory interface.
  * @section page_iface_wl_buffer_api API
  * See @ref iface_wl_buffer.
  */
@@ -312,20 +294,10 @@ extern const struct wl_interface wl_shm_interface;
  * @defgroup iface_wl_buffer The wl_buffer interface
  *
  * A buffer provides the content for a wl_surface. Buffers are
- * created through factory interfaces such as wl_shm, wp_linux_buffer_params
- * (from the linux-dmabuf protocol extension) or similar. It has a width and
- * a height and can be attached to a wl_surface, but the mechanism by which a
- * client provides and updates the contents is defined by the buffer factory
- * interface.
- *
- * Color channels are assumed to be electrical rather than optical (in other
- * words, encoded with a transfer function) unless otherwise specified. If
- * the buffer uses a format that has an alpha channel, the alpha channel is
- * assumed to be premultiplied into the electrical color channel values
- * (after transfer function encoding) unless otherwise specified.
- *
- * Note, because wl_buffer objects are created from multiple independent
- * factory interfaces, the wl_buffer interface is frozen at version 1.
+ * created through factory interfaces such as wl_drm, wl_shm or
+ * similar. It has a width and a height and can be attached to a
+ * wl_surface, but the mechanism by which a client provides and
+ * updates the contents is defined by the buffer factory interface.
  */
 extern const struct wl_interface wl_buffer_interface;
 #endif
@@ -452,8 +424,7 @@ extern const struct wl_interface wl_data_device_manager_interface;
  * a basic surface.
  *
  * Note! This protocol is deprecated and not intended for production use.
- * For desktop-style user interfaces, use xdg_shell. Compositors and clients
- * should not implement this interface.
+ * For desktop-style user interfaces, use xdg_shell.
  * @section page_iface_wl_shell_api API
  * See @ref iface_wl_shell.
  */
@@ -467,8 +438,7 @@ extern const struct wl_interface wl_data_device_manager_interface;
  * a basic surface.
  *
  * Note! This protocol is deprecated and not intended for production use.
- * For desktop-style user interfaces, use xdg_shell. Compositors and clients
- * should not implement this interface.
+ * For desktop-style user interfaces, use xdg_shell.
  */
 extern const struct wl_interface wl_shell_interface;
 #endif
@@ -545,9 +515,8 @@ extern const struct wl_interface wl_shell_surface_interface;
  * that this request gives a role to a wl_surface. Often, this
  * request also creates a new protocol object that represents the
  * role and adds additional functionality to wl_surface. When a
- * client wants to destroy a wl_surface, they must destroy this role
- * object before the wl_surface, otherwise a defunct_role_object error is
- * sent.
+ * client wants to destroy a wl_surface, they must destroy this 'role
+ * object' before the wl_surface.
  *
  * Destroying the role object does not remove the role from the
  * wl_surface, but it may stop the wl_surface from "playing the role".
@@ -593,9 +562,8 @@ extern const struct wl_interface wl_shell_surface_interface;
  * that this request gives a role to a wl_surface. Often, this
  * request also creates a new protocol object that represents the
  * role and adds additional functionality to wl_surface. When a
- * client wants to destroy a wl_surface, they must destroy this role
- * object before the wl_surface, otherwise a defunct_role_object error is
- * sent.
+ * client wants to destroy a wl_surface, they must destroy this 'role
+ * object' before the wl_surface.
  *
  * Destroying the role object does not remove the role from the
  * wl_surface, but it may stop the wl_surface from "playing the role".
@@ -670,16 +638,6 @@ extern const struct wl_interface wl_pointer_interface;
  *
  * The wl_keyboard interface represents one or more keyboards
  * associated with a seat.
- *
- * Each wl_keyboard has the following logical state:
- *
- * - an active surface (possibly null),
- * - the keys currently logically down,
- * - the active modifiers,
- * - the active group.
- *
- * By default, the active surface is null, the keys currently logically down
- * are empty, the active modifiers and the active group are 0.
  * @section page_iface_wl_keyboard_api API
  * See @ref iface_wl_keyboard.
  */
@@ -688,16 +646,6 @@ extern const struct wl_interface wl_pointer_interface;
  *
  * The wl_keyboard interface represents one or more keyboards
  * associated with a seat.
- *
- * Each wl_keyboard has the following logical state:
- *
- * - an active surface (possibly null),
- * - the keys currently logically down,
- * - the active modifiers,
- * - the active group.
- *
- * By default, the active surface is null, the keys currently logically down
- * are empty, the active modifiers and the active group are 0.
  */
 extern const struct wl_interface wl_keyboard_interface;
 #endif
@@ -862,7 +810,7 @@ extern const struct wl_interface wl_subcompositor_interface;
  * wl_surface state directly. A sub-surface is initially in the
  * synchronized mode.
  *
- * Sub-surfaces also have another kind of state, which is managed by
+ * Sub-surfaces have also other kind of state, which is managed by
  * wl_subsurface requests, as opposed to wl_surface requests. This
  * state includes the sub-surface position relative to the parent
  * surface (wl_subsurface.set_position), and the stacking order of
@@ -881,18 +829,15 @@ extern const struct wl_interface wl_subcompositor_interface;
  * synchronized mode, and then assume that all its child and grand-child
  * sub-surfaces are synchronized, too, without explicitly setting them.
  *
- * Destroying a sub-surface takes effect immediately. If you need to
- * synchronize the removal of a sub-surface to the parent surface update,
- * unmap the sub-surface first by attaching a NULL wl_buffer, update parent,
- * and then destroy the sub-surface.
+ * If the wl_surface associated with the wl_subsurface is destroyed, the
+ * wl_subsurface object becomes inert. Note, that destroying either object
+ * takes effect immediately. If you need to synchronize the removal
+ * of a sub-surface to the parent surface update, unmap the sub-surface
+ * first by attaching a NULL wl_buffer, update parent, and then destroy
+ * the sub-surface.
  *
  * If the parent wl_surface object is destroyed, the sub-surface is
  * unmapped.
- *
- * A sub-surface never has the keyboard focus of any seat.
- *
- * The wl_surface.offset request is ignored: clients must use set_position
- * instead to move the sub-surface.
  * @section page_iface_wl_subsurface_api API
  * See @ref iface_wl_subsurface.
  */
@@ -920,7 +865,7 @@ extern const struct wl_interface wl_subcompositor_interface;
  * wl_surface state directly. A sub-surface is initially in the
  * synchronized mode.
  *
- * Sub-surfaces also have another kind of state, which is managed by
+ * Sub-surfaces have also other kind of state, which is managed by
  * wl_subsurface requests, as opposed to wl_surface requests. This
  * state includes the sub-surface position relative to the parent
  * surface (wl_subsurface.set_position), and the stacking order of
@@ -939,39 +884,17 @@ extern const struct wl_interface wl_subcompositor_interface;
  * synchronized mode, and then assume that all its child and grand-child
  * sub-surfaces are synchronized, too, without explicitly setting them.
  *
- * Destroying a sub-surface takes effect immediately. If you need to
- * synchronize the removal of a sub-surface to the parent surface update,
- * unmap the sub-surface first by attaching a NULL wl_buffer, update parent,
- * and then destroy the sub-surface.
+ * If the wl_surface associated with the wl_subsurface is destroyed, the
+ * wl_subsurface object becomes inert. Note, that destroying either object
+ * takes effect immediately. If you need to synchronize the removal
+ * of a sub-surface to the parent surface update, unmap the sub-surface
+ * first by attaching a NULL wl_buffer, update parent, and then destroy
+ * the sub-surface.
  *
  * If the parent wl_surface object is destroyed, the sub-surface is
  * unmapped.
- *
- * A sub-surface never has the keyboard focus of any seat.
- *
- * The wl_surface.offset request is ignored: clients must use set_position
- * instead to move the sub-surface.
  */
 extern const struct wl_interface wl_subsurface_interface;
-#endif
-#ifndef WL_FIXES_INTERFACE
-#define WL_FIXES_INTERFACE
-/**
- * @page page_iface_wl_fixes wl_fixes
- * @section page_iface_wl_fixes_desc Description
- *
- * This global fixes problems with other core-protocol interfaces that
- * cannot be fixed in these interfaces themselves.
- * @section page_iface_wl_fixes_api API
- * See @ref iface_wl_fixes.
- */
-/**
- * @defgroup iface_wl_fixes The wl_fixes interface
- *
- * This global fixes problems with other core-protocol interfaces that
- * cannot be fixed in these interfaces themselves.
- */
-extern const struct wl_interface wl_fixes_interface;
 #endif
 
 #ifndef WL_DISPLAY_ERROR_ENUM
@@ -1107,15 +1030,15 @@ wl_display_get_version(struct wl_display *wl_display)
  * compositor after the callback is fired and as such the client must not
  * attempt to use it after that point.
  *
- * The callback_data passed in the callback is undefined and should be ignored.
+ * The callback_data passed in the callback is the event serial.
  */
 static inline struct wl_callback *
 wl_display_sync(struct wl_display *wl_display)
 {
 	struct wl_proxy *callback;
 
-	callback = wl_proxy_marshal_flags((struct wl_proxy *) wl_display,
-			 WL_DISPLAY_SYNC, &wl_callback_interface, wl_proxy_get_version((struct wl_proxy *) wl_display), 0, NULL);
+	callback = wl_proxy_marshal_constructor((struct wl_proxy *) wl_display,
+			 WL_DISPLAY_SYNC, &wl_callback_interface, NULL);
 
 	return (struct wl_callback *) callback;
 }
@@ -1138,8 +1061,8 @@ wl_display_get_registry(struct wl_display *wl_display)
 {
 	struct wl_proxy *registry;
 
-	registry = wl_proxy_marshal_flags((struct wl_proxy *) wl_display,
-			 WL_DISPLAY_GET_REGISTRY, &wl_registry_interface, wl_proxy_get_version((struct wl_proxy *) wl_display), 0, NULL);
+	registry = wl_proxy_marshal_constructor((struct wl_proxy *) wl_display,
+			 WL_DISPLAY_GET_REGISTRY, &wl_registry_interface, NULL);
 
 	return (struct wl_registry *) registry;
 }
@@ -1251,8 +1174,8 @@ wl_registry_bind(struct wl_registry *wl_registry, uint32_t name, const struct wl
 {
 	struct wl_proxy *id;
 
-	id = wl_proxy_marshal_flags((struct wl_proxy *) wl_registry,
-			 WL_REGISTRY_BIND, interface, version, 0, name, interface->name, version, NULL);
+	id = wl_proxy_marshal_constructor_versioned((struct wl_proxy *) wl_registry,
+			 WL_REGISTRY_BIND, interface, version, name, interface->name, version, NULL);
 
 	return (void *) id;
 }
@@ -1367,8 +1290,8 @@ wl_compositor_create_surface(struct wl_compositor *wl_compositor)
 {
 	struct wl_proxy *id;
 
-	id = wl_proxy_marshal_flags((struct wl_proxy *) wl_compositor,
-			 WL_COMPOSITOR_CREATE_SURFACE, &wl_surface_interface, wl_proxy_get_version((struct wl_proxy *) wl_compositor), 0, NULL);
+	id = wl_proxy_marshal_constructor((struct wl_proxy *) wl_compositor,
+			 WL_COMPOSITOR_CREATE_SURFACE, &wl_surface_interface, NULL);
 
 	return (struct wl_surface *) id;
 }
@@ -1383,8 +1306,8 @@ wl_compositor_create_region(struct wl_compositor *wl_compositor)
 {
 	struct wl_proxy *id;
 
-	id = wl_proxy_marshal_flags((struct wl_proxy *) wl_compositor,
-			 WL_COMPOSITOR_CREATE_REGION, &wl_region_interface, wl_proxy_get_version((struct wl_proxy *) wl_compositor), 0, NULL);
+	id = wl_proxy_marshal_constructor((struct wl_proxy *) wl_compositor,
+			 WL_COMPOSITOR_CREATE_REGION, &wl_region_interface, NULL);
 
 	return (struct wl_region *) id;
 }
@@ -1447,8 +1370,8 @@ wl_shm_pool_create_buffer(struct wl_shm_pool *wl_shm_pool, int32_t offset, int32
 {
 	struct wl_proxy *id;
 
-	id = wl_proxy_marshal_flags((struct wl_proxy *) wl_shm_pool,
-			 WL_SHM_POOL_CREATE_BUFFER, &wl_buffer_interface, wl_proxy_get_version((struct wl_proxy *) wl_shm_pool), 0, NULL, offset, width, height, stride, format);
+	id = wl_proxy_marshal_constructor((struct wl_proxy *) wl_shm_pool,
+			 WL_SHM_POOL_CREATE_BUFFER, &wl_buffer_interface, NULL, offset, width, height, stride, format);
 
 	return (struct wl_buffer *) id;
 }
@@ -1465,8 +1388,10 @@ wl_shm_pool_create_buffer(struct wl_shm_pool *wl_shm_pool, int32_t offset, int32
 static inline void
 wl_shm_pool_destroy(struct wl_shm_pool *wl_shm_pool)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_shm_pool,
-			 WL_SHM_POOL_DESTROY, NULL, wl_proxy_get_version((struct wl_proxy *) wl_shm_pool), WL_MARSHAL_FLAG_DESTROY);
+	wl_proxy_marshal((struct wl_proxy *) wl_shm_pool,
+			 WL_SHM_POOL_DESTROY);
+
+	wl_proxy_destroy((struct wl_proxy *) wl_shm_pool);
 }
 
 /**
@@ -1476,18 +1401,12 @@ wl_shm_pool_destroy(struct wl_shm_pool *wl_shm_pool)
  * for the pool from the file descriptor passed when the pool was
  * created, but using the new size.  This request can only be
  * used to make the pool bigger.
- *
- * This request only changes the amount of bytes that are mmapped
- * by the server and does not touch the file corresponding to the
- * file descriptor passed at creation time. It is the client's
- * responsibility to ensure that the file is at least as big as
- * the new pool size.
  */
 static inline void
 wl_shm_pool_resize(struct wl_shm_pool *wl_shm_pool, int32_t size)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_shm_pool,
-			 WL_SHM_POOL_RESIZE, NULL, wl_proxy_get_version((struct wl_proxy *) wl_shm_pool), 0, size);
+	wl_proxy_marshal((struct wl_proxy *) wl_shm_pool,
+			 WL_SHM_POOL_RESIZE, size);
 }
 
 #ifndef WL_SHM_ERROR_ENUM
@@ -1529,9 +1448,6 @@ enum wl_shm_error {
  * The drm format codes match the macros defined in drm_fourcc.h, except
  * argb8888 and xrgb8888. The formats actually supported by the compositor
  * will be reported by the format event.
- *
- * For all wl_shm formats and unless specified in another protocol
- * extension, pre-multiplied alpha is used for pixel values.
  */
 enum wl_shm_format {
 	/**
@@ -1904,92 +1820,6 @@ enum wl_shm_format {
 	 * 2x2 subsampled Cr:Cb plane 16 bits per channel
 	 */
 	WL_SHM_FORMAT_P016 = 0x36313050,
-	/**
-	 * [63:0] A:x:B:x:G:x:R:x 10:6:10:6:10:6:10:6 little endian
-	 */
-	WL_SHM_FORMAT_AXBXGXRX106106106106 = 0x30314241,
-	/**
-	 * 2x2 subsampled Cr:Cb plane
-	 */
-	WL_SHM_FORMAT_NV15 = 0x3531564e,
-	WL_SHM_FORMAT_Q410 = 0x30313451,
-	WL_SHM_FORMAT_Q401 = 0x31303451,
-	/**
-	 * [63:0] x:R:G:B 16:16:16:16 little endian
-	 */
-	WL_SHM_FORMAT_XRGB16161616 = 0x38345258,
-	/**
-	 * [63:0] x:B:G:R 16:16:16:16 little endian
-	 */
-	WL_SHM_FORMAT_XBGR16161616 = 0x38344258,
-	/**
-	 * [63:0] A:R:G:B 16:16:16:16 little endian
-	 */
-	WL_SHM_FORMAT_ARGB16161616 = 0x38345241,
-	/**
-	 * [63:0] A:B:G:R 16:16:16:16 little endian
-	 */
-	WL_SHM_FORMAT_ABGR16161616 = 0x38344241,
-	/**
-	 * [7:0] C0:C1:C2:C3:C4:C5:C6:C7 1:1:1:1:1:1:1:1 eight pixels/byte
-	 */
-	WL_SHM_FORMAT_C1 = 0x20203143,
-	/**
-	 * [7:0] C0:C1:C2:C3 2:2:2:2 four pixels/byte
-	 */
-	WL_SHM_FORMAT_C2 = 0x20203243,
-	/**
-	 * [7:0] C0:C1 4:4 two pixels/byte
-	 */
-	WL_SHM_FORMAT_C4 = 0x20203443,
-	/**
-	 * [7:0] D0:D1:D2:D3:D4:D5:D6:D7 1:1:1:1:1:1:1:1 eight pixels/byte
-	 */
-	WL_SHM_FORMAT_D1 = 0x20203144,
-	/**
-	 * [7:0] D0:D1:D2:D3 2:2:2:2 four pixels/byte
-	 */
-	WL_SHM_FORMAT_D2 = 0x20203244,
-	/**
-	 * [7:0] D0:D1 4:4 two pixels/byte
-	 */
-	WL_SHM_FORMAT_D4 = 0x20203444,
-	/**
-	 * [7:0] D
-	 */
-	WL_SHM_FORMAT_D8 = 0x20203844,
-	/**
-	 * [7:0] R0:R1:R2:R3:R4:R5:R6:R7 1:1:1:1:1:1:1:1 eight pixels/byte
-	 */
-	WL_SHM_FORMAT_R1 = 0x20203152,
-	/**
-	 * [7:0] R0:R1:R2:R3 2:2:2:2 four pixels/byte
-	 */
-	WL_SHM_FORMAT_R2 = 0x20203252,
-	/**
-	 * [7:0] R0:R1 4:4 two pixels/byte
-	 */
-	WL_SHM_FORMAT_R4 = 0x20203452,
-	/**
-	 * [15:0] x:R 6:10 little endian
-	 */
-	WL_SHM_FORMAT_R10 = 0x20303152,
-	/**
-	 * [15:0] x:R 4:12 little endian
-	 */
-	WL_SHM_FORMAT_R12 = 0x20323152,
-	/**
-	 * [31:0] A:Cr:Cb:Y 8:8:8:8 little endian
-	 */
-	WL_SHM_FORMAT_AVUY8888 = 0x59555641,
-	/**
-	 * [31:0] X:Cr:Cb:Y 8:8:8:8 little endian
-	 */
-	WL_SHM_FORMAT_XVUY8888 = 0x59555658,
-	/**
-	 * 2x2 subsampled Cr:Cb plane 10 bits per channel packed
-	 */
-	WL_SHM_FORMAT_P030 = 0x30333050,
 };
 #endif /* WL_SHM_FORMAT_ENUM */
 
@@ -2022,7 +1852,6 @@ wl_shm_add_listener(struct wl_shm *wl_shm,
 }
 
 #define WL_SHM_CREATE_POOL 0
-#define WL_SHM_RELEASE 1
 
 /**
  * @ingroup iface_wl_shm
@@ -2033,10 +1862,6 @@ wl_shm_add_listener(struct wl_shm *wl_shm,
  * @ingroup iface_wl_shm
  */
 #define WL_SHM_CREATE_POOL_SINCE_VERSION 1
-/**
- * @ingroup iface_wl_shm
- */
-#define WL_SHM_RELEASE_SINCE_VERSION 2
 
 /** @ingroup iface_wl_shm */
 static inline void
@@ -2079,25 +1904,10 @@ wl_shm_create_pool(struct wl_shm *wl_shm, int32_t fd, int32_t size)
 {
 	struct wl_proxy *id;
 
-	id = wl_proxy_marshal_flags((struct wl_proxy *) wl_shm,
-			 WL_SHM_CREATE_POOL, &wl_shm_pool_interface, wl_proxy_get_version((struct wl_proxy *) wl_shm), 0, NULL, fd, size);
+	id = wl_proxy_marshal_constructor((struct wl_proxy *) wl_shm,
+			 WL_SHM_CREATE_POOL, &wl_shm_pool_interface, NULL, fd, size);
 
 	return (struct wl_shm_pool *) id;
-}
-
-/**
- * @ingroup iface_wl_shm
- *
- * Using this request a client can tell the server that it is not going to
- * use the shm object anymore.
- *
- * Objects created via this interface remain unaffected.
- */
-static inline void
-wl_shm_release(struct wl_shm *wl_shm)
-{
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_shm,
-			 WL_SHM_RELEASE, NULL, wl_proxy_get_version((struct wl_proxy *) wl_shm), WL_MARSHAL_FLAG_DESTROY);
 }
 
 /**
@@ -2179,8 +1989,10 @@ wl_buffer_get_version(struct wl_buffer *wl_buffer)
 static inline void
 wl_buffer_destroy(struct wl_buffer *wl_buffer)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_buffer,
-			 WL_BUFFER_DESTROY, NULL, wl_proxy_get_version((struct wl_proxy *) wl_buffer), WL_MARSHAL_FLAG_DESTROY);
+	wl_proxy_marshal((struct wl_proxy *) wl_buffer,
+			 WL_BUFFER_DESTROY);
+
+	wl_proxy_destroy((struct wl_proxy *) wl_buffer);
 }
 
 #ifndef WL_DATA_OFFER_ERROR_ENUM
@@ -2224,9 +2036,9 @@ struct wl_data_offer_listener {
 	 * notify the source-side available actions
 	 *
 	 * This event indicates the actions offered by the data source.
-	 * It will be sent immediately after creating the wl_data_offer
-	 * object, or anytime the source side changes its offered actions
-	 * through wl_data_source.set_actions.
+	 * It will be sent right after wl_data_device.enter, or anytime the
+	 * source side changes its offered actions through
+	 * wl_data_source.set_actions.
 	 * @param source_actions actions offered by the data source
 	 * @since 3
 	 */
@@ -2373,8 +2185,8 @@ wl_data_offer_get_version(struct wl_data_offer *wl_data_offer)
 static inline void
 wl_data_offer_accept(struct wl_data_offer *wl_data_offer, uint32_t serial, const char *mime_type)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_data_offer,
-			 WL_DATA_OFFER_ACCEPT, NULL, wl_proxy_get_version((struct wl_proxy *) wl_data_offer), 0, serial, mime_type);
+	wl_proxy_marshal((struct wl_proxy *) wl_data_offer,
+			 WL_DATA_OFFER_ACCEPT, serial, mime_type);
 }
 
 /**
@@ -2399,8 +2211,8 @@ wl_data_offer_accept(struct wl_data_offer *wl_data_offer, uint32_t serial, const
 static inline void
 wl_data_offer_receive(struct wl_data_offer *wl_data_offer, const char *mime_type, int32_t fd)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_data_offer,
-			 WL_DATA_OFFER_RECEIVE, NULL, wl_proxy_get_version((struct wl_proxy *) wl_data_offer), 0, mime_type, fd);
+	wl_proxy_marshal((struct wl_proxy *) wl_data_offer,
+			 WL_DATA_OFFER_RECEIVE, mime_type, fd);
 }
 
 /**
@@ -2411,8 +2223,10 @@ wl_data_offer_receive(struct wl_data_offer *wl_data_offer, const char *mime_type
 static inline void
 wl_data_offer_destroy(struct wl_data_offer *wl_data_offer)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_data_offer,
-			 WL_DATA_OFFER_DESTROY, NULL, wl_proxy_get_version((struct wl_proxy *) wl_data_offer), WL_MARSHAL_FLAG_DESTROY);
+	wl_proxy_marshal((struct wl_proxy *) wl_data_offer,
+			 WL_DATA_OFFER_DESTROY);
+
+	wl_proxy_destroy((struct wl_proxy *) wl_data_offer);
 }
 
 /**
@@ -2436,8 +2250,8 @@ wl_data_offer_destroy(struct wl_data_offer *wl_data_offer)
 static inline void
 wl_data_offer_finish(struct wl_data_offer *wl_data_offer)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_data_offer,
-			 WL_DATA_OFFER_FINISH, NULL, wl_proxy_get_version((struct wl_proxy *) wl_data_offer), 0);
+	wl_proxy_marshal((struct wl_proxy *) wl_data_offer,
+			 WL_DATA_OFFER_FINISH);
 }
 
 /**
@@ -2478,8 +2292,8 @@ wl_data_offer_finish(struct wl_data_offer *wl_data_offer)
 static inline void
 wl_data_offer_set_actions(struct wl_data_offer *wl_data_offer, uint32_t dnd_actions, uint32_t preferred_action)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_data_offer,
-			 WL_DATA_OFFER_SET_ACTIONS, NULL, wl_proxy_get_version((struct wl_proxy *) wl_data_offer), 0, dnd_actions, preferred_action);
+	wl_proxy_marshal((struct wl_proxy *) wl_data_offer,
+			 WL_DATA_OFFER_SET_ACTIONS, dnd_actions, preferred_action);
 }
 
 #ifndef WL_DATA_SOURCE_ERROR_ENUM
@@ -2703,8 +2517,8 @@ wl_data_source_get_version(struct wl_data_source *wl_data_source)
 static inline void
 wl_data_source_offer(struct wl_data_source *wl_data_source, const char *mime_type)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_data_source,
-			 WL_DATA_SOURCE_OFFER, NULL, wl_proxy_get_version((struct wl_proxy *) wl_data_source), 0, mime_type);
+	wl_proxy_marshal((struct wl_proxy *) wl_data_source,
+			 WL_DATA_SOURCE_OFFER, mime_type);
 }
 
 /**
@@ -2715,8 +2529,10 @@ wl_data_source_offer(struct wl_data_source *wl_data_source, const char *mime_typ
 static inline void
 wl_data_source_destroy(struct wl_data_source *wl_data_source)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_data_source,
-			 WL_DATA_SOURCE_DESTROY, NULL, wl_proxy_get_version((struct wl_proxy *) wl_data_source), WL_MARSHAL_FLAG_DESTROY);
+	wl_proxy_marshal((struct wl_proxy *) wl_data_source,
+			 WL_DATA_SOURCE_DESTROY);
+
+	wl_proxy_destroy((struct wl_proxy *) wl_data_source);
 }
 
 /**
@@ -2739,8 +2555,8 @@ wl_data_source_destroy(struct wl_data_source *wl_data_source)
 static inline void
 wl_data_source_set_actions(struct wl_data_source *wl_data_source, uint32_t dnd_actions)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_data_source,
-			 WL_DATA_SOURCE_SET_ACTIONS, NULL, wl_proxy_get_version((struct wl_proxy *) wl_data_source), 0, dnd_actions);
+	wl_proxy_marshal((struct wl_proxy *) wl_data_source,
+			 WL_DATA_SOURCE_SET_ACTIONS, dnd_actions);
 }
 
 #ifndef WL_DATA_DEVICE_ERROR_ENUM
@@ -2750,10 +2566,6 @@ enum wl_data_device_error {
 	 * given wl_surface has another role
 	 */
 	WL_DATA_DEVICE_ERROR_ROLE = 0,
-	/**
-	 * source has already been used
-	 */
-	WL_DATA_DEVICE_ERROR_USED_SOURCE = 1,
 };
 #endif /* WL_DATA_DEVICE_ERROR_ENUM */
 
@@ -2769,7 +2581,7 @@ struct wl_data_device_listener {
 	 * which will subsequently be used in either the data_device.enter
 	 * event (for drag-and-drop) or the data_device.selection event
 	 * (for selections). Immediately following the
-	 * data_device.data_offer event, the new data_offer object will
+	 * data_device_data_offer event, the new data_offer object will
 	 * send out data_offer.offer events to describe the mime types it
 	 * offers.
 	 * @param id the new data_offer object
@@ -2852,10 +2664,8 @@ struct wl_data_device_listener {
 	 * before receiving keyboard focus and when a new selection is set
 	 * while the client has keyboard focus. The data_offer is valid
 	 * until a new data_offer or NULL is received or until the client
-	 * loses keyboard focus. Switching surface with keyboard focus
-	 * within the same client doesn't mean a new selection will be
-	 * sent. The client must destroy the previous selection data_offer,
-	 * if any, upon receiving this event.
+	 * loses keyboard focus. The client must destroy the previous
+	 * selection data_offer, if any, upon receiving this event.
 	 * @param id selection data_offer object
 	 */
 	void (*selection)(void *data,
@@ -2953,8 +2763,7 @@ wl_data_device_destroy(struct wl_data_device *wl_data_device)
  * for the eventual data transfer. If source is NULL, enter, leave
  * and motion events are sent only to the client that initiated the
  * drag and the client is expected to handle the data passing
- * internally. If source is destroyed, the drag-and-drop session will be
- * cancelled.
+ * internally.
  *
  * The origin surface is the surface where the drag originates and
  * the client must have an active implicit grab that matches the
@@ -2963,24 +2772,23 @@ wl_data_device_destroy(struct wl_data_device *wl_data_device)
  * The icon surface is an optional (can be NULL) surface that
  * provides an icon to be moved around with the cursor.  Initially,
  * the top-left corner of the icon surface is placed at the cursor
- * hotspot, but subsequent wl_surface.offset requests can move the
+ * hotspot, but subsequent wl_surface.attach request can move the
  * relative position. Attach requests must be confirmed with
  * wl_surface.commit as usual. The icon surface is given the role of
  * a drag-and-drop icon. If the icon surface already has another role,
  * it raises a protocol error.
  *
- * The input region is ignored for wl_surfaces with the role of a
- * drag-and-drop icon.
- *
- * The given source may not be used in any further set_selection or
- * start_drag requests. Attempting to reuse a previously-used source
- * may send a used_source error.
+ * The current and pending input regions of the icon wl_surface are
+ * cleared, and wl_surface.set_input_region is ignored until the
+ * wl_surface is no longer used as the icon surface. When the use
+ * as an icon ends, the current and pending input regions become
+ * undefined, and the wl_surface is unmapped.
  */
 static inline void
 wl_data_device_start_drag(struct wl_data_device *wl_data_device, struct wl_data_source *source, struct wl_surface *origin, struct wl_surface *icon, uint32_t serial)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_data_device,
-			 WL_DATA_DEVICE_START_DRAG, NULL, wl_proxy_get_version((struct wl_proxy *) wl_data_device), 0, source, origin, icon, serial);
+	wl_proxy_marshal((struct wl_proxy *) wl_data_device,
+			 WL_DATA_DEVICE_START_DRAG, source, origin, icon, serial);
 }
 
 /**
@@ -2990,16 +2798,12 @@ wl_data_device_start_drag(struct wl_data_device *wl_data_device, struct wl_data_
  * to the data from the source on behalf of the client.
  *
  * To unset the selection, set the source to NULL.
- *
- * The given source may not be used in any further set_selection or
- * start_drag requests. Attempting to reuse a previously-used source
- * may send a used_source error.
  */
 static inline void
 wl_data_device_set_selection(struct wl_data_device *wl_data_device, struct wl_data_source *source, uint32_t serial)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_data_device,
-			 WL_DATA_DEVICE_SET_SELECTION, NULL, wl_proxy_get_version((struct wl_proxy *) wl_data_device), 0, source, serial);
+	wl_proxy_marshal((struct wl_proxy *) wl_data_device,
+			 WL_DATA_DEVICE_SET_SELECTION, source, serial);
 }
 
 /**
@@ -3010,8 +2814,10 @@ wl_data_device_set_selection(struct wl_data_device *wl_data_device, struct wl_da
 static inline void
 wl_data_device_release(struct wl_data_device *wl_data_device)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_data_device,
-			 WL_DATA_DEVICE_RELEASE, NULL, wl_proxy_get_version((struct wl_proxy *) wl_data_device), WL_MARSHAL_FLAG_DESTROY);
+	wl_proxy_marshal((struct wl_proxy *) wl_data_device,
+			 WL_DATA_DEVICE_RELEASE);
+
+	wl_proxy_destroy((struct wl_proxy *) wl_data_device);
 }
 
 #ifndef WL_DATA_DEVICE_MANAGER_DND_ACTION_ENUM
@@ -3114,8 +2920,8 @@ wl_data_device_manager_create_data_source(struct wl_data_device_manager *wl_data
 {
 	struct wl_proxy *id;
 
-	id = wl_proxy_marshal_flags((struct wl_proxy *) wl_data_device_manager,
-			 WL_DATA_DEVICE_MANAGER_CREATE_DATA_SOURCE, &wl_data_source_interface, wl_proxy_get_version((struct wl_proxy *) wl_data_device_manager), 0, NULL);
+	id = wl_proxy_marshal_constructor((struct wl_proxy *) wl_data_device_manager,
+			 WL_DATA_DEVICE_MANAGER_CREATE_DATA_SOURCE, &wl_data_source_interface, NULL);
 
 	return (struct wl_data_source *) id;
 }
@@ -3130,8 +2936,8 @@ wl_data_device_manager_get_data_device(struct wl_data_device_manager *wl_data_de
 {
 	struct wl_proxy *id;
 
-	id = wl_proxy_marshal_flags((struct wl_proxy *) wl_data_device_manager,
-			 WL_DATA_DEVICE_MANAGER_GET_DATA_DEVICE, &wl_data_device_interface, wl_proxy_get_version((struct wl_proxy *) wl_data_device_manager), 0, NULL, seat);
+	id = wl_proxy_marshal_constructor((struct wl_proxy *) wl_data_device_manager,
+			 WL_DATA_DEVICE_MANAGER_GET_DATA_DEVICE, &wl_data_device_interface, NULL, seat);
 
 	return (struct wl_data_device *) id;
 }
@@ -3195,8 +3001,8 @@ wl_shell_get_shell_surface(struct wl_shell *wl_shell, struct wl_surface *surface
 {
 	struct wl_proxy *id;
 
-	id = wl_proxy_marshal_flags((struct wl_proxy *) wl_shell,
-			 WL_SHELL_GET_SHELL_SURFACE, &wl_shell_surface_interface, wl_proxy_get_version((struct wl_proxy *) wl_shell), 0, NULL, surface);
+	id = wl_proxy_marshal_constructor((struct wl_proxy *) wl_shell,
+			 WL_SHELL_GET_SHELL_SURFACE, &wl_shell_surface_interface, NULL, surface);
 
 	return (struct wl_shell_surface *) id;
 }
@@ -3466,8 +3272,8 @@ wl_shell_surface_destroy(struct wl_shell_surface *wl_shell_surface)
 static inline void
 wl_shell_surface_pong(struct wl_shell_surface *wl_shell_surface, uint32_t serial)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_shell_surface,
-			 WL_SHELL_SURFACE_PONG, NULL, wl_proxy_get_version((struct wl_proxy *) wl_shell_surface), 0, serial);
+	wl_proxy_marshal((struct wl_proxy *) wl_shell_surface,
+			 WL_SHELL_SURFACE_PONG, serial);
 }
 
 /**
@@ -3482,8 +3288,8 @@ wl_shell_surface_pong(struct wl_shell_surface *wl_shell_surface, uint32_t serial
 static inline void
 wl_shell_surface_move(struct wl_shell_surface *wl_shell_surface, struct wl_seat *seat, uint32_t serial)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_shell_surface,
-			 WL_SHELL_SURFACE_MOVE, NULL, wl_proxy_get_version((struct wl_proxy *) wl_shell_surface), 0, seat, serial);
+	wl_proxy_marshal((struct wl_proxy *) wl_shell_surface,
+			 WL_SHELL_SURFACE_MOVE, seat, serial);
 }
 
 /**
@@ -3498,8 +3304,8 @@ wl_shell_surface_move(struct wl_shell_surface *wl_shell_surface, struct wl_seat 
 static inline void
 wl_shell_surface_resize(struct wl_shell_surface *wl_shell_surface, struct wl_seat *seat, uint32_t serial, uint32_t edges)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_shell_surface,
-			 WL_SHELL_SURFACE_RESIZE, NULL, wl_proxy_get_version((struct wl_proxy *) wl_shell_surface), 0, seat, serial, edges);
+	wl_proxy_marshal((struct wl_proxy *) wl_shell_surface,
+			 WL_SHELL_SURFACE_RESIZE, seat, serial, edges);
 }
 
 /**
@@ -3512,8 +3318,8 @@ wl_shell_surface_resize(struct wl_shell_surface *wl_shell_surface, struct wl_sea
 static inline void
 wl_shell_surface_set_toplevel(struct wl_shell_surface *wl_shell_surface)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_shell_surface,
-			 WL_SHELL_SURFACE_SET_TOPLEVEL, NULL, wl_proxy_get_version((struct wl_proxy *) wl_shell_surface), 0);
+	wl_proxy_marshal((struct wl_proxy *) wl_shell_surface,
+			 WL_SHELL_SURFACE_SET_TOPLEVEL);
 }
 
 /**
@@ -3530,8 +3336,8 @@ wl_shell_surface_set_toplevel(struct wl_shell_surface *wl_shell_surface)
 static inline void
 wl_shell_surface_set_transient(struct wl_shell_surface *wl_shell_surface, struct wl_surface *parent, int32_t x, int32_t y, uint32_t flags)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_shell_surface,
-			 WL_SHELL_SURFACE_SET_TRANSIENT, NULL, wl_proxy_get_version((struct wl_proxy *) wl_shell_surface), 0, parent, x, y, flags);
+	wl_proxy_marshal((struct wl_proxy *) wl_shell_surface,
+			 WL_SHELL_SURFACE_SET_TRANSIENT, parent, x, y, flags);
 }
 
 /**
@@ -3574,8 +3380,8 @@ wl_shell_surface_set_transient(struct wl_shell_surface *wl_shell_surface, struct
 static inline void
 wl_shell_surface_set_fullscreen(struct wl_shell_surface *wl_shell_surface, uint32_t method, uint32_t framerate, struct wl_output *output)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_shell_surface,
-			 WL_SHELL_SURFACE_SET_FULLSCREEN, NULL, wl_proxy_get_version((struct wl_proxy *) wl_shell_surface), 0, method, framerate, output);
+	wl_proxy_marshal((struct wl_proxy *) wl_shell_surface,
+			 WL_SHELL_SURFACE_SET_FULLSCREEN, method, framerate, output);
 }
 
 /**
@@ -3604,8 +3410,8 @@ wl_shell_surface_set_fullscreen(struct wl_shell_surface *wl_shell_surface, uint3
 static inline void
 wl_shell_surface_set_popup(struct wl_shell_surface *wl_shell_surface, struct wl_seat *seat, uint32_t serial, struct wl_surface *parent, int32_t x, int32_t y, uint32_t flags)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_shell_surface,
-			 WL_SHELL_SURFACE_SET_POPUP, NULL, wl_proxy_get_version((struct wl_proxy *) wl_shell_surface), 0, seat, serial, parent, x, y, flags);
+	wl_proxy_marshal((struct wl_proxy *) wl_shell_surface,
+			 WL_SHELL_SURFACE_SET_POPUP, seat, serial, parent, x, y, flags);
 }
 
 /**
@@ -3633,8 +3439,8 @@ wl_shell_surface_set_popup(struct wl_shell_surface *wl_shell_surface, struct wl_
 static inline void
 wl_shell_surface_set_maximized(struct wl_shell_surface *wl_shell_surface, struct wl_output *output)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_shell_surface,
-			 WL_SHELL_SURFACE_SET_MAXIMIZED, NULL, wl_proxy_get_version((struct wl_proxy *) wl_shell_surface), 0, output);
+	wl_proxy_marshal((struct wl_proxy *) wl_shell_surface,
+			 WL_SHELL_SURFACE_SET_MAXIMIZED, output);
 }
 
 /**
@@ -3651,8 +3457,8 @@ wl_shell_surface_set_maximized(struct wl_shell_surface *wl_shell_surface, struct
 static inline void
 wl_shell_surface_set_title(struct wl_shell_surface *wl_shell_surface, const char *title)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_shell_surface,
-			 WL_SHELL_SURFACE_SET_TITLE, NULL, wl_proxy_get_version((struct wl_proxy *) wl_shell_surface), 0, title);
+	wl_proxy_marshal((struct wl_proxy *) wl_shell_surface,
+			 WL_SHELL_SURFACE_SET_TITLE, title);
 }
 
 /**
@@ -3668,8 +3474,8 @@ wl_shell_surface_set_title(struct wl_shell_surface *wl_shell_surface, const char
 static inline void
 wl_shell_surface_set_class(struct wl_shell_surface *wl_shell_surface, const char *class_)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_shell_surface,
-			 WL_SHELL_SURFACE_SET_CLASS, NULL, wl_proxy_get_version((struct wl_proxy *) wl_shell_surface), 0, class_);
+	wl_proxy_marshal((struct wl_proxy *) wl_shell_surface,
+			 WL_SHELL_SURFACE_SET_CLASS, class_);
 }
 
 #ifndef WL_SURFACE_ERROR_ENUM
@@ -3693,14 +3499,6 @@ enum wl_surface_error {
 	 * buffer size is invalid
 	 */
 	WL_SURFACE_ERROR_INVALID_SIZE = 2,
-	/**
-	 * buffer offset is invalid
-	 */
-	WL_SURFACE_ERROR_INVALID_OFFSET = 3,
-	/**
-	 * surface was destroyed before its role object
-	 */
-	WL_SURFACE_ERROR_DEFUNCT_ROLE_OBJECT = 4,
 };
 #endif /* WL_SURFACE_ERROR_ENUM */
 
@@ -3729,58 +3527,11 @@ struct wl_surface_listener {
 	 * This is emitted whenever a surface's creation, movement, or
 	 * resizing results in it no longer having any part of it within
 	 * the scanout region of an output.
-	 *
-	 * Clients should not use the number of outputs the surface is on
-	 * for frame throttling purposes. The surface might be hidden even
-	 * if no leave event has been sent, and the compositor might expect
-	 * new surface content updates even if no enter event has been
-	 * sent. The frame event should be used instead.
 	 * @param output output left by the surface
 	 */
 	void (*leave)(void *data,
 		      struct wl_surface *wl_surface,
 		      struct wl_output *output);
-	/**
-	 * preferred buffer scale for the surface
-	 *
-	 * This event indicates the preferred buffer scale for this
-	 * surface. It is sent whenever the compositor's preference
-	 * changes.
-	 *
-	 * Before receiving this event the preferred buffer scale for this
-	 * surface is 1.
-	 *
-	 * It is intended that scaling aware clients use this event to
-	 * scale their content and use wl_surface.set_buffer_scale to
-	 * indicate the scale they have rendered with. This allows clients
-	 * to supply a higher detail buffer.
-	 *
-	 * The compositor shall emit a scale value greater than 0.
-	 * @param factor preferred scaling factor
-	 * @since 6
-	 */
-	void (*preferred_buffer_scale)(void *data,
-				       struct wl_surface *wl_surface,
-				       int32_t factor);
-	/**
-	 * preferred buffer transform for the surface
-	 *
-	 * This event indicates the preferred buffer transform for this
-	 * surface. It is sent whenever the compositor's preference
-	 * changes.
-	 *
-	 * Before receiving this event the preferred buffer transform for
-	 * this surface is normal.
-	 *
-	 * Applying this transformation to the surface buffer contents and
-	 * using wl_surface.set_buffer_transform might allow the compositor
-	 * to use the surface buffer more efficiently.
-	 * @param transform preferred transform
-	 * @since 6
-	 */
-	void (*preferred_buffer_transform)(void *data,
-					   struct wl_surface *wl_surface,
-					   uint32_t transform);
 };
 
 /**
@@ -3804,7 +3555,6 @@ wl_surface_add_listener(struct wl_surface *wl_surface,
 #define WL_SURFACE_SET_BUFFER_TRANSFORM 7
 #define WL_SURFACE_SET_BUFFER_SCALE 8
 #define WL_SURFACE_DAMAGE_BUFFER 9
-#define WL_SURFACE_OFFSET 10
 
 /**
  * @ingroup iface_wl_surface
@@ -3814,14 +3564,6 @@ wl_surface_add_listener(struct wl_surface *wl_surface,
  * @ingroup iface_wl_surface
  */
 #define WL_SURFACE_LEAVE_SINCE_VERSION 1
-/**
- * @ingroup iface_wl_surface
- */
-#define WL_SURFACE_PREFERRED_BUFFER_SCALE_SINCE_VERSION 6
-/**
- * @ingroup iface_wl_surface
- */
-#define WL_SURFACE_PREFERRED_BUFFER_TRANSFORM_SINCE_VERSION 6
 
 /**
  * @ingroup iface_wl_surface
@@ -3863,10 +3605,6 @@ wl_surface_add_listener(struct wl_surface *wl_surface,
  * @ingroup iface_wl_surface
  */
 #define WL_SURFACE_DAMAGE_BUFFER_SINCE_VERSION 4
-/**
- * @ingroup iface_wl_surface
- */
-#define WL_SURFACE_OFFSET_SINCE_VERSION 5
 
 /** @ingroup iface_wl_surface */
 static inline void
@@ -3896,8 +3634,10 @@ wl_surface_get_version(struct wl_surface *wl_surface)
 static inline void
 wl_surface_destroy(struct wl_surface *wl_surface)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_surface,
-			 WL_SURFACE_DESTROY, NULL, wl_proxy_get_version((struct wl_proxy *) wl_surface), WL_MARSHAL_FLAG_DESTROY);
+	wl_proxy_marshal((struct wl_proxy *) wl_surface,
+			 WL_SURFACE_DESTROY);
+
+	wl_proxy_destroy((struct wl_proxy *) wl_surface);
 }
 
 /**
@@ -3915,15 +3655,7 @@ wl_surface_destroy(struct wl_surface *wl_surface)
  * buffer's upper left corner, relative to the current buffer's upper
  * left corner, in surface-local coordinates. In other words, the
  * x and y, combined with the new surface size define in which
- * directions the surface's size changes. Setting anything other than 0
- * as x and y arguments is discouraged, and should instead be replaced
- * with using the separate wl_surface.offset request.
- *
- * When the bound wl_surface version is 5 or higher, passing any
- * non-zero x or y is a protocol violation, and will result in an
- * 'invalid_offset' error being raised. The x and y arguments are ignored
- * and do not change the pending state. To achieve equivalent semantics,
- * use wl_surface.offset.
+ * directions the surface's size changes.
  *
  * Surface contents are double-buffered state, see wl_surface.commit.
  *
@@ -3951,28 +3683,18 @@ wl_surface_destroy(struct wl_surface *wl_surface)
  * from the same backing storage or use wp_linux_buffer_release.
  *
  * Destroying the wl_buffer after wl_buffer.release does not change
- * the surface contents. Destroying the wl_buffer before wl_buffer.release
- * is allowed as long as the underlying buffer storage isn't re-used (this
- * can happen e.g. on client process termination). However, if the client
- * destroys the wl_buffer before receiving the wl_buffer.release event and
- * mutates the underlying buffer storage, the surface contents become
- * undefined immediately.
+ * the surface contents. However, if the client destroys the
+ * wl_buffer before receiving the wl_buffer.release event, the surface
+ * contents become undefined immediately.
  *
  * If wl_surface.attach is sent with a NULL wl_buffer, the
  * following wl_surface.commit will remove the surface content.
- *
- * If a pending wl_buffer has been destroyed, the result is not specified.
- * Many compositors are known to remove the surface content on the following
- * wl_surface.commit, but this behaviour is not universal. Clients seeking to
- * maximise compatibility should not destroy pending buffers and should
- * ensure that they explicitly remove content from surfaces, even after
- * destroying buffers.
  */
 static inline void
 wl_surface_attach(struct wl_surface *wl_surface, struct wl_buffer *buffer, int32_t x, int32_t y)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_surface,
-			 WL_SURFACE_ATTACH, NULL, wl_proxy_get_version((struct wl_proxy *) wl_surface), 0, buffer, x, y);
+	wl_proxy_marshal((struct wl_proxy *) wl_surface,
+			 WL_SURFACE_ATTACH, buffer, x, y);
 }
 
 /**
@@ -4003,8 +3725,8 @@ wl_surface_attach(struct wl_surface *wl_surface, struct wl_buffer *buffer, int32
 static inline void
 wl_surface_damage(struct wl_surface *wl_surface, int32_t x, int32_t y, int32_t width, int32_t height)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_surface,
-			 WL_SURFACE_DAMAGE, NULL, wl_proxy_get_version((struct wl_proxy *) wl_surface), 0, x, y, width, height);
+	wl_proxy_marshal((struct wl_proxy *) wl_surface,
+			 WL_SURFACE_DAMAGE, x, y, width, height);
 }
 
 /**
@@ -4048,8 +3770,8 @@ wl_surface_frame(struct wl_surface *wl_surface)
 {
 	struct wl_proxy *callback;
 
-	callback = wl_proxy_marshal_flags((struct wl_proxy *) wl_surface,
-			 WL_SURFACE_FRAME, &wl_callback_interface, wl_proxy_get_version((struct wl_proxy *) wl_surface), 0, NULL);
+	callback = wl_proxy_marshal_constructor((struct wl_proxy *) wl_surface,
+			 WL_SURFACE_FRAME, &wl_callback_interface, NULL);
 
 	return (struct wl_callback *) callback;
 }
@@ -4085,8 +3807,8 @@ wl_surface_frame(struct wl_surface *wl_surface)
 static inline void
 wl_surface_set_opaque_region(struct wl_surface *wl_surface, struct wl_region *region)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_surface,
-			 WL_SURFACE_SET_OPAQUE_REGION, NULL, wl_proxy_get_version((struct wl_proxy *) wl_surface), 0, region);
+	wl_proxy_marshal((struct wl_proxy *) wl_surface,
+			 WL_SURFACE_SET_OPAQUE_REGION, region);
 }
 
 /**
@@ -4118,8 +3840,8 @@ wl_surface_set_opaque_region(struct wl_surface *wl_surface, struct wl_region *re
 static inline void
 wl_surface_set_input_region(struct wl_surface *wl_surface, struct wl_region *region)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_surface,
-			 WL_SURFACE_SET_INPUT_REGION, NULL, wl_proxy_get_version((struct wl_proxy *) wl_surface), 0, region);
+	wl_proxy_marshal((struct wl_proxy *) wl_surface,
+			 WL_SURFACE_SET_INPUT_REGION, region);
 }
 
 /**
@@ -4127,18 +3849,16 @@ wl_surface_set_input_region(struct wl_surface *wl_surface, struct wl_region *reg
  *
  * Surface state (input, opaque, and damage regions, attached buffers,
  * etc.) is double-buffered. Protocol requests modify the pending state,
- * as opposed to the active state in use by the compositor.
+ * as opposed to the current state in use by the compositor. A commit
+ * request atomically applies all pending state, replacing the current
+ * state. After commit, the new pending state is as documented for each
+ * related request.
  *
- * A commit request atomically creates a content update from the pending
- * state, even if the pending state has not been touched. The content
- * update is placed in a queue until it becomes active. After commit, the
- * new pending state is as documented for each related request.
- *
- * When the content update is applied, the wl_buffer is applied before all
- * other state. This means that all coordinates in double-buffered state
- * are relative to the newly attached wl_buffers, except for
- * wl_surface.attach itself. If there is no newly attached wl_buffer, the
- * coordinates are relative to the previous content update.
+ * On commit, a pending wl_buffer is applied first, and all other state
+ * second. This means that all coordinates in double-buffered state are
+ * relative to the new wl_buffer coming into use, except for
+ * wl_surface.attach itself. If there is no pending wl_buffer, the
+ * coordinates are relative to the current surface contents.
  *
  * All requests that need a commit to become effective are documented
  * to affect double-buffered state.
@@ -4148,19 +3868,17 @@ wl_surface_set_input_region(struct wl_surface *wl_surface, struct wl_region *reg
 static inline void
 wl_surface_commit(struct wl_surface *wl_surface)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_surface,
-			 WL_SURFACE_COMMIT, NULL, wl_proxy_get_version((struct wl_proxy *) wl_surface), 0);
+	wl_proxy_marshal((struct wl_proxy *) wl_surface,
+			 WL_SURFACE_COMMIT);
 }
 
 /**
  * @ingroup iface_wl_surface
  *
- * This request sets the transformation that the client has already applied
- * to the content of the buffer. The accepted values for the transform
- * parameter are the values for wl_output.transform.
- *
- * The compositor applies the inverse of this transformation whenever it
- * uses the buffer contents.
+ * This request sets an optional transformation on how the compositor
+ * interprets the contents of the buffer attached to the surface. The
+ * accepted values for the transform parameter are the values for
+ * wl_output.transform.
  *
  * Buffer transform is double-buffered state, see wl_surface.commit.
  *
@@ -4190,8 +3908,8 @@ wl_surface_commit(struct wl_surface *wl_surface)
 static inline void
 wl_surface_set_buffer_transform(struct wl_surface *wl_surface, int32_t transform)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_surface,
-			 WL_SURFACE_SET_BUFFER_TRANSFORM, NULL, wl_proxy_get_version((struct wl_proxy *) wl_surface), 0, transform);
+	wl_proxy_marshal((struct wl_proxy *) wl_surface,
+			 WL_SURFACE_SET_BUFFER_TRANSFORM, transform);
 }
 
 /**
@@ -4218,14 +3936,14 @@ wl_surface_set_buffer_transform(struct wl_surface *wl_surface, int32_t transform
  * a buffer that is larger (by a factor of scale in each dimension)
  * than the desired surface size.
  *
- * If scale is not greater than 0 the invalid_scale protocol error is
+ * If scale is not positive the invalid_scale protocol error is
  * raised.
  */
 static inline void
 wl_surface_set_buffer_scale(struct wl_surface *wl_surface, int32_t scale)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_surface,
-			 WL_SURFACE_SET_BUFFER_SCALE, NULL, wl_proxy_get_version((struct wl_proxy *) wl_surface), 0, scale);
+	wl_proxy_marshal((struct wl_proxy *) wl_surface,
+			 WL_SURFACE_SET_BUFFER_SCALE, scale);
 }
 
 /**
@@ -4267,34 +3985,8 @@ wl_surface_set_buffer_scale(struct wl_surface *wl_surface, int32_t scale)
 static inline void
 wl_surface_damage_buffer(struct wl_surface *wl_surface, int32_t x, int32_t y, int32_t width, int32_t height)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_surface,
-			 WL_SURFACE_DAMAGE_BUFFER, NULL, wl_proxy_get_version((struct wl_proxy *) wl_surface), 0, x, y, width, height);
-}
-
-/**
- * @ingroup iface_wl_surface
- *
- * The x and y arguments specify the location of the new pending
- * buffer's upper left corner, relative to the current buffer's upper
- * left corner, in surface-local coordinates. In other words, the
- * x and y, combined with the new surface size define in which
- * directions the surface's size changes.
- *
- * The exact semantics of wl_surface.offset are role-specific. Refer to
- * the documentation of specific roles for more information.
- *
- * Surface location offset is double-buffered state, see
- * wl_surface.commit.
- *
- * This request is semantically equivalent to and the replaces the x and y
- * arguments in the wl_surface.attach request in wl_surface versions prior
- * to 5. See wl_surface.attach for details.
- */
-static inline void
-wl_surface_offset(struct wl_surface *wl_surface, int32_t x, int32_t y)
-{
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_surface,
-			 WL_SURFACE_OFFSET, NULL, wl_proxy_get_version((struct wl_proxy *) wl_surface), 0, x, y);
+	wl_proxy_marshal((struct wl_proxy *) wl_surface,
+			 WL_SURFACE_DAMAGE_BUFFER, x, y, width, height);
 }
 
 #ifndef WL_SEAT_CAPABILITY_ENUM
@@ -4321,22 +4013,6 @@ enum wl_seat_capability {
 	WL_SEAT_CAPABILITY_TOUCH = 4,
 };
 #endif /* WL_SEAT_CAPABILITY_ENUM */
-
-#ifndef WL_SEAT_ERROR_ENUM
-#define WL_SEAT_ERROR_ENUM
-/**
- * @ingroup iface_wl_seat
- * wl_seat error values
- *
- * These errors can be emitted in response to wl_seat requests.
- */
-enum wl_seat_error {
-	/**
-	 * get_pointer, get_keyboard or get_touch called on seat without the matching capability
-	 */
-	WL_SEAT_ERROR_MISSING_CAPABILITY = 0,
-};
-#endif /* WL_SEAT_ERROR_ENUM */
 
 /**
  * @ingroup iface_wl_seat
@@ -4379,25 +4055,9 @@ struct wl_seat_listener {
 	/**
 	 * unique identifier for this seat
 	 *
-	 * In a multi-seat configuration the seat name can be used by
-	 * clients to help identify which physical devices the seat
-	 * represents.
-	 *
-	 * The seat name is a UTF-8 string with no convention defined for
-	 * its contents. Each name is unique among all wl_seat globals. The
-	 * name is only guaranteed to be unique for the current compositor
-	 * instance.
-	 *
-	 * The same seat names are used for all clients. Thus, the name can
-	 * be shared across processes to refer to a specific wl_seat
-	 * global.
-	 *
-	 * The name event is sent after binding to the seat global. This
-	 * event is only sent once per seat object, and the name does not
-	 * change over the lifetime of the wl_seat global.
-	 *
-	 * Compositors may re-use the same seat name if the wl_seat global
-	 * is destroyed and re-created later.
+	 * In a multiseat configuration this can be used by the client to
+	 * help identify which physical devices the seat represents. Based
+	 * on the seat configuration used by the compositor.
 	 * @param name seat identifier
 	 * @since 2
 	 */
@@ -4484,16 +4144,15 @@ wl_seat_destroy(struct wl_seat *wl_seat)
  * This request only takes effect if the seat has the pointer
  * capability, or has had the pointer capability in the past.
  * It is a protocol violation to issue this request on a seat that has
- * never had the pointer capability. The missing_capability error will
- * be sent in this case.
+ * never had the pointer capability.
  */
 static inline struct wl_pointer *
 wl_seat_get_pointer(struct wl_seat *wl_seat)
 {
 	struct wl_proxy *id;
 
-	id = wl_proxy_marshal_flags((struct wl_proxy *) wl_seat,
-			 WL_SEAT_GET_POINTER, &wl_pointer_interface, wl_proxy_get_version((struct wl_proxy *) wl_seat), 0, NULL);
+	id = wl_proxy_marshal_constructor((struct wl_proxy *) wl_seat,
+			 WL_SEAT_GET_POINTER, &wl_pointer_interface, NULL);
 
 	return (struct wl_pointer *) id;
 }
@@ -4507,16 +4166,15 @@ wl_seat_get_pointer(struct wl_seat *wl_seat)
  * This request only takes effect if the seat has the keyboard
  * capability, or has had the keyboard capability in the past.
  * It is a protocol violation to issue this request on a seat that has
- * never had the keyboard capability. The missing_capability error will
- * be sent in this case.
+ * never had the keyboard capability.
  */
 static inline struct wl_keyboard *
 wl_seat_get_keyboard(struct wl_seat *wl_seat)
 {
 	struct wl_proxy *id;
 
-	id = wl_proxy_marshal_flags((struct wl_proxy *) wl_seat,
-			 WL_SEAT_GET_KEYBOARD, &wl_keyboard_interface, wl_proxy_get_version((struct wl_proxy *) wl_seat), 0, NULL);
+	id = wl_proxy_marshal_constructor((struct wl_proxy *) wl_seat,
+			 WL_SEAT_GET_KEYBOARD, &wl_keyboard_interface, NULL);
 
 	return (struct wl_keyboard *) id;
 }
@@ -4530,16 +4188,15 @@ wl_seat_get_keyboard(struct wl_seat *wl_seat)
  * This request only takes effect if the seat has the touch
  * capability, or has had the touch capability in the past.
  * It is a protocol violation to issue this request on a seat that has
- * never had the touch capability. The missing_capability error will
- * be sent in this case.
+ * never had the touch capability.
  */
 static inline struct wl_touch *
 wl_seat_get_touch(struct wl_seat *wl_seat)
 {
 	struct wl_proxy *id;
 
-	id = wl_proxy_marshal_flags((struct wl_proxy *) wl_seat,
-			 WL_SEAT_GET_TOUCH, &wl_touch_interface, wl_proxy_get_version((struct wl_proxy *) wl_seat), 0, NULL);
+	id = wl_proxy_marshal_constructor((struct wl_proxy *) wl_seat,
+			 WL_SEAT_GET_TOUCH, &wl_touch_interface, NULL);
 
 	return (struct wl_touch *) id;
 }
@@ -4553,8 +4210,10 @@ wl_seat_get_touch(struct wl_seat *wl_seat)
 static inline void
 wl_seat_release(struct wl_seat *wl_seat)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_seat,
-			 WL_SEAT_RELEASE, NULL, wl_proxy_get_version((struct wl_proxy *) wl_seat), WL_MARSHAL_FLAG_DESTROY);
+	wl_proxy_marshal((struct wl_proxy *) wl_seat,
+			 WL_SEAT_RELEASE);
+
+	wl_proxy_destroy((struct wl_proxy *) wl_seat);
 }
 
 #ifndef WL_POINTER_ERROR_ENUM
@@ -4655,27 +4314,6 @@ enum wl_pointer_axis_source {
  */
 #define WL_POINTER_AXIS_SOURCE_WHEEL_TILT_SINCE_VERSION 6
 #endif /* WL_POINTER_AXIS_SOURCE_ENUM */
-
-#ifndef WL_POINTER_AXIS_RELATIVE_DIRECTION_ENUM
-#define WL_POINTER_AXIS_RELATIVE_DIRECTION_ENUM
-/**
- * @ingroup iface_wl_pointer
- * axis relative direction
- *
- * This specifies the direction of the physical motion that caused a
- * wl_pointer.axis event, relative to the wl_pointer.axis direction.
- */
-enum wl_pointer_axis_relative_direction {
-	/**
-	 * physical motion matches axis direction
-	 */
-	WL_POINTER_AXIS_RELATIVE_DIRECTION_IDENTICAL = 0,
-	/**
-	 * physical motion is the inverse of the axis direction
-	 */
-	WL_POINTER_AXIS_RELATIVE_DIRECTION_INVERTED = 1,
-};
-#endif /* WL_POINTER_AXIS_RELATIVE_DIRECTION_ENUM */
 
 /**
  * @ingroup iface_wl_pointer
@@ -4895,9 +4533,6 @@ struct wl_pointer_listener {
 	 * This event carries the axis value of the wl_pointer.axis event
 	 * in discrete steps (e.g. mouse wheel clicks).
 	 *
-	 * This event is deprecated with wl_pointer version 8 - this event
-	 * is not sent to clients supporting version 8 or later.
-	 *
 	 * This event does not occur on its own, it is coupled with a
 	 * wl_pointer.axis event that represents this axis value on a
 	 * continuous scale. The protocol guarantees that each
@@ -4905,8 +4540,7 @@ struct wl_pointer_listener {
 	 * with the same axis number within the same wl_pointer.frame. Note
 	 * that the protocol allows for other events to occur between the
 	 * axis_discrete and its coupled axis event, including other
-	 * axis_discrete or axis events. A wl_pointer.frame must not
-	 * contain more than one axis_discrete event per axis type.
+	 * axis_discrete or axis events.
 	 *
 	 * This event is optional; continuous scrolling devices like
 	 * two-finger scrolling on touchpads do not have discrete steps and
@@ -4924,90 +4558,11 @@ struct wl_pointer_listener {
 	 * @param axis axis type
 	 * @param discrete number of steps
 	 * @since 5
-	 * @deprecated Deprecated since version 8
 	 */
 	void (*axis_discrete)(void *data,
 			      struct wl_pointer *wl_pointer,
 			      uint32_t axis,
 			      int32_t discrete);
-	/**
-	 * axis high-resolution scroll event
-	 *
-	 * Discrete high-resolution scroll information.
-	 *
-	 * This event carries high-resolution wheel scroll information,
-	 * with each multiple of 120 representing one logical scroll step
-	 * (a wheel detent). For example, an axis_value120 of 30 is one
-	 * quarter of a logical scroll step in the positive direction, a
-	 * value120 of -240 are two logical scroll steps in the negative
-	 * direction within the same hardware event. Clients that rely on
-	 * discrete scrolling should accumulate the value120 to multiples
-	 * of 120 before processing the event.
-	 *
-	 * The value120 must not be zero.
-	 *
-	 * This event replaces the wl_pointer.axis_discrete event in
-	 * clients supporting wl_pointer version 8 or later.
-	 *
-	 * Where a wl_pointer.axis_source event occurs in the same
-	 * wl_pointer.frame, the axis source applies to this event.
-	 *
-	 * The order of wl_pointer.axis_value120 and wl_pointer.axis_source
-	 * is not guaranteed.
-	 * @param axis axis type
-	 * @param value120 scroll distance as fraction of 120
-	 * @since 8
-	 */
-	void (*axis_value120)(void *data,
-			      struct wl_pointer *wl_pointer,
-			      uint32_t axis,
-			      int32_t value120);
-	/**
-	 * axis relative physical direction event
-	 *
-	 * Relative directional information of the entity causing the
-	 * axis motion.
-	 *
-	 * For a wl_pointer.axis event, the
-	 * wl_pointer.axis_relative_direction event specifies the movement
-	 * direction of the entity causing the wl_pointer.axis event. For
-	 * example: - if a user's fingers on a touchpad move down and this
-	 * causes a wl_pointer.axis vertical_scroll down event, the
-	 * physical direction is 'identical' - if a user's fingers on a
-	 * touchpad move down and this causes a wl_pointer.axis
-	 * vertical_scroll up scroll up event ('natural scrolling'), the
-	 * physical direction is 'inverted'.
-	 *
-	 * A client may use this information to adjust scroll motion of
-	 * components. Specifically, enabling natural scrolling causes the
-	 * content to change direction compared to traditional scrolling.
-	 * Some widgets like volume control sliders should usually match
-	 * the physical direction regardless of whether natural scrolling
-	 * is active. This event enables clients to match the scroll
-	 * direction of a widget to the physical direction.
-	 *
-	 * This event does not occur on its own, it is coupled with a
-	 * wl_pointer.axis event that represents this axis value. The
-	 * protocol guarantees that each axis_relative_direction event is
-	 * always followed by exactly one axis event with the same axis
-	 * number within the same wl_pointer.frame. Note that the protocol
-	 * allows for other events to occur between the
-	 * axis_relative_direction and its coupled axis event.
-	 *
-	 * The axis number is identical to the axis number in the
-	 * associated axis event.
-	 *
-	 * The order of wl_pointer.axis_relative_direction,
-	 * wl_pointer.axis_discrete and wl_pointer.axis_source is not
-	 * guaranteed.
-	 * @param axis axis type
-	 * @param direction physical direction relative to axis motion
-	 * @since 9
-	 */
-	void (*axis_relative_direction)(void *data,
-					struct wl_pointer *wl_pointer,
-					uint32_t axis,
-					uint32_t direction);
 };
 
 /**
@@ -5060,14 +4615,6 @@ wl_pointer_add_listener(struct wl_pointer *wl_pointer,
  * @ingroup iface_wl_pointer
  */
 #define WL_POINTER_AXIS_DISCRETE_SINCE_VERSION 5
-/**
- * @ingroup iface_wl_pointer
- */
-#define WL_POINTER_AXIS_VALUE120_SINCE_VERSION 8
-/**
- * @ingroup iface_wl_pointer
- */
-#define WL_POINTER_AXIS_RELATIVE_DIRECTION_SINCE_VERSION 9
 
 /**
  * @ingroup iface_wl_pointer
@@ -5125,28 +4672,26 @@ wl_pointer_destroy(struct wl_pointer *wl_pointer)
  * where (x, y) are the coordinates of the pointer location, in
  * surface-local coordinates.
  *
- * On wl_surface.offset requests to the pointer surface, hotspot_x
+ * On surface.attach requests to the pointer surface, hotspot_x
  * and hotspot_y are decremented by the x and y parameters
- * passed to the request. The offset must be applied by
+ * passed to the request. Attach must be confirmed by
  * wl_surface.commit as usual.
  *
  * The hotspot can also be updated by passing the currently set
  * pointer surface to this request with new values for hotspot_x
  * and hotspot_y.
  *
- * The input region is ignored for wl_surfaces with the role of
- * a cursor. When the use as a cursor ends, the wl_surface is
- * unmapped.
- *
- * The serial parameter must match the latest wl_pointer.enter
- * serial number sent to the client. Otherwise the request will be
- * ignored.
+ * The current and pending input regions of the wl_surface are
+ * cleared, and wl_surface.set_input_region is ignored until the
+ * wl_surface is no longer used as the cursor. When the use as a
+ * cursor ends, the current and pending input regions become
+ * undefined, and the wl_surface is unmapped.
  */
 static inline void
 wl_pointer_set_cursor(struct wl_pointer *wl_pointer, uint32_t serial, struct wl_surface *surface, int32_t hotspot_x, int32_t hotspot_y)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_pointer,
-			 WL_POINTER_SET_CURSOR, NULL, wl_proxy_get_version((struct wl_proxy *) wl_pointer), 0, serial, surface, hotspot_x, hotspot_y);
+	wl_proxy_marshal((struct wl_proxy *) wl_pointer,
+			 WL_POINTER_SET_CURSOR, serial, surface, hotspot_x, hotspot_y);
 }
 
 /**
@@ -5161,8 +4706,10 @@ wl_pointer_set_cursor(struct wl_pointer *wl_pointer, uint32_t serial, struct wl_
 static inline void
 wl_pointer_release(struct wl_pointer *wl_pointer)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_pointer,
-			 WL_POINTER_RELEASE, NULL, wl_proxy_get_version((struct wl_proxy *) wl_pointer), WL_MARSHAL_FLAG_DESTROY);
+	wl_proxy_marshal((struct wl_proxy *) wl_pointer,
+			 WL_POINTER_RELEASE);
+
+	wl_proxy_destroy((struct wl_proxy *) wl_pointer);
 }
 
 #ifndef WL_KEYBOARD_KEYMAP_FORMAT_ENUM
@@ -5180,7 +4727,7 @@ enum wl_keyboard_keymap_format {
 	 */
 	WL_KEYBOARD_KEYMAP_FORMAT_NO_KEYMAP = 0,
 	/**
-	 * libxkbcommon compatible, null-terminated string; to determine the xkb keycode, clients must add 8 to the key event keycode
+	 * libxkbcommon compatible; to determine the xkb keycode, clients must add 8 to the key event keycode
 	 */
 	WL_KEYBOARD_KEYMAP_FORMAT_XKB_V1 = 1,
 };
@@ -5193,14 +4740,6 @@ enum wl_keyboard_keymap_format {
  * physical key state
  *
  * Describes the physical state of a key that produced the key event.
- *
- * Since version 10, the key can be in a "repeated" pseudo-state which
- * means the same as "pressed", but is used to signal repetition in the
- * key event.
- *
- * The key may only enter the repeated state after entering the pressed
- * state and before entering the released state. This event may be
- * generated multiple times while the key is down.
  */
 enum wl_keyboard_key_state {
 	/**
@@ -5211,16 +4750,7 @@ enum wl_keyboard_key_state {
 	 * key is pressed
 	 */
 	WL_KEYBOARD_KEY_STATE_PRESSED = 1,
-	/**
-	 * key was repeated
-	 * @since 10
-	 */
-	WL_KEYBOARD_KEY_STATE_REPEATED = 2,
 };
-/**
- * @ingroup iface_wl_keyboard
- */
-#define WL_KEYBOARD_KEY_STATE_REPEATED_SINCE_VERSION 10
 #endif /* WL_KEYBOARD_KEY_STATE_ENUM */
 
 /**
@@ -5232,8 +4762,7 @@ struct wl_keyboard_listener {
 	 * keyboard mapping
 	 *
 	 * This event provides a file descriptor to the client which can
-	 * be memory-mapped in read-only mode to provide a keyboard mapping
-	 * description.
+	 * be memory-mapped to provide a keyboard mapping description.
 	 *
 	 * From version 7 onwards, the fd must be mapped with MAP_PRIVATE
 	 * by the recipient, as MAP_SHARED may fail.
@@ -5251,21 +4780,9 @@ struct wl_keyboard_listener {
 	 *
 	 * Notification that this seat's keyboard focus is on a certain
 	 * surface.
-	 *
-	 * The compositor must send the wl_keyboard.modifiers event after
-	 * this event.
-	 *
-	 * In the wl_keyboard logical state, this event sets the active
-	 * surface to the surface argument and the keys currently logically
-	 * down to the keys in the keys argument. The compositor must not
-	 * send this event if the wl_keyboard already had an active surface
-	 * immediately before this event.
-	 *
-	 * Clients should not use the list of pressed keys to emulate
-	 * key-press events. The order of keys in the list is unspecified.
 	 * @param serial serial number of the enter event
 	 * @param surface surface gaining keyboard focus
-	 * @param keys the keys currently logically down
+	 * @param keys the currently pressed keys
 	 */
 	void (*enter)(void *data,
 		      struct wl_keyboard *wl_keyboard,
@@ -5280,11 +4797,6 @@ struct wl_keyboard_listener {
 	 *
 	 * The leave notification is sent before the enter notification for
 	 * the new focus.
-	 *
-	 * In the wl_keyboard logical state, this event resets all values
-	 * to their defaults. The compositor must not send this event if
-	 * the active surface of the wl_keyboard was not equal to the
-	 * surface argument immediately before this event.
 	 * @param serial serial number of the leave event
 	 * @param surface surface that lost keyboard focus
 	 */
@@ -5297,27 +4809,6 @@ struct wl_keyboard_listener {
 	 *
 	 * A key was pressed or released. The time argument is a
 	 * timestamp with millisecond granularity, with an undefined base.
-	 *
-	 * The key is a platform-specific key code that can be interpreted
-	 * by feeding it to the keyboard mapping (see the keymap event).
-	 *
-	 * If this event produces a change in modifiers, then the resulting
-	 * wl_keyboard.modifiers event must be sent after this event.
-	 *
-	 * In the wl_keyboard logical state, this event adds the key to the
-	 * keys currently logically down (if the state argument is pressed)
-	 * or removes the key from the keys currently logically down (if
-	 * the state argument is released). The compositor must not send
-	 * this event if the wl_keyboard did not have an active surface
-	 * immediately before this event. The compositor must not send this
-	 * event if state is pressed (resp. released) and the key was
-	 * already logically down (resp. was not logically down)
-	 * immediately before this event.
-	 *
-	 * Since version 10, compositors may send key events with the
-	 * "repeated" key state when a wl_keyboard.repeat_info event with a
-	 * rate argument of 0 has been received. This allows the compositor
-	 * to take over the responsibility of key repetition.
 	 * @param serial serial number of the key event
 	 * @param time timestamp with millisecond granularity
 	 * @param key key that produced the event
@@ -5334,18 +4825,6 @@ struct wl_keyboard_listener {
 	 *
 	 * Notifies clients that the modifier and/or group state has
 	 * changed, and it should update its local state.
-	 *
-	 * The compositor may send this event without a surface of the
-	 * client having keyboard focus, for example to tie modifier
-	 * information to pointer focus instead. If a modifier event with
-	 * pressed modifiers is sent without a prior enter event, the
-	 * client can assume the modifier state is valid until it receives
-	 * the next wl_keyboard.modifiers event. In order to reset the
-	 * modifier state again, the compositor can send a
-	 * wl_keyboard.modifiers event with no pressed modifiers.
-	 *
-	 * In the wl_keyboard logical state, this event updates the
-	 * modifiers and group.
 	 * @param serial serial number of the modifiers event
 	 * @param mods_depressed depressed modifiers
 	 * @param mods_latched latched modifiers
@@ -5461,8 +4940,10 @@ wl_keyboard_destroy(struct wl_keyboard *wl_keyboard)
 static inline void
 wl_keyboard_release(struct wl_keyboard *wl_keyboard)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_keyboard,
-			 WL_KEYBOARD_RELEASE, NULL, wl_proxy_get_version((struct wl_proxy *) wl_keyboard), WL_MARSHAL_FLAG_DESTROY);
+	wl_proxy_marshal((struct wl_proxy *) wl_keyboard,
+			 WL_KEYBOARD_RELEASE);
+
+	wl_proxy_destroy((struct wl_proxy *) wl_keyboard);
 }
 
 /**
@@ -5545,8 +5026,6 @@ struct wl_touch_listener {
 	 * points currently active on this client's surface. The client is
 	 * responsible for finalizing the touch points, future touch points
 	 * on this surface may reuse the touch point ID.
-	 *
-	 * No frame event is required after the cancel event.
 	 */
 	void (*cancel)(void *data,
 		       struct wl_touch *wl_touch);
@@ -5705,8 +5184,10 @@ wl_touch_destroy(struct wl_touch *wl_touch)
 static inline void
 wl_touch_release(struct wl_touch *wl_touch)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_touch,
-			 WL_TOUCH_RELEASE, NULL, wl_proxy_get_version((struct wl_proxy *) wl_touch), WL_MARSHAL_FLAG_DESTROY);
+	wl_proxy_marshal((struct wl_proxy *) wl_touch,
+			 WL_TOUCH_RELEASE);
+
+	wl_proxy_destroy((struct wl_proxy *) wl_touch);
 }
 
 #ifndef WL_OUTPUT_SUBPIXEL_ENUM
@@ -5750,10 +5231,11 @@ enum wl_output_subpixel {
 #define WL_OUTPUT_TRANSFORM_ENUM
 /**
  * @ingroup iface_wl_output
- * transformation applied to buffer contents
+ * transform from framebuffer to output
  *
- * This describes transformations that clients and compositors apply to
- * buffer contents.
+ * This describes the transform that a compositor will apply to a
+ * surface to compensate for the rotation or mirroring of an
+ * output device.
  *
  * The flipped values correspond to an initial flip around a
  * vertical axis followed by rotation.
@@ -5835,20 +5317,13 @@ struct wl_output_listener {
 	 * The physical size can be set to zero if it doesn't make sense
 	 * for this output (e.g. for projectors or virtual outputs).
 	 *
-	 * The geometry event will be followed by a done event (starting
-	 * from version 2).
-	 *
-	 * Clients should use wl_surface.preferred_buffer_transform instead
-	 * of the transform advertised by this event to find the preferred
-	 * buffer transform to use for a surface.
-	 *
 	 * Note: wl_output only advertises partial information about the
 	 * output position and identification. Some compositors, for
 	 * instance those not implementing a desktop-style output layout or
 	 * those exposing virtual outputs, might fake this information.
 	 * Instead of using x and y, clients should use
 	 * xdg_output.logical_position. Instead of using make and model,
-	 * clients should use name and description.
+	 * clients should use xdg_output.name and xdg_output.description.
 	 * @param x x position within the global compositor space
 	 * @param y y position within the global compositor space
 	 * @param physical_width width in millimeters of the output
@@ -5856,7 +5331,7 @@ struct wl_output_listener {
 	 * @param subpixel subpixel orientation of the output
 	 * @param make textual description of the manufacturer
 	 * @param model textual description of the model
-	 * @param transform additional transformation applied to buffer contents during presentation
+	 * @param transform transform that maps framebuffer to output
 	 */
 	void (*geometry)(void *data,
 			 struct wl_output *wl_output,
@@ -5879,10 +5354,6 @@ struct wl_output_listener {
 	 * current. In other words, the current mode is always the last
 	 * mode that was received with the current flag set.
 	 *
-	 * Non-current modes are deprecated. A compositor can decide to
-	 * only advertise the current mode and never send other modes.
-	 * Clients should not rely on non-current modes.
-	 *
 	 * The size of a mode is given in physical hardware units of the
 	 * output device. This is not necessarily the same as the output
 	 * size in the global compositor space. For instance, the output
@@ -5893,9 +5364,6 @@ struct wl_output_listener {
 	 *
 	 * The vertical refresh rate can be set to zero if it doesn't make
 	 * sense for this output (e.g. for virtual outputs).
-	 *
-	 * The mode event will be followed by a done event (starting from
-	 * version 2).
 	 *
 	 * Clients should not use the refresh rate to schedule frames.
 	 * Instead, they should use the wl_surface.frame event or the
@@ -5932,8 +5400,7 @@ struct wl_output_listener {
 	 *
 	 * This event contains scaling geometry information that is not
 	 * in the geometry event. It may be sent after binding the output
-	 * object or if the output scale changes later. The compositor will
-	 * emit a non-zero, positive value for scale. If it is not sent,
+	 * object or if the output scale changes later. If it is not sent,
 	 * the client should assume a scale of 1.
 	 *
 	 * A scale larger than 1 means that the compositor will
@@ -5942,80 +5409,17 @@ struct wl_output_listener {
 	 * applications rendering at the native resolution would be too
 	 * small to be legible.
 	 *
-	 * Clients should use wl_surface.preferred_buffer_scale instead of
-	 * this event to find the preferred buffer scale to use for a
-	 * surface.
-	 *
-	 * The scale event will be followed by a done event.
+	 * It is intended that scaling aware clients track the current
+	 * output of a surface, and if it is on a scaled output it should
+	 * use wl_surface.set_buffer_scale with the scale of the output.
+	 * That way the compositor can avoid scaling the surface, and the
+	 * client can supply a higher detail image.
 	 * @param factor scaling factor of output
 	 * @since 2
 	 */
 	void (*scale)(void *data,
 		      struct wl_output *wl_output,
 		      int32_t factor);
-	/**
-	 * name of this output
-	 *
-	 * Many compositors will assign user-friendly names to their
-	 * outputs, show them to the user, allow the user to refer to an
-	 * output, etc. The client may wish to know this name as well to
-	 * offer the user similar behaviors.
-	 *
-	 * The name is a UTF-8 string with no convention defined for its
-	 * contents. Each name is unique among all wl_output globals. The
-	 * name is only guaranteed to be unique for the compositor
-	 * instance.
-	 *
-	 * The same output name is used for all clients for a given
-	 * wl_output global. Thus, the name can be shared across processes
-	 * to refer to a specific wl_output global.
-	 *
-	 * The name is not guaranteed to be persistent across sessions,
-	 * thus cannot be used to reliably identify an output in e.g.
-	 * configuration files.
-	 *
-	 * Examples of names include 'HDMI-A-1', 'WL-1', 'X11-1', etc.
-	 * However, do not assume that the name is a reflection of an
-	 * underlying DRM connector, X11 connection, etc.
-	 *
-	 * The name event is sent after binding the output object. This
-	 * event is only sent once per output object, and the name does not
-	 * change over the lifetime of the wl_output global.
-	 *
-	 * Compositors may re-use the same output name if the wl_output
-	 * global is destroyed and re-created later. Compositors should
-	 * avoid re-using the same name if possible.
-	 *
-	 * The name event will be followed by a done event.
-	 * @param name output name
-	 * @since 4
-	 */
-	void (*name)(void *data,
-		     struct wl_output *wl_output,
-		     const char *name);
-	/**
-	 * human-readable description of this output
-	 *
-	 * Many compositors can produce human-readable descriptions of
-	 * their outputs. The client may wish to know this description as
-	 * well, e.g. for output selection purposes.
-	 *
-	 * The description is a UTF-8 string with no convention defined for
-	 * its contents. The description is not guaranteed to be unique
-	 * among all wl_output globals. Examples might include 'Foocorp 11"
-	 * Display' or 'Virtual X11 output via :1'.
-	 *
-	 * The description event is sent after binding the output object
-	 * and whenever the description changes. The description is
-	 * optional, and may not be sent at all.
-	 *
-	 * The description event will be followed by a done event.
-	 * @param description output description
-	 * @since 4
-	 */
-	void (*description)(void *data,
-			    struct wl_output *wl_output,
-			    const char *description);
 };
 
 /**
@@ -6047,14 +5451,6 @@ wl_output_add_listener(struct wl_output *wl_output,
  * @ingroup iface_wl_output
  */
 #define WL_OUTPUT_SCALE_SINCE_VERSION 2
-/**
- * @ingroup iface_wl_output
- */
-#define WL_OUTPUT_NAME_SINCE_VERSION 4
-/**
- * @ingroup iface_wl_output
- */
-#define WL_OUTPUT_DESCRIPTION_SINCE_VERSION 4
 
 /**
  * @ingroup iface_wl_output
@@ -6097,8 +5493,10 @@ wl_output_destroy(struct wl_output *wl_output)
 static inline void
 wl_output_release(struct wl_output *wl_output)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_output,
-			 WL_OUTPUT_RELEASE, NULL, wl_proxy_get_version((struct wl_proxy *) wl_output), WL_MARSHAL_FLAG_DESTROY);
+	wl_proxy_marshal((struct wl_proxy *) wl_output,
+			 WL_OUTPUT_RELEASE);
+
+	wl_proxy_destroy((struct wl_proxy *) wl_output);
 }
 
 #define WL_REGION_DESTROY 0
@@ -6147,8 +5545,10 @@ wl_region_get_version(struct wl_region *wl_region)
 static inline void
 wl_region_destroy(struct wl_region *wl_region)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_region,
-			 WL_REGION_DESTROY, NULL, wl_proxy_get_version((struct wl_proxy *) wl_region), WL_MARSHAL_FLAG_DESTROY);
+	wl_proxy_marshal((struct wl_proxy *) wl_region,
+			 WL_REGION_DESTROY);
+
+	wl_proxy_destroy((struct wl_proxy *) wl_region);
 }
 
 /**
@@ -6159,8 +5559,8 @@ wl_region_destroy(struct wl_region *wl_region)
 static inline void
 wl_region_add(struct wl_region *wl_region, int32_t x, int32_t y, int32_t width, int32_t height)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_region,
-			 WL_REGION_ADD, NULL, wl_proxy_get_version((struct wl_proxy *) wl_region), 0, x, y, width, height);
+	wl_proxy_marshal((struct wl_proxy *) wl_region,
+			 WL_REGION_ADD, x, y, width, height);
 }
 
 /**
@@ -6171,8 +5571,8 @@ wl_region_add(struct wl_region *wl_region, int32_t x, int32_t y, int32_t width, 
 static inline void
 wl_region_subtract(struct wl_region *wl_region, int32_t x, int32_t y, int32_t width, int32_t height)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_region,
-			 WL_REGION_SUBTRACT, NULL, wl_proxy_get_version((struct wl_proxy *) wl_region), 0, x, y, width, height);
+	wl_proxy_marshal((struct wl_proxy *) wl_region,
+			 WL_REGION_SUBTRACT, x, y, width, height);
 }
 
 #ifndef WL_SUBCOMPOSITOR_ERROR_ENUM
@@ -6182,10 +5582,6 @@ enum wl_subcompositor_error {
 	 * the to-be sub-surface is invalid
 	 */
 	WL_SUBCOMPOSITOR_ERROR_BAD_SURFACE = 0,
-	/**
-	 * the to-be sub-surface parent is invalid
-	 */
-	WL_SUBCOMPOSITOR_ERROR_BAD_PARENT = 1,
 };
 #endif /* WL_SUBCOMPOSITOR_ERROR_ENUM */
 
@@ -6232,8 +5628,10 @@ wl_subcompositor_get_version(struct wl_subcompositor *wl_subcompositor)
 static inline void
 wl_subcompositor_destroy(struct wl_subcompositor *wl_subcompositor)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_subcompositor,
-			 WL_SUBCOMPOSITOR_DESTROY, NULL, wl_proxy_get_version((struct wl_proxy *) wl_subcompositor), WL_MARSHAL_FLAG_DESTROY);
+	wl_proxy_marshal((struct wl_proxy *) wl_subcompositor,
+			 WL_SUBCOMPOSITOR_DESTROY);
+
+	wl_proxy_destroy((struct wl_proxy *) wl_subcompositor);
 }
 
 /**
@@ -6244,17 +5642,13 @@ wl_subcompositor_destroy(struct wl_subcompositor *wl_subcompositor)
  * plain wl_surface into a sub-surface.
  *
  * The to-be sub-surface must not already have another role, and it
- * must not have an existing wl_subsurface object. Otherwise the
- * bad_surface protocol error is raised.
+ * must not have an existing wl_subsurface object. Otherwise a protocol
+ * error is raised.
  *
  * Adding sub-surfaces to a parent is a double-buffered operation on the
  * parent (see wl_surface.commit). The effect of adding a sub-surface
  * becomes visible on the next time the state of the parent surface is
  * applied.
- *
- * The parent surface must not be one of the child surface's descendants,
- * and the parent must be different from the child surface, otherwise the
- * bad_parent protocol error is raised.
  *
  * This request modifies the behaviour of wl_surface.commit request on
  * the sub-surface, see the documentation on wl_subsurface interface.
@@ -6264,8 +5658,8 @@ wl_subcompositor_get_subsurface(struct wl_subcompositor *wl_subcompositor, struc
 {
 	struct wl_proxy *id;
 
-	id = wl_proxy_marshal_flags((struct wl_proxy *) wl_subcompositor,
-			 WL_SUBCOMPOSITOR_GET_SUBSURFACE, &wl_subsurface_interface, wl_proxy_get_version((struct wl_proxy *) wl_subcompositor), 0, NULL, surface, parent);
+	id = wl_proxy_marshal_constructor((struct wl_proxy *) wl_subcompositor,
+			 WL_SUBCOMPOSITOR_GET_SUBSURFACE, &wl_subsurface_interface, NULL, surface, parent);
 
 	return (struct wl_subsurface *) id;
 }
@@ -6339,13 +5733,16 @@ wl_subsurface_get_version(struct wl_subsurface *wl_subsurface)
  * The sub-surface interface is removed from the wl_surface object
  * that was turned into a sub-surface with a
  * wl_subcompositor.get_subsurface request. The wl_surface's association
- * to the parent is deleted. The wl_surface is unmapped immediately.
+ * to the parent is deleted, and the wl_surface loses its role as
+ * a sub-surface. The wl_surface is unmapped immediately.
  */
 static inline void
 wl_subsurface_destroy(struct wl_subsurface *wl_subsurface)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_subsurface,
-			 WL_SUBSURFACE_DESTROY, NULL, wl_proxy_get_version((struct wl_proxy *) wl_subsurface), WL_MARSHAL_FLAG_DESTROY);
+	wl_proxy_marshal((struct wl_proxy *) wl_subsurface,
+			 WL_SUBSURFACE_DESTROY);
+
+	wl_proxy_destroy((struct wl_proxy *) wl_subsurface);
 }
 
 /**
@@ -6358,7 +5755,9 @@ wl_subsurface_destroy(struct wl_subsurface *wl_subsurface)
  * surface area. Negative values are allowed.
  *
  * The scheduled coordinates will take effect whenever the state of the
- * parent surface is applied.
+ * parent surface is applied. When this happens depends on whether the
+ * parent surface is in synchronized mode or not. See
+ * wl_subsurface.set_sync and wl_subsurface.set_desync for details.
  *
  * If more than one set_position request is invoked by the client before
  * the commit of the parent surface, the position of a new request always
@@ -6369,8 +5768,8 @@ wl_subsurface_destroy(struct wl_subsurface *wl_subsurface)
 static inline void
 wl_subsurface_set_position(struct wl_subsurface *wl_subsurface, int32_t x, int32_t y)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_subsurface,
-			 WL_SUBSURFACE_SET_POSITION, NULL, wl_proxy_get_version((struct wl_proxy *) wl_subsurface), 0, x, y);
+	wl_proxy_marshal((struct wl_proxy *) wl_subsurface,
+			 WL_SUBSURFACE_SET_POSITION, x, y);
 }
 
 /**
@@ -6385,7 +5784,9 @@ wl_subsurface_set_position(struct wl_subsurface *wl_subsurface, int32_t x, int32
  * The z-order is double-buffered. Requests are handled in order and
  * applied immediately to a pending state. The final pending state is
  * copied to the active state the next time the state of the parent
- * surface is applied.
+ * surface is applied. When this happens depends on whether the parent
+ * surface is in synchronized mode or not. See wl_subsurface.set_sync and
+ * wl_subsurface.set_desync for details.
  *
  * A new sub-surface is initially added as the top-most in the stack
  * of its siblings and parent.
@@ -6393,8 +5794,8 @@ wl_subsurface_set_position(struct wl_subsurface *wl_subsurface, int32_t x, int32
 static inline void
 wl_subsurface_place_above(struct wl_subsurface *wl_subsurface, struct wl_surface *sibling)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_subsurface,
-			 WL_SUBSURFACE_PLACE_ABOVE, NULL, wl_proxy_get_version((struct wl_proxy *) wl_subsurface), 0, sibling);
+	wl_proxy_marshal((struct wl_proxy *) wl_subsurface,
+			 WL_SUBSURFACE_PLACE_ABOVE, sibling);
 }
 
 /**
@@ -6406,8 +5807,8 @@ wl_subsurface_place_above(struct wl_subsurface *wl_subsurface, struct wl_surface
 static inline void
 wl_subsurface_place_below(struct wl_subsurface *wl_subsurface, struct wl_surface *sibling)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_subsurface,
-			 WL_SUBSURFACE_PLACE_BELOW, NULL, wl_proxy_get_version((struct wl_proxy *) wl_subsurface), 0, sibling);
+	wl_proxy_marshal((struct wl_proxy *) wl_subsurface,
+			 WL_SUBSURFACE_PLACE_BELOW, sibling);
 }
 
 /**
@@ -6430,8 +5831,8 @@ wl_subsurface_place_below(struct wl_subsurface *wl_subsurface, struct wl_surface
 static inline void
 wl_subsurface_set_sync(struct wl_subsurface *wl_subsurface)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_subsurface,
-			 WL_SUBSURFACE_SET_SYNC, NULL, wl_proxy_get_version((struct wl_proxy *) wl_subsurface), 0);
+	wl_proxy_marshal((struct wl_proxy *) wl_subsurface,
+			 WL_SUBSURFACE_SET_SYNC);
 }
 
 /**
@@ -6460,71 +5861,8 @@ wl_subsurface_set_sync(struct wl_subsurface *wl_subsurface)
 static inline void
 wl_subsurface_set_desync(struct wl_subsurface *wl_subsurface)
 {
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_subsurface,
-			 WL_SUBSURFACE_SET_DESYNC, NULL, wl_proxy_get_version((struct wl_proxy *) wl_subsurface), 0);
-}
-
-#define WL_FIXES_DESTROY 0
-#define WL_FIXES_DESTROY_REGISTRY 1
-
-
-/**
- * @ingroup iface_wl_fixes
- */
-#define WL_FIXES_DESTROY_SINCE_VERSION 1
-/**
- * @ingroup iface_wl_fixes
- */
-#define WL_FIXES_DESTROY_REGISTRY_SINCE_VERSION 1
-
-/** @ingroup iface_wl_fixes */
-static inline void
-wl_fixes_set_user_data(struct wl_fixes *wl_fixes, void *user_data)
-{
-	wl_proxy_set_user_data((struct wl_proxy *) wl_fixes, user_data);
-}
-
-/** @ingroup iface_wl_fixes */
-static inline void *
-wl_fixes_get_user_data(struct wl_fixes *wl_fixes)
-{
-	return wl_proxy_get_user_data((struct wl_proxy *) wl_fixes);
-}
-
-static inline uint32_t
-wl_fixes_get_version(struct wl_fixes *wl_fixes)
-{
-	return wl_proxy_get_version((struct wl_proxy *) wl_fixes);
-}
-
-/**
- * @ingroup iface_wl_fixes
- */
-static inline void
-wl_fixes_destroy(struct wl_fixes *wl_fixes)
-{
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_fixes,
-			 WL_FIXES_DESTROY, NULL, wl_proxy_get_version((struct wl_proxy *) wl_fixes), WL_MARSHAL_FLAG_DESTROY);
-}
-
-/**
- * @ingroup iface_wl_fixes
- *
- * This request destroys a wl_registry object.
- *
- * The client should no longer use the wl_registry after making this
- * request.
- *
- * The compositor will emit a wl_display.delete_id event with the object ID
- * of the registry and will no longer emit any events on the registry. The
- * client should re-use the object ID once it receives the
- * wl_display.delete_id event.
- */
-static inline void
-wl_fixes_destroy_registry(struct wl_fixes *wl_fixes, struct wl_registry *registry)
-{
-	wl_proxy_marshal_flags((struct wl_proxy *) wl_fixes,
-			 WL_FIXES_DESTROY_REGISTRY, NULL, wl_proxy_get_version((struct wl_proxy *) wl_fixes), 0, registry);
+	wl_proxy_marshal((struct wl_proxy *) wl_subsurface,
+			 WL_SUBSURFACE_SET_DESYNC);
 }
 
 #ifdef  __cplusplus

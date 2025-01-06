@@ -24,6 +24,7 @@
 #include "./errorr.h"
 #include "./process.h"
 #include "./lpi.h"
+#include "./wayland/compositor.h"
 #include <stdio.h>
 #include <fcntl.h>
 #include <unistd.h>
@@ -46,6 +47,7 @@ void test_time();
 void test_math();
 void test_errorr();
 void test_lpi();
+void test_wayland();
 int  test_process();
 int  test_fs();
 

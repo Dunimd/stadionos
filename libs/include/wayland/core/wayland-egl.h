@@ -15,7 +15,7 @@
 #ifndef WAYLAND_EGL_H
 #define WAYLAND_EGL_H
 
-#include "./wayland-client.h"
-#include "./wayland-egl-core.h"
+#include <wayland-client.h>
+#include "wayland-egl-core.h"
 
 #endif

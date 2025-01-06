@@ -13,7 +13,7 @@
 CC = gcc
 CFLAGS = -I../include -Wfatal-errors
 
-LDFLAGS = -L../ -lsys
+LDFLAGS = -L../ -L../wayland/core/ -lsys -lffi -lwayland-client
 
 SRCS = $(wildcard *.c)
 OBJS = $(SRCS:.c=.o)

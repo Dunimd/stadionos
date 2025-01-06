@@ -22,8 +22,8 @@ extern "C" {
 #endif
 
 /*
- * NOTE: This version must be kept in sync with the version field in the
- * wayland-egl-backend pkgconfig file generated in meson.build.
+ * NOTE: This version must be kept in sync with the Version field in the
+ * wayland-egl-backend.pc.in file.
  */
 #define WL_EGL_WINDOW_VERSION 3
 

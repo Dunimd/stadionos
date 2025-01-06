@@ -86,5 +86,8 @@ int main() {
     Sprint("Testing Errorr...\n");
     test_errorr();
 
+    Sprint("Testing Wayland...\n");
+    test_wayland();
+
     return 0;  
 }

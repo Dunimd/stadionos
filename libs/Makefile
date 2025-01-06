@@ -1,4 +1,4 @@
-# Copyright © 2024-2025 Wenze Wei
+# Copyright 2024-2025 Wenze Wei
 #
 # This file is part of EpochOS.
 #
@@ -11,7 +11,8 @@
 # the specific language governing rights and limitations under the License.
 
 CC = gcc
-CFLAGS = -g -fPIC -Wfatal-errors -Wno-error=unused-function
+CFLAGS = -g -fPIC -Wfatal-errors -Wno-error=unused-function -Iwayland/core
+LDFLAGS = -Lwayland/core -lwayland-client -lwayland-cursor -lwayland-egl -lwayland-server
 
 SRC_DIRS = malloc stdio string time math error fs process lpi wayland
 

@@ -12,33 +12,12 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#pragma once
+#ifndef LIBS_COMPOSITOR_H
+#define LIBS_COMPOSITOR_H
 
-#define HAVE_ACCEPT4
+#include "./core/wayland-client.h"
+#include "../print.h"
 
-#define HAVE_BROKEN_MSG_CMSG_CLOEXEC 0
+struct wl_display *Sconnectw();
 
-#define HAVE_MEMFD_CREATE
-
-#define HAVE_MKOSTEMP
-
-#define HAVE_MREMAP
-
-#define HAVE_POSIX_FALLOCATE
-
-#define HAVE_PRCTL
-
-#define HAVE_STRNDUP
-
-#define HAVE_SYS_PRCTL_H
-
-#undef HAVE_SYS_PROCCTL_H
-
-#undef HAVE_SYS_UCRED_H
-
-#define HAVE_XUCRED_CR_PID 0
-
-#define PACKAGE "wayland"
-
-#define PACKAGE_VERSION "1.23.90"
-
+#endif //LIBS_COMPOSITOR_H

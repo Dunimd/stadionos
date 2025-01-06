@@ -27,7 +27,5 @@ void test_errorr() {
     char *customErrMsg = "Operation not permitted\n";
     Sperror(customErrMsg);
 
-    Ssetr(EBERROR);
-    Sperror("\nGoodbay,world!");
 }
 
