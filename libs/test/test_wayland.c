@@ -15,5 +15,12 @@
 #include "test.h"
 
 void test_wayland() {
-    Sconnectw();
+    struct compositor *c = compositor_create();
+    if (!c) {
+        return EXIT_FAILURE;
+    }
+
+    compositor_run(c)
+    compositor_destroy(c);
+    return EXIT_SUCCESS;
 }

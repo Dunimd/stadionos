@@ -16,8 +16,17 @@
 #define LIBS_COMPOSITOR_H
 
 #include "./core/wayland-client.h"
+#include "./core/wayland-server.h"
 #include "../print.h"
 
-struct wl_display *Sconnectw();
+struct Tcompositor {
+    struct wl_display *display;
+    struct wl_compositor *compositor;
+    struct wl_surface *surface;
+};
 
+struct compositor *compositor_create();
+void   compositor_destroy(struct compositor *c);
+void   compositor_run(struct compositor *c);
+void   compositor_render(struct compositor *c);
 #endif //LIBS_COMPOSITOR_H
