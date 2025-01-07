@@ -20,7 +20,7 @@ void test_wayland() {
         return EXIT_FAILURE;
     }
 
-    compositor_run(c)
+    compositor_run(c);
     compositor_destroy(c);
     return EXIT_SUCCESS;
 }

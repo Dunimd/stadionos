@@ -16,9 +16,10 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include "../include/wayland/core/wayland-egl.h"
 #include <EGL/egl.h>
 #include <GLES2/gl2.h>
+
+uint32_t id = 0;
 
 struct compositor {
     struct wl_display *display;
@@ -104,3 +105,4 @@ void compositor_destroy(struct compositor *c) {
         free(c);
     }
 }
+

@@ -12,7 +12,7 @@
 
 CC = gcc
 CFLAGS = -g -fPIC -Wfatal-errors -Wno-error=unused-function -Iwayland/core
-LDFLAGS = -Lwayland/core -lwayland-client -lwayland-cursor -lwayland-egl -lwayland-server
+LDFLAGS = -Lwayland/core/arm/ -lwayland-client -lwayland-cursor -lwayland-egl -lwayland-server
 
 SRC_DIRS = malloc stdio string time math error fs process lpi wayland
 

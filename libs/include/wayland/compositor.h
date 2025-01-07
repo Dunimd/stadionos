@@ -15,8 +15,17 @@
 #ifndef LIBS_COMPOSITOR_H
 #define LIBS_COMPOSITOR_H
 
-#include "./core/wayland-client.h"
-#include "./core/wayland-server.h"
+#if __x86_64__
+#include "./core/x86-64/wayland-client.h"
+#include "./core/x86-64/wayland-server.h"
+#include "./core/x86-64/wayland-egl.h"
+#elif __arm__
+#include "./core/arm/wayland-client.h"
+#include "./core/arm/wayland-server.h"
+#include "./core/arm/wayland-egl.h"
+#endif
+
+
 #include "../print.h"
 
 struct Tcompositor {
