@@ -10,11 +10,16 @@
 # WITHOUT WARRANTY OF ANY KIND, either express or implied. See the License for
 # the specific language governing rights and limitations under the License.
 
+ARCH := $(shell uname -m)
 CC = gcc
 CFLAGS = -g -fPIC -Wfatal-errors -Wno-error=unused-function -Iwayland/core
-LDFLAGS = -Lwayland/core/arm/ -lwayland-client -lwayland-cursor -lwayland-egl -lwayland-server
-
 SRC_DIRS = malloc stdio string time math error fs process lpi wayland
+
+x86_64_target:
+	LDFLAGS = -Lwayland/core/x86-64/ -lwayland-client -lwayland-cursor -lwayland-egl -lwayland-server
+
+arm_target:
+	LDFLAGS = -Lwayland/core/arm/ -lwayland-client -lwayland-cursor -lwayland-egl -lwayland-server
 
 SRCS = $(shell find $(SRC_DIRS) -name "*.c")
 OBJS = $(SRCS:.c=.o)

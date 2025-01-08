@@ -19,8 +19,6 @@
 #include <EGL/egl.h>
 #include <GLES2/gl2.h>
 
-uint32_t id = 0;
-
 struct compositor {
     struct wl_display *display;
     struct wl_compositor *compositor;
@@ -28,6 +26,23 @@ struct compositor {
     EGLDisplay egl_display;
     EGLContext egl_context;
     EGLSurface egl_window_surface;
+};
+
+// 回调函数，处理全局对象的注册和注销
+static void registry_handle_global(void *data, struct wl_registry *registry, uint32_t id, const char *interface, uint32_t version) {
+    struct compositor *c = data;
+    if (strcmp(interface, "wl_compositor") == 0) {
+        c->compositor = wl_registry_bind(registry, id, &wl_compositor_interface, 1);
+    }
+}
+
+static void registry_handle_global_remove(void *data, struct wl_registry *registry, uint32_t id) {
+    // 可以在这里处理全局对象的注销事件
+}
+
+static const struct wl_registry_listener registry_listener = {
+        .global = registry_handle_global,
+        .global_remove = registry_handle_global_remove,
 };
 
 struct compositor *compositor_create() {
@@ -45,15 +60,29 @@ struct compositor *compositor_create() {
     }
 
     struct wl_registry *registry = wl_display_get_registry(c->display);
+    wl_registry_add_listener(registry, &registry_listener, c);
     wl_display_roundtrip(c->display);
 
-    c->compositor = wl_registry_bind(registry, id, &wl_compositor_interface, 1);
+    if (!c->compositor) {
+        fprintf(stderr, "Failed to bind wl_compositor.\n");
+        wl_registry_destroy(registry);
+        wl_display_disconnect(c->display);
+        free(c);
+        return NULL;
+    }
+
     wl_registry_destroy(registry);
 
     c->surface = wl_compositor_create_surface(c->compositor);
 
     c->egl_display = eglGetDisplay((EGLNativeDisplayType)c->display);
-    eglInitialize(c->egl_display, NULL, NULL);
+    if (eglInitialize(c->egl_display, NULL, NULL) == EGL_FALSE) {
+        fprintf(stderr, "Failed to initialize EGL.\n");
+        wl_surface_destroy(c->surface);
+        wl_display_disconnect(c->display);
+        free(c);
+        return NULL;
+    }
 
     EGLint config_attribs[] = {
             EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
@@ -67,15 +96,39 @@ struct compositor *compositor_create() {
 
     EGLConfig egl_config;
     EGLint num_configs;
-    eglChooseConfig(c->egl_display, config_attribs, &egl_config, 1, &num_configs);
+    if (eglChooseConfig(c->egl_display, config_attribs, &egl_config, 1, &num_configs) == EGL_FALSE) {
+        fprintf(stderr, "Failed to choose EGL config.\n");
+        eglTerminate(c->egl_display);
+        wl_surface_destroy(c->surface);
+        wl_display_disconnect(c->display);
+        free(c);
+        return NULL;
+    }
 
     c->egl_window_surface = eglCreateWindowSurface(c->egl_display, egl_config, (EGLNativeWindowType)c->surface, NULL);
+    if (c->egl_window_surface == EGL_NO_SURFACE) {
+        fprintf(stderr, "Failed to create EGL window surface.\n");
+        eglTerminate(c->egl_display);
+        wl_surface_destroy(c->surface);
+        wl_display_disconnect(c->display);
+        free(c);
+        return NULL;
+    }
 
     EGLint context_attribs[] = {
             EGL_CONTEXT_CLIENT_VERSION, 2,
             EGL_NONE
     };
     c->egl_context = eglCreateContext(c->egl_display, egl_config, EGL_NO_CONTEXT, context_attribs);
+    if (c->egl_context == EGL_NO_CONTEXT) {
+        fprintf(stderr, "Failed to create EGL context.\n");
+        eglDestroySurface(c->egl_display, c->egl_window_surface);
+        eglTerminate(c->egl_display);
+        wl_surface_destroy(c->surface);
+        wl_display_disconnect(c->display);
+        free(c);
+        return NULL;
+    }
 
     eglMakeCurrent(c->egl_display, c->egl_window_surface, c->egl_window_surface, c->egl_context);
 
@@ -97,6 +150,7 @@ void compositor_render(struct compositor *c) {
 
 void compositor_destroy(struct compositor *c) {
     if (c) {
+        eglMakeCurrent(c->egl_display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
         eglDestroySurface(c->egl_display, c->egl_window_surface);
         eglDestroyContext(c->egl_display, c->egl_context);
         eglTerminate(c->egl_display);
