@@ -85,9 +85,13 @@ int main() {
     
     Sprint("Testing Errorr...\n");
     test_errorr();
+    Sprint("Errorr Test Completed.\n\n");
 
     Sprint("Testing Wayland...\n");
     test_wayland();
+    Sprint("Wayland Test Completed.\n\n");
+
+    Sprint("Done.\n");
 
     return 0;  
 }
