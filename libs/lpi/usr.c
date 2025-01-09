@@ -26,8 +26,8 @@ char global_usr[256] = {0};
  * @return char* Pointer to the user configuration string, or NULL on error.
  */
 char* Sgusr() {
-    if (Srcof(CONFIG_USR, "usr", global_usr) == 0)
-        return global_usr;
+    //if (Srcof(CONFIG_USR, "usr", global_usr) == 0)
+        //return global_usr;
 
     return NULL;
 }

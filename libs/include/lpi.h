@@ -28,8 +28,8 @@
 #define CONFIG_USR "./usr.cof"
 #define USR Sgusr()
 
-int   Srcof(const char *file, const char *key, char *global);
-int   Swcof(const char *file, const char *key, const char *value);
-char* Sgusr();
+ssize_t Srcof(const char *file, const char *key, void *buf,size_t bufsize);
+int     Swcof(const char *file, const char *key, const char *value);
+char*   Sgusr();
 
 #endif //LIBS_LPI_H
