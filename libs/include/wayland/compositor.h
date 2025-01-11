@@ -25,6 +25,11 @@
 #include "./core/arm/wayland-egl.h"
 #endif
 
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+#include <EGL/egl.h>
+#include <GLES2/gl2.h>
 
 #include "../print.h"
 
@@ -32,10 +37,12 @@ struct Tcompositor {
     struct wl_display *display;
     struct wl_compositor *compositor;
     struct wl_surface *surface;
+    EGLDisplay egl_display;
+    EGLContext egl_context;
+    EGLSurface egl_window_surface;
 };
-
-struct compositor *compositor_create();
-void   compositor_destroy(struct compositor *c);
-void   compositor_run(struct compositor *c);
-void   compositor_render(struct compositor *c);
+struct Tcompositor *Scompositor_create();
+void   Scompositor_destroy(struct Tcompositor *c);
+void   Scompositor_run(struct Tcompositor *c);
+void   Scompositor_render(struct Tcompositor *c);
 #endif //LIBS_COMPOSITOR_H

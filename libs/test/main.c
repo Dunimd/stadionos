@@ -88,7 +88,7 @@ int main() {
     Sprint("Errorr Test Completed.\n\n");
 
     Sprint("Testing Wayland...\n");
-    test_wayland();
+    test_wayland_client();
     Sprint("Wayland Test Completed.\n\n");
 
     Sprint("Done.\n");

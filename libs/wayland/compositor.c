@@ -13,22 +13,7 @@
  */
 
 #include "../include/wayland/compositor.h"
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
-#include <EGL/egl.h>
-#include <GLES2/gl2.h>
 
-struct compositor {
-    struct wl_display *display;
-    struct wl_compositor *compositor;
-    struct wl_surface *surface;
-    EGLDisplay egl_display;
-    EGLContext egl_context;
-    EGLSurface egl_window_surface;
-};
-
-// 回调函数，处理全局对象的注册和注销
 static void registry_handle_global(void *data, struct wl_registry *registry, uint32_t id, const char *interface, uint32_t version) {
     struct compositor *c = data;
     if (strcmp(interface, "wl_compositor") == 0) {
@@ -45,7 +30,7 @@ static const struct wl_registry_listener registry_listener = {
         .global_remove = registry_handle_global_remove,
 };
 
-struct compositor *compositor_create() {
+struct Tcompositor *Scompositor_create() {
     struct compositor *c = malloc(sizeof(struct compositor));
     if (!c) {
         fprintf(stderr, "Failed to allocate compositor.\n");

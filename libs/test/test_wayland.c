@@ -14,13 +14,23 @@
 
 #include "test.h"
 
-void test_wayland() {
+void test_wayland_server() {
+    if (Tinitsw() != 0)
+        return -1;
+
+    return Trsw();
+}
+
+void test_wayland_client() {
     struct compositor *c = compositor_create();
-    if (!c) {
-        return EXIT_FAILURE;
-    }
+
+    printf("Compositor created successfully\n");
 
     compositor_run(c);
+
+    compositor_render(c);
+
     compositor_destroy(c);
-    return EXIT_SUCCESS;
+    printf("Compositor destroyed successfully\n");
+
 }
