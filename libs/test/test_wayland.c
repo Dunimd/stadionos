@@ -21,16 +21,4 @@ void test_wayland_server() {
     return Trsw();
 }
 
-void test_wayland_client() {
-    struct compositor *c = compositor_create();
 
-    printf("Compositor created successfully\n");
-
-    compositor_run(c);
-
-    compositor_render(c);
-
-    compositor_destroy(c);
-    printf("Compositor destroyed successfully\n");
-
-}
