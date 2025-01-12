@@ -15,14 +15,6 @@
 #include "test.h"
 
 void test_wayland_server() {
-    struct Tswl server = {0};
+    struct Tswl server;
     Ssowl(&server);
-
-    while (1) {
-        wl_display_run(server.display);
-        Sevwl(&server);
-        sleep(1);
-    }
-
-    Sstwl(&server);
 }
