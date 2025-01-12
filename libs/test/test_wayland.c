@@ -15,10 +15,14 @@
 #include "test.h"
 
 void test_wayland_server() {
-    if (Tinitsw() != 0)
-        return -1;
+    struct Tswl server = {0};
+    Ssowl(&server);
 
-    return Trsw();
+    while (1) {
+        wl_display_run(server.display);
+        Sevwl(&server);
+        sleep(1);
+    }
+
+    Sstwl(&server);
 }
-
-

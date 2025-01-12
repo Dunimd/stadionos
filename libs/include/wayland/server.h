@@ -16,13 +16,13 @@
 #define LIBS_SERVER_H
 
 #if __x86_64__
-#include "core/x86-64/wayland-server-core.h"
-#include "core/x86-64/wayland-server.h"
-#include "core/x86-64/wayland-util.h"
+#include "./core/x86-64/wayland-server-core.h"
+#include "./core/x86-64/wayland-server.h"
+#include "./core/x86-64/wayland-util.h"
 #elif __arm__
-#include "core/arm/wayland-server-core.h"
-#include "core/arm/wayland-server.h"
-#include "core/arm/wayland-util.h"
+#include "./core/arm/wayland-server-core.h"
+#include "./core/arm/wayland-server.h"
+#include "./core/arm/wayland-util.h"
 #endif
 
 #include <EGL/egl.h>
@@ -33,35 +33,12 @@
 
 #include "../print.h"
 
-struct Twserver {
+struct Tswl {
     struct wl_display *display;
-    struct wl_event_loop *event_loop;
-
-    struct wl_list clients;
-    struct wl_list surfaces;
 };
 
-struct Tclient {
-    struct wl_client *client;
-    struct wl_resource *surface;
-    struct wl_list link;
-};
+void Ssowl(struct Tswl *server);
+void Sstwl(struct Tswl *server);
+void Sevwl(struct Tswl *server);
 
-
-struct Tsurface {
-    struct wl_resource *resource;
-    struct wl_list link;
-
-    EGLDisplay egl_display;
-    EGLSurface egl_surface;
-    EGLContext egl_context;
-};
-
-int Tinitsw();
-static void Tccw(struct wl_listener *listener, void *data);
-static void Tdcw(struct wl_client *client);
-static void Tcsw(struct wl_client *client, struct wl_resource *resource);
-static void Tkiw(struct wl_listener *listener, void *data);
-static void Tpiw(struct wl_listener *listener, void *data);
-int Trsw();
 #endif //LIBS_SERVER_H
