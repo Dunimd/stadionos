@@ -156,10 +156,11 @@ void Ssowl(struct Tswl *server) {
 
     while (true) {
         if (wl_display_dispatch(server->display) < 0) {
-            fprintf(stderr, "Error dispatching Wayland display: %s\n", strerror(errno));
+            fprintf(stderr, "Error dispatching Wayland display: %s (errno: %d)\n", strerror(errno), errno);
             break;
         }
         wl_display_flush_clients(server->display);
+        fprintf(stderr, "Wayland display dispatched successfully\n");
     }
 
     wl_display_destroy(server->display);
