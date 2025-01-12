@@ -25,12 +25,13 @@
 #include "./core/arm/wayland-util.h"
 #endif
 
-#include <EGL/egl.h>
-#include <GLES2/gl2.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <signal.h>
 #include <unistd.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <errno.h>
 
 #include "../print.h"
 
