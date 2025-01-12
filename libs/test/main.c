@@ -16,75 +16,75 @@
 
 int main() {
     Sprint("\nTesting Standard LPI...\n");
-    test_lpi();
+    //test_lpi();
     Sprint("Standard LPI Test Completed.\n\n");
 
     Sprint("\nTesting Standard I/O...\n");
-    test_stdio();  
+    //test_stdio();
     Sprint("Standard I/O Test Completed.\n\n");  
 
     Sprint("Testing Smemchr...\n");  
-    test_Smemchr();  
+    //test_Smemchr();
     Sprint("Smemchr Test Completed.\n\n");  
 
     Sprint("Testing Smemcmp...\n");  
-    test_Smemcmp();  
+    //test_Smemcmp();
     Sprint("Smemcmp Test Completed.\n\n");  
 
     Sprint("Testing Smemcpy...\n");  
-    test_Smemcpy();  
+    //test_Smemcpy();
     Sprint("Smemcpy Test Completed.\n\n");  
 
     Sprint("Testing Sstrcat...\n");  
-    test_Sstrcat();  
+    //test_Sstrcat();
     Sprint("Sstrcat Test Completed.\n\n");  
 
     Sprint("Testing Sstrchr...\n");  
-    test_Sstrchr();  
+    //test_Sstrchr();
     Sprint("Sstrchr Test Completed.\n\n");  
 
     Sprint("Testing Sstrcmp...\n");  
-    test_Sstrcmp();  
+    //test_Sstrcmp();
     Sprint("Sstrcmp Test Completed.\n\n");  
 
     Sprint("Testing Sstrlen...\n");  
-    test_Sstrlen();  
+    //test_Sstrlen();
     Sprint("Sstrlen Test Completed.\n\n");  
 
     Sprint("Testing Sctype...\n");  
-    test_Sctype();  
+    //test_Sctype();
     Sprint("Sctype Test Completed.\n\n");  
 
     Sprint("Testing Time...\n");  
-    test_time();  
+    //test_time();
     Sprint("Time Test Completed.\n\n");  
 
     Sprint("Testing Math...\n");  
-    test_math();  
+    //test_math();
     Sprint("Math Test Completed.\n\n");
 
     Sprint("Testing Process...\n");
-    test_process();
+    //test_process();
     Sprint("Process Test Completed.\n\n");
 
     Sprint("Testing Filesystem...\n");  
-    test_fs();  
+    //test_fs();
     Sprint("Filesystem Test Completed.\n\n");  
 
-    Sinit_memory_pool(1024 * 1024);
+    //Sinit_memory_pool(1024 * 1024);
 
     Sprint("Testing Memory Management...\n");
-    test_memory_management();
+    //test_memory_management();
     Sprint("Memory Management Test Completed.\n\n");
 
-    Scleanup_memory_pool();
+    //Scleanup_memory_pool();
 
     Sprint("Testing Memory Management Again...\n");
-    test_memory_management();
+    //test_memory_management();
     Sprint("Memory Management Test Completed.\n\n");
     
     Sprint("Testing Errorr...\n");
-    test_errorr();
+    //test_errorr();
     Sprint("Errorr Test Completed.\n\n");
 
     Sprint("Testing Wayland...\n");

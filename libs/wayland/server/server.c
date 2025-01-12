@@ -154,7 +154,6 @@ void Ssowl(struct Tswl *server) {
 
     printf("Wayland server '%s' started on socket '%s'\n", "Onatu", socket_name);
 
-    // 主事件循环
     while (true) {
         if (wl_display_dispatch(server->display) < 0) {
             fprintf(stderr, "Error dispatching Wayland display: %s\n", strerror(errno));
