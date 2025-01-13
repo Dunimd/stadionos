@@ -12,9 +12,22 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#include "test.h"
+#include "../include/x.h" 
 
-void test_wayland_server() {
-    struct Tswl server;
-    Ssowl(&server);
-}
+Display *display; 
+
+int Soxs() {  
+    display = XOpenDisplay(NULL);  
+    if (display == NULL) {  
+        fprintf(stderr, "无法打开 X11 显示\n");  
+        return -1;
+    }  
+    return 0;
+}  
+
+void Scxs() {  
+    if (display != NULL) {  
+        XCloseDisplay(display);  
+        display = NULL;
+    }  
+}  

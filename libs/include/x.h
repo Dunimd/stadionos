@@ -12,12 +12,14 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#ifndef WAYLAND_VERSION_H
-#define WAYLAND_VERSION_H
+#ifndef LIBS_X_H
+#define LIBS_X_H
 
-#define WAYLAND_VERSION_MAJOR 1
-#define WAYLAND_VERSION_MINOR 18
-#define WAYLAND_VERSION_MICRO 90
-#define WAYLAND_VERSION "1.18.90"
+#include <X11/Xlib.h>  
+#include <stdio.h>  
+#include <stdlib.h> 
 
-#endif
+int Soxs();
+void Scxs();
+
+#endif //LIBS_X_H

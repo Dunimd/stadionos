@@ -12,20 +12,15 @@
  * the specific language governing rights and limitations under the License.
  */
 
-/** \file
- *
- *  \brief Include the client API and protocol C API.
- *
- *  \warning Use of this header file is discouraged. Prefer including
- *  wayland-client-core.h instead, which does not include the
- *  client protocol header and as such only defines the library
- *  API.
- */
+#include "test.h"
 
-#ifndef WAYLAND_CLIENT_H
-#define WAYLAND_CLIENT_H
+void test_x11() {
+    if (connect_to_x11() == 0) {
+        printf("成功连接到 X11 服务器\n");  
 
-#include "wayland-client-core.h"
-#include "wayland-client-protocol.h"
-
-#endif
+        close_x11();  
+        printf("成功关闭 X11 连接\n");  
+    } else {  
+        printf("无法连接到 X11 服务器\n");  
+    }  
+}
