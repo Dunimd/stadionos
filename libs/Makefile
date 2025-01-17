@@ -12,10 +12,8 @@
 
 ARCH := $(shell uname -m)
 CC = gcc
-CFLAGS = -g -fPIC -Wfatal-errors -Wno-error=unused-function -Iwayland/core
-SRC_DIRS = malloc stdio string time math error fs process lpi wayland
-
-WAYLAND_OBJS = $(wildcard wayland/core/$(ARCH)/*.o)
+CFLAGS = -g -fPIC -Wfatal-errors -Wno-error=unused-function -Iwayland/core -lx11
+SRC_DIRS = malloc stdio string time math error fs process lpi X11
 
 SRCS = $(shell find $(SRC_DIRS) -name "*.c")
 OBJS = $(SRCS:.c=.o)
@@ -24,7 +22,7 @@ TARGET = libsys.a
 
 all: $(TARGET)
 
-$(TARGET): $(OBJS) $(WAYLAND_OBJS)
+$(TARGET): $(OBJS)
 	@ar rcs $@ $^
 	@echo "\nDone."
 

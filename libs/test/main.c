@@ -87,6 +87,9 @@ int main() {
     test_errorr();
     Sprint("Errorr Test Completed.\n\n");
 
+    Sprint("Testing X Window...\n");
+    test_x11();
+    Sprint("X Window Test Completed.\n\n");
     Sprint("Done.\n");
 
     return 0;  

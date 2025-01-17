@@ -12,7 +12,7 @@
 
 CC = gcc
 CFLAGS = -I../include -Wfatal-errors
-LDFLAGS = -L../ -lsys -lffi
+LDFLAGS = -L../ -lsys  -lX11
 
 SRCS = $(wildcard *.c)
 OBJS = $(SRCS:.c=.o)

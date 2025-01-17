@@ -15,12 +15,12 @@
 #include "test.h"
 
 void test_x11() {
-    if (connect_to_x11() == 0) {
-        printf("成功连接到 X11 服务器\n");  
+    if (Soxs() == 0) {
+        Sprint("成功连接到 X11 服务器\n");  
 
-        close_x11();  
-        printf("成功关闭 X11 连接\n");  
+        Scxs();  
+        Sprint("成功关闭 X11 连接\n");  
     } else {  
-        printf("无法连接到 X11 服务器\n");  
+        Sprint("无法连接到 X11 服务器\n");  
     }  
 }
