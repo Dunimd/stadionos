@@ -15,12 +15,10 @@
 #include "test.h"
 
 void test_DES() {
-    TGraphicsServer* server = Sixserver();
-    Ssxserver(server); // 启动服务器并开始监听
+    Dinitsx();
+    Dstartsx();
 
-    // 等待客户端连接
-    Saxc(server);
+    Dacceptcx();
 
-    // 清理并关闭服务器
-    Ssxs(server);
+    Dclosesx();
 }

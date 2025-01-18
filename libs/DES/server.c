@@ -14,161 +14,115 @@
 
 #include "../include/DES.h"
 
-TGraphicsServer* Sixserver() {
-    TGraphicsServer* server = (TGraphicsServer*)malloc(sizeof(TGraphicsServer));
+void Dinitsx() {
+    server = (TServer *)malloc(sizeof(TServer));
     if (!server) {
-        perror("Failed to allocate memory for server");
-        exit(EXIT_FAILURE);
+        perror("Memory allocation failed");
+        exit(1);
     }
+    server->server_sockfd = -1;
+    server->client_count = 0;
+    pthread_mutex_init(&server->mutex, NULL);
+}
 
-    server->display = XOpenDisplay(NULL);
-    if (!server->display) {
-        fprintf(stderr, "Cannot open display\n");
-        exit(EXIT_FAILURE);
+void Dclosesx() {
+    for (int i = 0; i < server->client_count; i++) {
+        close(server->clients[i].sockfd);
     }
+    close(server->server_sockfd);
+    free(server);
+    pthread_mutex_destroy(&server->mutex);
+}
 
-    server->screen = DefaultScreen(server->display);
-
-    server->server_socket = socket(AF_INET, SOCK_STREAM, 0);
-    if (server->server_socket == -1) {
-        perror("Could not create socket");
-        exit(EXIT_FAILURE);
-    }
-
-    int opt = 1;
-    if (setsockopt(server->server_socket, SOL_SOCKET, SO_REUSEADDR | SO_REUSEPORT, &opt, sizeof(opt))) {
-        perror("setsockopt");
-        exit(EXIT_FAILURE);
+void Dstartsx() {
+    server->server_sockfd = socket(AF_INET, SOCK_STREAM, 0);
+    if (server->server_sockfd < 0) {
+        perror("Socket creation failed");
+        exit(1);
     }
 
     struct sockaddr_in server_addr;
+    memset(&server_addr, 0, sizeof(server_addr));
     server_addr.sin_family = AF_INET;
     server_addr.sin_addr.s_addr = INADDR_ANY;
     server_addr.sin_port = htons(PORT);
 
-    if (bind(server->server_socket, (struct sockaddr*)&server_addr, sizeof(server_addr)) < 0) {
+    if (bind(server->server_sockfd, (struct sockaddr *)&server_addr, sizeof(server_addr)) < 0) {
         perror("Bind failed");
-        exit(EXIT_FAILURE);
+        exit(1);
     }
 
-    server->is_running = 1;
-    server->window_count = 0;
-    server->next_id = 0;
-    return server;
+    if (listen(server->server_sockfd, MAX_CLIENTS) < 0) {
+        perror("Listen failed");
+        exit(1);
+    }
+
+    printf("Server listening on port %d\n", PORT);
 }
 
-int createWindow(TGraphicsServer* server, const TWindowCreateRequest* request) {
-    if (server->window_count >= MAX_WINDOWS) {
-        fprintf(stderr, "Maximum window limit reached.\n");
-        return -1;
-    }
+void *Dhandlecx(void *arg) {
+    int client_sockfd = *(int *)arg;
+    free(arg);
 
-    int window_id = server->next_id++;
+    char buffer[BUFFER_SIZE];
+    int id = -1;
 
-    server->windows[window_id].id = window_id;
-    server->windows[window_id].width = request->width;
-    server->windows[window_id].height = request->height;
-
-    server->windows[window_id].window = XCreateSimpleWindow(
-            server->display,
-            RootWindow(server->display, server->screen),
-            0, 0, request->width, request->height, 1,
-            BlackPixel(server->display, server->screen),
-            WhitePixel(server->display, server->screen)
-    );
-
-    if (!server->windows[window_id].window) {
-        fprintf(stderr, "Failed to create window\n");
-        return -1;
-    }
-
-    XSetWindowBackground(server->display, server->windows[window_id].window, WhitePixel(server->display, server->screen)); // 设置背景色
-    XSelectInput(server->display, server->windows[window_id].window,
-                 ExposureMask | KeyPressMask | ButtonPressMask | ButtonReleaseMask | PointerMotionMask);
-    XMapWindow(server->display, server->windows[window_id].window);
-
-    server->window_count++;
-
-    char windowInfo[100];
-    snprintf(windowInfo, sizeof(windowInfo), "Window Created: ID %d, Size %d x %d, Name: %s", window_id, request->width, request->height, request->name);
-    Ssdata(server, windowInfo);
-
-    printf("%s\n", windowInfo);  // 输出窗口创建信息
-    return window_id;
-}
-
-void Ssdata(TGraphicsServer* server, const char* data) {
-    if (send(server->client_socket, data, strlen(data), 0) < 0) {
-        perror("Failed to send data to client");
-    }
-}
-
-void Ssxserver(TGraphicsServer* server) {
-    listen(server->server_socket, 3);
-    printf("Server listening on port %d...\n", PORT);
-}
-
-void Saxc(TGraphicsServer* server) {
-    printf("Waiting for client connection...\n");
-    struct sockaddr_in client_addr;
-    socklen_t addr_len = sizeof(client_addr);
-
-    server->client_socket = accept(server->server_socket, (struct sockaddr*)&client_addr, &addr_len);
-    if (server->client_socket < 0) {
-        perror("Client accept failed");
-        exit(EXIT_FAILURE);
-    }
-
-    printf("Client connected: %d\n", server->client_socket);
-
-    char buffer[MAX_BUFFER] = {0};
-    int bytes = recv(server->client_socket, buffer, sizeof(buffer) - 1, 0);
-    if (bytes > 0) {
-        buffer[bytes] = '\0';
-        printf("Received from client: %s\n", buffer);
-    }
-}
-
-void Scxs(TGraphicsServer* server) {
-    for (int i = 0; i < server->window_count; i++) {
-        XDestroyWindow(server->display, server->windows[i].window);
-    }
-    if (server->client_socket > 0) {
-        close(server->client_socket);
-    }
-    close(server->server_socket);
-    XCloseDisplay(server->display);
-    free(server);
-    printf("Server shut down.\n");
-}
-
-void Ssxs(TGraphicsServer* server) {
-    Scxs(server);
-}
-
-void SeventLoop(TGraphicsServer* server) {
-    XEvent event;
-    while (server->is_running) {
-        XNextEvent(server->display, &event);
-        switch (event.type) {
-            case Expose:
-                for (int i = 0; i < server->window_count; i++) {
-                    if (event.xexpose.window == server->windows[i].window) {
-                        XClearWindow(server->display, server->windows[i].window);
-                        XDrawString(server->display, server->windows[i].window,
-                                    DefaultGC(server->display, server->screen),
-                                    10, 20, "Hello, World!", strlen("Hello, World!"));
-                    }
-                }
-                break;
-            case KeyPress:
-                printf("Key pressed in window ID: %ld\n", event.xkey.window);
-                break;
-            case ButtonPress:
-                printf("Mouse button pressed in window ID: %ld\n", event.xbutton.window);
-                break;
-            default:
-                break;
+    while (1) {
+        memset(buffer, 0, BUFFER_SIZE);
+        int bytes_read = read(client_sockfd, buffer, BUFFER_SIZE - 1);
+        if (bytes_read <= 0) {
         }
+
+        if (id == -1) {
+            pthread_mutex_lock(&server->mutex);
+            id = server->client_count++;
+            server->clients[id].id = id;
+            server->clients[id].sockfd = client_sockfd;
+            pthread_mutex_unlock(&server->mutex);
+
+            char response[100];
+            snprintf(response, sizeof(response), "Client ID: %d\n", id);
+            write(client_sockfd, response, strlen(response));
+        } else {
+            printf("Client %d: %s\n", id, buffer);
+            write(client_sockfd, buffer, strlen(buffer));
+        }
+    }
+
+    pthread_mutex_lock(&server->mutex);
+    for (int i = 0; i < server->client_count; i++) {
+        if (server->clients[i].id == id) {
+            close(server->clients[i].sockfd);
+            memmove(&server->clients[i], &server->clients[i + 1], (server->client_count - i - 1) * sizeof(TClient));
+            server->client_count--;
+            break;
+        }
+    }
+    pthread_mutex_unlock(&server->mutex);
+
+    printf("Client %d disconnected\n", id);
+    return NULL;
+}
+
+void Dacceptcx() {
+    while (1) {
+        struct sockaddr_in client_addr;
+        socklen_t client_len = sizeof(client_addr);
+        int client_sockfd = accept(server->server_sockfd, (struct sockaddr *)&client_addr, &client_len);
+        if (client_sockfd < 0) {
+            perror("Accept failed");
+            continue;
+        }
+
+        if (server->client_count >= MAX_CLIENTS) {
+            close(client_sockfd);
+            continue;
+        }
+
+        int *pclient = malloc(sizeof(int));
+        *pclient = client_sockfd;
+        pthread_t thread_id;
+        pthread_create(&thread_id, NULL, Dhandlecx, pclient);
+        pthread_detach(thread_id); 
     }
 }
