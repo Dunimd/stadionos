@@ -60,5 +60,6 @@ void Ssxserver(TGraphicsServer* server);
 void Saxc(TGraphicsServer* server);
 void Scxs(TGraphicsServer* server);
 void Ssxs(TGraphicsServer* server);
+void SeventLoop(TGraphicsServer* server);
 
 #endif //LIBS_DES_H

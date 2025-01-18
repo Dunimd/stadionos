@@ -14,28 +14,13 @@
 
 #include "test.h"
 
-void testCreateWindow(TGraphicsServer* server) {
-    TWindowCreateRequest request;
-
-    request.width = 800;
-    request.height = 600;
-    strcpy(request.name, "Test Window");
-    strcpy(request.bg_color, "white");
-
-    int window_id = createWindow(server, &request);
-
-    if (window_id >= 0) {
-        printf("Window successfully created with ID: %d\n", window_id);
-    } else {
-        printf("Failed to create window.\n");
-    }
-}
-
 void test_DES() {
     TGraphicsServer* server = Sixserver();
-    Ssxserver(server);
+    Ssxserver(server); // 启动服务器并开始监听
 
+    // 等待客户端连接
     Saxc(server);
 
+    // 清理并关闭服务器
     Ssxs(server);
 }

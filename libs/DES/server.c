@@ -59,6 +59,7 @@ TGraphicsServer* Sixserver() {
 
 int createWindow(TGraphicsServer* server, const TWindowCreateRequest* request) {
     if (server->window_count >= MAX_WINDOWS) {
+        fprintf(stderr, "Maximum window limit reached.\n");
         return -1;
     }
 
@@ -68,14 +69,22 @@ int createWindow(TGraphicsServer* server, const TWindowCreateRequest* request) {
     server->windows[window_id].width = request->width;
     server->windows[window_id].height = request->height;
 
-    server->windows[window_id].window = XCreateSimpleWindow(server->display,
-                                                            RootWindow(server->display, server->screen), 0, 0, request->width, request->height, 1,
-                                                            BlackPixel(server->display, server->screen), WhitePixel(server->display, server->screen));
+    server->windows[window_id].window = XCreateSimpleWindow(
+            server->display,
+            RootWindow(server->display, server->screen),
+            0, 0, request->width, request->height, 1,
+            BlackPixel(server->display, server->screen),
+            WhitePixel(server->display, server->screen)
+    );
+
+    if (!server->windows[window_id].window) {
+        fprintf(stderr, "Failed to create window\n");
+        return -1;
+    }
 
     XSetWindowBackground(server->display, server->windows[window_id].window, WhitePixel(server->display, server->screen)); // 设置背景色
     XSelectInput(server->display, server->windows[window_id].window,
-                 ExposureMask | KeyPressMask | ButtonPressMask |
-                 ButtonReleaseMask | PointerMotionMask);
+                 ExposureMask | KeyPressMask | ButtonPressMask | ButtonReleaseMask | PointerMotionMask);
     XMapWindow(server->display, server->windows[window_id].window);
 
     server->window_count++;
@@ -83,11 +92,15 @@ int createWindow(TGraphicsServer* server, const TWindowCreateRequest* request) {
     char windowInfo[100];
     snprintf(windowInfo, sizeof(windowInfo), "Window Created: ID %d, Size %d x %d, Name: %s", window_id, request->width, request->height, request->name);
     Ssdata(server, windowInfo);
+
+    printf("%s\n", windowInfo);  // 输出窗口创建信息
     return window_id;
 }
 
 void Ssdata(TGraphicsServer* server, const char* data) {
-    send(server->client_socket, data, strlen(data), 0);
+    if (send(server->client_socket, data, strlen(data), 0) < 0) {
+        perror("Failed to send data to client");
+    }
 }
 
 void Ssxserver(TGraphicsServer* server) {
@@ -131,4 +144,31 @@ void Scxs(TGraphicsServer* server) {
 
 void Ssxs(TGraphicsServer* server) {
     Scxs(server);
+}
+
+void SeventLoop(TGraphicsServer* server) {
+    XEvent event;
+    while (server->is_running) {
+        XNextEvent(server->display, &event);
+        switch (event.type) {
+            case Expose:
+                for (int i = 0; i < server->window_count; i++) {
+                    if (event.xexpose.window == server->windows[i].window) {
+                        XClearWindow(server->display, server->windows[i].window);
+                        XDrawString(server->display, server->windows[i].window,
+                                    DefaultGC(server->display, server->screen),
+                                    10, 20, "Hello, World!", strlen("Hello, World!"));
+                    }
+                }
+                break;
+            case KeyPress:
+                printf("Key pressed in window ID: %ld\n", event.xkey.window);
+                break;
+            case ButtonPress:
+                printf("Mouse button pressed in window ID: %ld\n", event.xbutton.window);
+                break;
+            default:
+                break;
+        }
+    }
 }
