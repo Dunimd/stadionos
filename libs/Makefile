@@ -13,7 +13,7 @@
 ARCH := $(shell uname -m)
 CC = gcc
 CFLAGS = -g -fPIC -Wfatal-errors -Wno-error=unused-function -Iwayland/core -lx11
-SRC_DIRS = malloc stdio string time math error fs process lpi X11
+SRC_DIRS = malloc stdio string time math error fs process lpi DES
 
 SRCS = $(shell find $(SRC_DIRS) -name "*.c")
 OBJS = $(SRCS:.c=.o)
