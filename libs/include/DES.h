@@ -15,36 +15,37 @@
 #ifndef LIBS_DES_H
 #define LIBS_DES_H
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <unistd.h>
-#include <arpa/inet.h>
-#include <sys/socket.h>
-#include <X11/Xlib.h>
-#include <GL/gl.h>
-#include <GL/glx.h>
+#include <stdio.h>  
+#include <stdlib.h>  
+#include <string.h>  
+#include <unistd.h>  
+#include <fcntl.h>  
+#include <linux/fb.h>  
+#include <sys/ioctl.h>  
+#include <sys/mman.h>  
+#include <arpa/inet.h> 
 
 #define PORT 8045
-#define BUFFER_SIZE 1024
+#define MAX_CLIENTS 5  
 
-typedef struct {
-    int server_fd;
-    struct sockaddr_in addr;
-    Display *display;
-    Window window;
-} TServer;
+typedef struct {  
+    int server_fd;  
+    struct sockaddr_in addr;  
+} TServer;  
 
-typedef struct {
-    Display *display;
-    Window window;
-    GLXContext glContext;
-} TClient;
+typedef struct {  
+    int fb_fd;  
+    struct fb_var_screeninfo vinfo;  
+    void *fb_ptr;  
+} TClient;  
 
-void Sinitxs(TServer *server);
-void Sclosexs(TServer *server);
-void Dcreate_window(TClient *client);
-void Ddraw_rectangle(TClient *client, int x, int y, int width, int height);
-void Dclear_screen(TClient *client);
+void Sinitxs(TServer *server);  
+void Sclosexs(TServer *server);  
+
+void Dcreate_window(TClient *client, int x, int y, int width, int height);  
+void Dclear_window(TClient *client, int x, int y, int width, int height);  
+void Ddraw_rectangle(TClient *client, int x, int y, int width, int height, unsigned int color);  
+void Ddraw_title_bar(TClient *client, const char* title, int x, int y, int width, int height);  
+void Dclose_window(TClient *client);  
 
 #endif //LIBS_DES_H
