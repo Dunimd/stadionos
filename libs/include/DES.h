@@ -21,34 +21,30 @@
 #include <unistd.h>
 #include <arpa/inet.h>
 #include <sys/socket.h>
-#include <pthread.h>
-#include <GLFW/glfw3.h>
+#include <X11/Xlib.h>
+#include <GL/gl.h>
+#include <GL/glx.h>
 
-#define PORT 8083
-#define MAX_CLIENTS 10
+#define PORT 8045
 #define BUFFER_SIZE 1024
 
 typedef struct {
-    int id;
-    int sockfd;
-} TClient;
-
-typedef struct {
-    int server_sockfd;
-    TClient clients[MAX_CLIENTS];
-    int client_count;
-    pthread_mutex_t mutex;
+    int server_fd;
+    struct sockaddr_in addr;
+    Display *display;
+    Window window;
 } TServer;
 
-TServer *server;
+typedef struct {
+    Display *display;
+    Window window;
+    GLXContext glContext;
+} TClient;
 
-void  Dinitsx();
-void  Dclosesx();
-void  Dstartsx();
-void *Dhandlecx(void *arg);
-void  Dacceptcx();
-void  Dinitcx(TClient *client);
-int   Dconnectsx(TClient *client, const char *ip, int port);
-void  Ddisconnectsx(TClient *client);
+void Sinitxs(TServer *server);
+void Sclosexs(TServer *server);
+void Dcreate_window(TClient *client);
+void Ddraw_rectangle(TClient *client, int x, int y, int width, int height);
+void Dclear_screen(TClient *client);
 
 #endif //LIBS_DES_H

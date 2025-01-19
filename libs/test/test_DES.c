@@ -15,10 +15,18 @@
 #include "test.h"
 
 void test_DES() {
-    Dinitsx();
-    Dstartsx();
+    TServer server;
+    Sinitxs(&server);
 
-    Dacceptcx();
+    while (1) {
+        int client_fd = accept(server.server_fd, NULL, NULL);
+        if (client_fd < 0) {
+            perror("Accept failed");
+            continue;
+        }
+        printf("Client connected\n");
+        close(client_fd);
+    }
 
-    Dclosesx();
+    Sclosexs(&server);
 }
