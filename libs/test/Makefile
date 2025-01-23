@@ -11,8 +11,8 @@
 # the specific language governing rights and limitations under the License.
 
 CC = gcc
-CFLAGS = -I../include -Wfatal-errors
-LDFLAGS = -L../ -lsys  -lGL -lGLU -lX11 -lXext
+CFLAGS = -I../include -Wfatal-errors -DWLR_USE_UNSTABLE -I/usr/include/wlr -lwayland-server -lwlroots -lwayland-cursor -lwayland-egl -lxkbcommon -lpixman-1 -I/usr/include/pixman-1
+LDFLAGS = -L../ -lsys -lwlroots -lwayland-server  -lgbm -lEGL -lGLESv2 -linput -lxkbcommon -lpixman-1
 
 SRCS = $(wildcard *.c)
 OBJS = $(SRCS:.c=.o)

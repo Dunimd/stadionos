@@ -15,18 +15,11 @@
 #include "test.h"
 
 void test_DES() {
-    TServer server;
-    Sinitxs(&server);
-
-    while (1) {
-        int client_fd = accept(server.server_fd, NULL, NULL);
-        if (client_fd < 0) {
-            perror("Accept failed");
-            continue;
-        }
-        printf("Client connected\n");
-        close(client_fd);
-    }
-
-    Sclosexs(&server);
+    struct Tcompositor compositor;
+    // 初始化合成器
+    sway_compositor_init(&compositor);
+    // 运行合成器
+    sway_compositor_run(&compositor);
+    // 清理合成器资源
+    sway_compositor_finish(&compositor);
 }

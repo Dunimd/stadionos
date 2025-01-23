@@ -15,37 +15,25 @@
 #ifndef LIBS_DES_H
 #define LIBS_DES_H
 
-#include <stdio.h>  
-#include <stdlib.h>  
-#include <string.h>  
-#include <unistd.h>  
-#include <fcntl.h>  
-#include <linux/fb.h>  
-#include <sys/ioctl.h>  
-#include <sys/mman.h>  
-#include <arpa/inet.h> 
+#include <wayland-server.h>
+#include <wlr/config.h>
+#include <wlr/backend.h>
+#include <wlr/render/wlr_renderer.h>
+#include <wlr/types/wlr_scene.h>
+#include <wlr/types/wlr_xdg_shell.h>
 
-#define PORT 8045
-#define MAX_CLIENTS 5  
+struct Tcompositor {
+    struct wl_display *display;
+    struct wlr_backend *backend;
+    struct wlr_renderer *renderer;
+    struct wlr_scene *scene;
+    struct wlr_xdg_shell *xdg_shell;
+};
 
-typedef struct {  
-    int server_fd;  
-    struct sockaddr_in addr;  
-} TServer;  
-
-typedef struct {  
-    int fb_fd;  
-    struct fb_var_screeninfo vinfo;  
-    void *fb_ptr;  
-} TClient;  
-
-void Sinitxs(TServer *server);  
-void Sclosexs(TServer *server);  
-
-void Dcreate_window(TClient *client, int x, int y, int width, int height);  
-void Dclear_window(TClient *client, int x, int y, int width, int height);  
-void Ddraw_rectangle(TClient *client, int x, int y, int width, int height, unsigned int color);  
-void Ddraw_title_bar(TClient *client, const char* title, int x, int y, int width, int height);  
-void Dclose_window(TClient *client);  
+void sway_compositor_init(struct Tcompositor *compositor);
+// 运行合成器
+void sway_compositor_run(struct Tcompositor *compositor);
+// 清理合成器资源
+void sway_compositor_finish(struct Tcompositor *compositor);
 
 #endif //LIBS_DES_H
