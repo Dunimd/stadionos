@@ -10,29 +10,29 @@
 # WITHOUT WARRANTY OF ANY KIND, either express or implied. See the License for
 # the specific language governing rights and limitations under the License.
 
-CC = gcc
-CFLAGS = -I../include -Wfatal-errors -DWLR_USE_UNSTABLE -I/usr/include/wlr -lwayland-server -lwlroots -lwayland-cursor -lwayland-egl -lxkbcommon -lpixman-1 -I/usr/include/pixman-1
-LDFLAGS = -L../ -lsys -lwlroots -lwayland-server  -lgbm -lEGL -lGLESv2 -linput -lxkbcommon -lpixman-1
+CC = gcc  
+CFLAGS = $(shell pkg-config --cflags wlroots wayland-server) -I../include -DWLR_USE_UNSTABLE -I/usr/include/pixman-1   
+LDFLAGS = $(shell pkg-config --libs wlroots wayland-server wayland-cursor wayland-egl xkbcommon pixman-1) -L../ -lsys  
 
-SRCS = $(wildcard *.c)
-OBJS = $(SRCS:.c=.o)
+SRCS = $(wildcard *.c)  
+OBJS = $(SRCS:.c=.o)  
 
-TARGET = test
+TARGET = test  
 
-all: $(TARGET)
+all: $(TARGET)  
 
-$(TARGET): $(OBJS)
-	$(CC) -o $@ $^ $(LDFLAGS)
+$(TARGET): $(OBJS)  
+	$(CC) -o $@ $^ $(LDFLAGS)  
 
-%.o: %.c
-	@$(CC) $(CFLAGS) -c $< -o $@
-	@echo "CC $<"
+%.o: %.c  
+	@$(CC) $(CFLAGS) -c $< -o $@  
+	@echo "CC $<"  
 
-clean:
+clean:  
 	@for obj in $(OBJS) $(TARGET); do \
 		rm -f $$obj && echo "CLEAN $$obj"; \
-	done
-	rm -f file.txt
-	@echo "\nDone."
+	done  
+	rm -f file.txt  
+	@echo "\nDone."  
 
-.PHONY: all clean
+.PHONY: all clean  

@@ -15,25 +15,26 @@
 #ifndef LIBS_DES_H
 #define LIBS_DES_H
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <wlr/backend.h>  
+#include <wlr/types/wlr_compositor.h>  
+#include <wlr/types/wlr_output.h>  
+#include <wlr/util/log.h>  
+#include <wlr/backend/session.h>   
+#include <wlr/types/wlr_input_device.h> 
 #include <wayland-server.h>
-#include <wlr/config.h>
-#include <wlr/backend.h>
-#include <wlr/render/wlr_renderer.h>
-#include <wlr/types/wlr_scene.h>
-#include <wlr/types/wlr_xdg_shell.h>
+#include <wlr/backend/drm.h>
 
-struct Tcompositor {
+struct compositor {  
+    struct wlr_backend *backend;  
+    struct wlr_compositor *compositor;  
     struct wl_display *display;
-    struct wlr_backend *backend;
-    struct wlr_renderer *renderer;
-    struct wlr_scene *scene;
-    struct wlr_xdg_shell *xdg_shell;
+    struct wlr_session *session;
 };
 
-void sway_compositor_init(struct Tcompositor *compositor);
-// 运行合成器
-void sway_compositor_run(struct Tcompositor *compositor);
-// 清理合成器资源
-void sway_compositor_finish(struct Tcompositor *compositor);
+struct compositor* compositor_init();  
+void compositor_run(struct compositor *comp);  
+void compositor_destroy(struct compositor *comp);  
 
 #endif //LIBS_DES_H

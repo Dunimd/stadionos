@@ -14,82 +14,117 @@
 
 #include "../include/DES.h"
 
-static void handle_new_xdg_surface(struct wl_listener *listener, void *data) {
-    struct wlr_xdg_surface *xdg_surface = data;
-    if (xdg_surface->role != WLR_XDG_SURFACE_ROLE_TOPLEVEL) {
-        return;
-    }
+struct compositor* compositor_init() {  
+    struct compositor *comp = malloc(sizeof(struct compositor));  
+    if (!comp) {  
+        wlr_log(WLR_ERROR, "Failed to allocate memory for compositor");  
+        return NULL;  
+    }  
 
-    // 为新的XDG顶层窗口创建场景树节点
-    struct Tcompositor *compositor = wl_container_of(listener, compositor, new_xdg_surface);
-    struct wlr_scene_tree *tree = wlr_scene_tree_create(wlr_scene_get_root(compositor->scene));
-    struct wlr_scene_xdg_surface *scene_xdg_surface = wlr_scene_xdg_surface_create(tree, xdg_surface);
-}
+    // 初始化日志  
+    wlr_log_init(WLR_INFO, NULL);  
 
-// 初始化合成器
-void sway_compositor_init(struct Tcompositor *compositor) {
-    // 创建Wayland显示对象
-    compositor->display = wl_display_create();
-    if (!compositor->display) {
-        fprintf(stderr, "Failed to create Wayland display\n");
-        exit(EXIT_FAILURE);
-    }
+    // 创建Wayland显示  
+    comp->display = wl_display_create();  
+    if (!comp->display) {  
+        wlr_log(WLR_ERROR, "Failed to create Wayland display");  
+        free(comp);  
+        return NULL;  
+    }  
 
-    // 初始化后端
-    compositor->backend = wlr_backend_autocreate(compositor->display);
-    if (!compositor->backend) {
-        fprintf(stderr, "Failed to create backend\n");
-        exit(EXIT_FAILURE);
-    }
+    // 创建会话  
+    comp->session = wlr_session_create(comp->display);  
+    if (!comp->session) {  
+        wlr_log(WLR_ERROR, "Failed to create session");  
+        wl_display_destroy(comp->display);  
+        free(comp);  
+        return NULL;  
+    }  
 
-    // 获取渲染器
-    compositor->renderer = wlr_backend_get_renderer(compositor->backend);
-    if (!compositor->renderer) {
-        fprintf(stderr, "Failed to get renderer\n");
-        exit(EXIT_FAILURE);
-    }
+    // 初始化后端  
+    comp->backend = wlr_backend_autocreate(comp->display, comp->session);  
+    if (!comp->backend) {  
+        wlr_log(WLR_ERROR, "Failed to create backend");  
+        wl_display_destroy(comp->display);  
+        wlr_session_destroy(comp->session);  
+        free(comp);  
+        return NULL;  
+    }  
 
-    // 初始化场景树
-    compositor->scene = wlr_scene_create(compositor->renderer);
-    if (!compositor->scene) {
-        fprintf(stderr, "Failed to create scene\n");
-        exit(EXIT_FAILURE);
-    }
+    // 创建渲染器  
+    struct wlr_renderer *renderer = wlr_renderer_autocreate(comp->backend);  
+    if (!renderer) {  
+        wlr_log(WLR_ERROR, "Failed to create renderer");  
+        wlr_backend_destroy(comp->backend);  
+        wl_display_destroy(comp->display);  
+        wlr_session_destroy(comp->session);  
+        free(comp);  
+        return NULL;  
+    }  
 
-    // 初始化XDG shell
-    compositor->xdg_shell = wlr_xdg_shell_create(compositor->display, 3);
-    if (!compositor->xdg_shell) {
-        fprintf(stderr, "Failed to create XDG shell\n");
-        exit(EXIT_FAILURE);
-    }
+    // 获取合成器版本，通常使用WLR_COMPOSITOR_VERSION或来自display的版本  
+    uint32_t version = 1; // 根据实际要求可以选择适当的版本号  
 
-    // 监听新的XDG表面事件
-    static struct wl_listener new_xdg_surface;
-    new_xdg_surface.notify = handle_new_xdg_surface;
-    wl_signal_add(&compositor->xdg_shell->events.new_surface, &new_xdg_surface);
-    compositor->new_xdg_surface = new_xdg_surface;
-}
+    // 初始化合成器  
+    comp->compositor = wlr_compositor_create(comp->display, version, renderer);  
+    if (!comp->compositor) {  
+        wlr_log(WLR_ERROR, "Failed to create compositor");  
+        wlr_renderer_destroy(renderer);  
+        wlr_backend_destroy(comp->backend);  
+        wl_display_destroy(comp->display);  
+        wlr_session_destroy(comp->session);  
+        free(comp);  
+        return NULL;  
+    }  
 
-// 运行合成器
-void sway_compositor_run(struct Tcompositor *compositor) {
-    // 启动后端
-    if (!wlr_backend_start(compositor->backend)) {
-        fprintf(stderr, "Failed to start backend\n");
-        exit(EXIT_FAILURE);
-    }
+    // 销毁渲染器在合成器初始化后不再需要  
+    wlr_renderer_destroy(renderer); // 这里使用了合成器内部的渲染器  
 
-    // 启动Wayland显示循环
-    wl_display_run(compositor->display);
-}
+    return comp;  
+}  
 
-// 清理合成器资源
-void sway_compositor_finish(struct Tcompositor *compositor) {
-    // 销毁XDG shell
-    wlr_xdg_shell_destroy(compositor->xdg_shell);
-    // 销毁场景树
-    wlr_scene_destroy(compositor->scene);
-    // 停止后端
-    wlr_backend_destroy(compositor->backend);
-    // 销毁Wayland显示对象
-    wl_display_destroy(compositor->display);
-}
+// 运行合成器  
+void compositor_run(struct compositor *comp) {  
+    if (!comp) {  
+        wlr_log(WLR_ERROR, "Compositor is NULL");  
+        return;  
+    }  
+
+    // 启动后端  
+    if (!wlr_backend_start(comp->backend)) {  
+        wlr_log(WLR_ERROR, "Failed to start backend");  
+        return;  
+    }  
+
+    // 处理事件循环  
+    while (true) {  
+        wl_display_flush_clients(comp->display); // 刷新Wayland显示  
+        wl_display_dispatch_pending(comp->display); // 处理待处理的请求  
+    }  
+}  
+
+// 销毁合成器  
+void compositor_destroy(struct compositor *comp) {  
+    if (!comp) {  
+        return;  
+    }  
+
+    // 销毁合成器和后端  
+    if (comp->compositor) {  
+        wlr_compositor_destroy(comp->compositor);  
+    }  
+
+    if (comp->backend) {  
+        wlr_backend_destroy(comp->backend);  
+    }  
+
+    if (comp->session) {  
+        wlr_session_destroy(comp->session);  
+    }  
+
+    if (comp->display) {  
+        wl_display_destroy(comp->display);  
+    }  
+
+    free(comp);  
+} 

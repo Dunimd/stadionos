@@ -15,11 +15,13 @@
 #include "test.h"
 
 void test_DES() {
-    struct Tcompositor compositor;
-    // 初始化合成器
-    sway_compositor_init(&compositor);
-    // 运行合成器
-    sway_compositor_run(&compositor);
-    // 清理合成器资源
-    sway_compositor_finish(&compositor);
+    struct compositor *comp = compositor_init();  
+    if (!comp) {  
+        fprintf(stderr, "Failed to initialize compositor\n");  
+        return EXIT_FAILURE;  
+    }  
+
+    compositor_run(comp);  
+    
+    compositor_destroy(comp);  
 }
