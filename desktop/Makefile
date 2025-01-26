@@ -11,17 +11,29 @@
 # the specific language governing rights and limitations under the License.
 
 CC = gcc
-CFLAGS = $(shell pkg-config --cflags wlroots wayland-server) -DWLR_USE_UNSTABLE
-LIBS = $(shell pkg-config --libs wlroots wayland-server) -lpixman-1 -lm -I/usr/include/pixman-1 -lwayland-server -lwlroots -lEGL -lGLESv2 -lpixman-1 -lxkbcommon -linput -ludev $(pkg-config --cflags --libs wlroots wayland-server) 
-OBJS = compositor.o output.o main.o
+CFLAGS ?= -std=gnu11 -Wall -Wextra -Werror
+CFLAGS += -DWLR_USE_UNSTABLE
+CFLAGS += $(shell pkg-config --cflags wlroots wayland-server xkbcommon libseat)
 
-all: compositor
+# Linker flags
+LDFLAGS ?=
+LIBS = $(shell pkg-config --libs wlroots wayland-server xkbcommon libseat) \
+       -lpixman-1 -ludev
 
-compositor: $(OBJS)
-	$(CC) -o $@ $^ $(LIBS)
+# Build targets
+OBJS = compositor.o input.o output.o main.o
+TARGET = compositor
+
+.PHONY: all clean
+
+all: $(TARGET)
+
+$(TARGET): $(OBJS)
+	$(CC) $(LDFLAGS) -o $@ $^ $(LIBS)
 
 %.o: %.c compositor.h
-	$(CC) -c $(CFLAGS) -o $@ $<
+	$(CC) $(CFLAGS) -c -o $@ $<
 
 clean:
-	rm -f compositor *.o
+	rm -f $(TARGET) $(OBJS)
+

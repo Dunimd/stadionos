@@ -13,34 +13,45 @@
  */
 
 #include "compositor.h"
+#include <signal.h>
 
-static void handle_new_output(struct wl_listener *listener, void *data) {
-    Compositor *comp = wl_container_of(listener, comp, new_output);
-    struct wlr_output *output = data;
-    Output *out = malloc(sizeof(Output));
-    output_init(out, output, comp);
+static Compositor *global_comp = NULL;
+
+static void handle_signal(int sig) {
+    if (global_comp) {
+        wlr_log(WLR_INFO, "Received signal %d, exiting...", sig);
+        wl_display_terminate(global_comp->display);
+    }
 }
 
 int main(int argc, char *argv[]) {
+    (void)argc;
+    (void)argv;
+
     wlr_log_init(WLR_DEBUG, NULL);
+    wlr_log(WLR_INFO, "Starting compositor...");
 
     Compositor *comp = compositor_create();
-    if (!comp) return 1;
-
-    // 绑定输出监听器
-    struct wl_listener output_listener = {.notify = handle_new_output};
-    wl_signal_add(&comp->backend->events.new_output, &output_listener);
-
-    // 启动服务
-    const char *socket = wl_display_add_socket_auto(comp->display);
-    if (!wlr_backend_start(comp->backend)) {
+    if (!comp || compositor_init(comp) != 0) {
+        wlr_log(WLR_ERROR, "Compositor initialization failed");
         compositor_destroy(comp);
         return 1;
     }
 
-    wlr_log(WLR_INFO, "Running on WAYLAND_DISPLAY=%s", socket);
-    wl_display_run(comp->display);
+    const char *socket = wl_display_add_socket_auto(comp->display);
+    if (!socket) {
+        wlr_log(WLR_ERROR, "Failed to create Wayland socket (XDG_RUNTIME_DIR=%s)",
+                getenv("XDG_RUNTIME_DIR") ?: "not set");
+        compositor_destroy(comp);
+        return 1;
+    }
+    wlr_log(WLR_INFO, "Wayland socket: %s", socket);
 
+    global_comp = comp;
+    signal(SIGINT, handle_signal);
+    signal(SIGTERM, handle_signal);
+
+    wl_display_run(comp->display);
     compositor_destroy(comp);
     return 0;
 }

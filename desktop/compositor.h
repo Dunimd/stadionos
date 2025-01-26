@@ -15,40 +15,58 @@
 #ifndef EPOCHOS_COMPOSITOR_H
 #define EPOCHOS_COMPOSITOR_H
 
+#include <stdlib.h>
 #include <wlr/backend.h>
 #include <wlr/render/allocator.h>
-#include <wlr/types/wlr_output.h>
-#include <wlr/util/log.h>
 #include <wlr/render/wlr_renderer.h>
-#include <wlr/types/wlr_compositor.h>
-#include <stdlib.h>
 #include <wlr/types/wlr_output_layout.h>
-#include <wlr/types/wlr_output.h>
+#include <wlr/types/wlr_compositor.h>
+#include <wlr/types/wlr_scene.h>
+#include <wlr/types/wlr_xdg_shell.h>
+#include <wlr/util/log.h>
+#include <wayland-server.h>
+#include <libseat.h>
+#include <xkbcommon/xkbcommon.h>
+#include <wlr/types/wlr_seat.h>
+#include <wlr/backend/session.h>
+#include <linux/input-event-codes.h>
+#include <unistd.h>
 
-// 前置声明
-struct wl_display;
-struct wlr_compositor;
-struct wlr_backend;
-
-typedef struct {
+typedef struct compositor {
+    // Core components
     struct wl_display *display;
     struct wlr_backend *backend;
     struct wlr_allocator *allocator;
     struct wlr_renderer *renderer;
-    struct wlr_compositor *compositor;
+    struct wlr_scene *scene;
     struct wlr_output_layout *output_layout;
+    struct wlr_scene_output_layout *scene_layout;
+    struct wlr_xdg_shell *xdg_shell;
+    struct wlr_session *session;
+    struct wlr_seat *seat;
+
+    // Input handling
+    struct wlr_keyboard *keyboard;
+    struct wlr_input_device *keyboard_device;
+    struct wl_listener keyboard_key;
+    struct wl_listener keyboard_modifiers;
+
+    // Hardware events
     struct wl_listener new_output;
+    struct wl_listener new_input;
 } Compositor;
 
 typedef struct {
     struct wlr_output *wlr_output;
+    Compositor *comp;
+    struct wlr_scene_output *scene_output;
     struct wl_listener frame;
-    struct wl_listener destroy;
 } Output;
 
 Compositor* compositor_create();
+int compositor_init(Compositor *comp);
 void compositor_destroy(Compositor *comp);
-void output_init(Output *out, struct wlr_output *wlr_out, Compositor *comp);
-void output_deinit(Output *out);
+void handle_new_output(struct wl_listener *listener, void *data);
+void handle_new_input(struct wl_listener *listener, void *data);
 
 #endif
