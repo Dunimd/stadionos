@@ -17,8 +17,11 @@
 static void output_frame_notify(struct wl_listener *listener, void *data) {
     Output *output = wl_container_of(listener, output, frame);
     struct wlr_output *wlr_output = output->wlr_output;
-    (void)data;
 
+    // 显式标记未使用的参数（避免编译器警告）
+    (void)data;  // 关键修复
+
+    // 后续渲染逻辑保持不变
     if (!wlr_output_attach_render(wlr_output, NULL)) {
         wlr_log(WLR_ERROR, "Failed to attach render buffer");
         return;
@@ -31,6 +34,8 @@ static void output_frame_notify(struct wl_listener *listener, void *data) {
 
     if (!wlr_scene_output_commit(output->scene_output, NULL)) {
         wlr_log(WLR_ERROR, "Failed to commit scene output");
+        wlr_output_rollback(wlr_output);
+        return;
     }
 }
 
