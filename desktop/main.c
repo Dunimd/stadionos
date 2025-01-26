@@ -14,6 +14,7 @@
 
 #include "compositor.h"
 #include <signal.h>
+#include <sys/stat.h>
 
 static Compositor *global_comp = NULL;
 
@@ -27,6 +28,14 @@ static void handle_signal(int sig) {
 int main(int argc, char *argv[]) {
     (void)argc;
     (void)argv;
+
+    if (getenv("XDG_RUNTIME_DIR") == NULL) {
+        char runtime_dir[256];
+        snprintf(runtime_dir, sizeof(runtime_dir), "/tmp/xdg-runtime-dir-%d", getuid());
+        mkdir(runtime_dir, 0700);
+        setenv("XDG_RUNTIME_DIR", runtime_dir, 1);
+        wlr_log(WLR_INFO, "Auto-set XDG_RUNTIME_DIR to %s", runtime_dir);
+    }
 
     wlr_log_init(WLR_DEBUG, NULL);
     wlr_log(WLR_INFO, "Starting compositor...");
