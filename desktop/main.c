@@ -13,10 +13,8 @@
  */
 
 #include "compositor.h"
-#include <signal.h>
-#include <sys/stat.h>
 
-static Compositor *global_comp = NULL;
+static TCompositor *global_comp = NULL;
 
 static void handle_signal(int sig) {
     if (global_comp) {
@@ -29,12 +27,10 @@ int main(int argc, char *argv[]) {
     (void)argc;
     (void)argv;
 
-    // 修复1：使用标准 XDG_RUNTIME_DIR 路径
     if (getenv("XDG_RUNTIME_DIR") == NULL) {
         char runtime_dir[256];
         snprintf(runtime_dir, sizeof(runtime_dir), "/run/user/%d", getuid());
 
-        // 修复2：处理目录创建失败
         if (mkdir(runtime_dir, 0700) == -1 && errno != EEXIST) {
             wlr_log(WLR_ERROR, "Failed to create XDG_RUNTIME_DIR: %s", strerror(errno));
             return 1;
@@ -44,7 +40,6 @@ int main(int argc, char *argv[]) {
         wlr_log(WLR_INFO, "Auto-set XDG_RUNTIME_DIR to %s", runtime_dir);
     }
 
-    // 修复3：二次检查环境变量
     const char *runtime_dir = getenv("XDG_RUNTIME_DIR");
     if (runtime_dir == NULL) {
         wlr_log(WLR_ERROR, "XDG_RUNTIME_DIR still not set after auto-config");
@@ -52,9 +47,9 @@ int main(int argc, char *argv[]) {
     }
 
     wlr_log_init(WLR_DEBUG, NULL);
-    wlr_log(WLR_INFO, "Starting compositor...");
+    wlr_log(WLR_INFO, "************************************Starting Onatu Compositor************************************");
 
-    Compositor *comp = compositor_create();
+    TCompositor *comp = compositor_create();
     if (!comp || compositor_init(comp) != 0) {
         wlr_log(WLR_ERROR, "Compositor initialization failed");
         compositor_destroy(comp);
@@ -64,7 +59,7 @@ int main(int argc, char *argv[]) {
     const char *socket = wl_display_add_socket_auto(comp->display);
     if (!socket) {
         wlr_log(WLR_ERROR, "Failed to create Wayland socket (XDG_RUNTIME_DIR=%s)",
-                runtime_dir); // 使用已检查的变量
+                runtime_dir);
         compositor_destroy(comp);
         return 1;
     }

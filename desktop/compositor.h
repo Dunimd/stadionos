@@ -16,24 +16,25 @@
 #define EPOCHOS_COMPOSITOR_H
 
 #include <stdlib.h>
+#include <unistd.h>
+#include <signal.h>
+#include <libseat.h>
+#include <sys/stat.h>
 #include <wlr/backend.h>
-#include <wlr/render/allocator.h>
-#include <wlr/render/wlr_renderer.h>
-#include <wlr/types/wlr_output_layout.h>
-#include <wlr/types/wlr_compositor.h>
-#include <wlr/types/wlr_scene.h>
-#include <wlr/types/wlr_xdg_shell.h>
 #include <wlr/util/log.h>
 #include <wayland-server.h>
-#include <libseat.h>
-#include <xkbcommon/xkbcommon.h>
 #include <wlr/types/wlr_seat.h>
+#include <xkbcommon/xkbcommon.h>
 #include <wlr/backend/session.h>
+#include <wlr/types/wlr_scene.h>
+#include <wlr/render/allocator.h>
 #include <linux/input-event-codes.h>
-#include <unistd.h>
+#include <wlr/types/wlr_xdg_shell.h>
+#include <wlr/render/wlr_renderer.h>
+#include <wlr/types/wlr_compositor.h>
+#include <wlr/types/wlr_output_layout.h>
 
-typedef struct compositor {
-    // Core components
+typedef struct {
     struct wl_display *display;
     struct wlr_backend *backend;
     struct wlr_allocator *allocator;
@@ -45,27 +46,25 @@ typedef struct compositor {
     struct wlr_session *session;
     struct wlr_seat *seat;
 
-    // Input handling
     struct wlr_keyboard *keyboard;
     struct wlr_input_device *keyboard_device;
     struct wl_listener keyboard_key;
     struct wl_listener keyboard_modifiers;
 
-    // Hardware events
     struct wl_listener new_output;
     struct wl_listener new_input;
-} Compositor;
+} TCompositor;
 
 typedef struct {
     struct wlr_output *wlr_output;
-    Compositor *comp;
+    TCompositor *comp;
     struct wlr_scene_output *scene_output;
     struct wl_listener frame;
-} Output;
+} TOutput;
 
-Compositor* compositor_create();
-int compositor_init(Compositor *comp);
-void compositor_destroy(Compositor *comp);
+TCompositor* compositor_create();
+int compositor_init(TCompositor *comp);
+void compositor_destroy(TCompositor *comp);
 void handle_new_output(struct wl_listener *listener, void *data);
 void handle_new_input(struct wl_listener *listener, void *data);
 

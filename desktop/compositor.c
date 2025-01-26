@@ -14,8 +14,8 @@
 
 #include "compositor.h"
 
-Compositor* compositor_create() {
-    Compositor *comp = calloc(1, sizeof(Compositor));
+TCompositor* compositor_create() {
+    TCompositor *comp = calloc(1, sizeof(TCompositor));
     if (!comp) {
         wlr_log(WLR_ERROR, "Failed to allocate compositor");
         return NULL;
@@ -23,22 +23,19 @@ Compositor* compositor_create() {
     return comp;
 }
 
-int compositor_init(Compositor *comp) {
-    // 1. Initialize Wayland display
+int compositor_init(TCompositor *comp) {
     comp->display = wl_display_create();
     if (!comp->display) {
         wlr_log(WLR_ERROR, "Failed to create Wayland display");
         goto error;
     }
 
-    // 2. Auto-create backend with session
     comp->backend = wlr_backend_autocreate(comp->display, &comp->session);
     if (!comp->backend) {
         wlr_log(WLR_ERROR, "Failed to create backend");
         goto error;
     }
 
-    // 3. Initialize rendering stack
     comp->renderer = wlr_renderer_autocreate(comp->backend);
     comp->allocator = wlr_allocator_autocreate(comp->backend, comp->renderer);
     if (!comp->renderer || !comp->allocator) {
@@ -46,26 +43,22 @@ int compositor_init(Compositor *comp) {
         goto error;
     }
 
-    // 4. Create scene graph
     comp->scene = wlr_scene_create();
     comp->output_layout = wlr_output_layout_create();
     comp->scene_layout = wlr_scene_attach_output_layout(comp->scene, comp->output_layout);
 
-    // 5. Initialize XDG shell
     comp->xdg_shell = wlr_xdg_shell_create(comp->display, 6);
     if (!comp->xdg_shell) {
         wlr_log(WLR_ERROR, "Failed to create XDG shell");
         goto error;
     }
 
-    // 6. Register hardware event listeners
     wl_signal_add(&comp->backend->events.new_output, &comp->new_output);
     comp->new_output.notify = handle_new_output;
 
     wl_signal_add(&comp->backend->events.new_input, &comp->new_input);
     comp->new_input.notify = handle_new_input;
 
-    // 7. Start backend
     if (!wlr_backend_start(comp->backend)) {
         wlr_log(WLR_ERROR, "Failed to start backend");
         goto error;
@@ -78,12 +71,31 @@ int compositor_init(Compositor *comp) {
     return -1;
 }
 
-void compositor_destroy(Compositor *comp) {
+void compositor_destroy(TCompositor *comp) {
     if (!comp) return;
 
     wlr_log(WLR_INFO, "Destroying compositor resources...");
 
-    // 1. 销毁所有场景输出（Scene Outputs）
+    struct wlr_output_layout_output *layout_output, *tmp;
+    wl_list_for_each_safe(layout_output, tmp, &comp->output_layout->outputs, link) {
+        struct wlr_output *wlr_output = layout_output->output;
+
+        if (!wlr_output->enabled) continue;
+
+        if (!wlr_output_attach_render(wlr_output, NULL)) {
+            wlr_log(WLR_ERROR, "Failed to attach render buffer");
+            continue;
+        }
+
+        wlr_renderer_begin(comp->renderer, wlr_output->width, wlr_output->height);
+        wlr_renderer_clear(comp->renderer, (float[]){1.0f, 1.0f, 1.0f, 1.0f});
+        wlr_renderer_end(comp->renderer);
+
+        if (!wlr_output_commit(wlr_output)) {
+            wlr_log(WLR_ERROR, "Failed to commit output");
+        }
+    }
+
     if (comp->scene) {
         struct wlr_scene_output *scene_output, *tmp;
         wl_list_for_each_safe(scene_output, tmp, &comp->scene->outputs, link) {
@@ -91,15 +103,12 @@ void compositor_destroy(Compositor *comp) {
         }
     }
 
-    // 2. 销毁场景图（Scene Graph）
     if (comp->scene) {
-        wlr_scene_node_destroy(&comp->scene->tree.node); // 销毁根节点
+        wlr_scene_node_destroy(&comp->scene->tree.node);
         comp->scene = NULL;
     }
 
-    // 3. 销毁输出布局（Output Layout）
     if (comp->output_layout) {
-        struct wlr_output_layout_output *layout_output, *tmp;
         wl_list_for_each_safe(layout_output, tmp, &comp->output_layout->outputs, link) {
             wlr_output_destroy(layout_output->output);
         }
@@ -107,13 +116,7 @@ void compositor_destroy(Compositor *comp) {
         comp->output_layout = NULL;
     }
 
-    // 4. 销毁XDG Shell（无需手动调用 wlr_xdg_shell_destroy）
-    // wlroots 0.17.1 中，销毁 display 时会自动清理 xdg_shell
-    if (comp->xdg_shell) {
-        comp->xdg_shell = NULL; // 仅置空指针
-    }
-
-    // 5. 销毁其他资源
+    if (comp->xdg_shell) comp->xdg_shell = NULL;
     if (comp->seat) wlr_seat_destroy(comp->seat);
     if (comp->allocator) wlr_allocator_destroy(comp->allocator);
     if (comp->renderer) wlr_renderer_destroy(comp->renderer);
@@ -121,9 +124,9 @@ void compositor_destroy(Compositor *comp) {
     if (comp->session) wlr_session_destroy(comp->session);
     if (comp->display) {
         wl_display_destroy_clients(comp->display);
-        wl_display_destroy(comp->display); // 自动触发 xdg_shell 的清理
+        wl_display_destroy(comp->display);
     }
 
     free(comp);
-    wlr_log(WLR_INFO, "Compositor shutdown complete");
+    wlr_log(WLR_INFO, "************************************Shutting-down Onatu Compositor************************************");
 }

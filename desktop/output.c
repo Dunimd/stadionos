@@ -15,35 +15,20 @@
 #include "compositor.h"
 
 static void output_frame_notify(struct wl_listener *listener, void *data) {
-    Output *output = wl_container_of(listener, output, frame);
-    struct wlr_output *wlr_output = output->wlr_output;
-
-    // 显式标记未使用的参数（避免编译器警告）
-    (void)data;  // 关键修复
-
-    // 后续渲染逻辑保持不变
-    if (!wlr_output_attach_render(wlr_output, NULL)) {
-        wlr_log(WLR_ERROR, "Failed to attach render buffer");
-        return;
-    }
-
-    float color[4] = {1.0f, 1.0f, 1.0f, 1.0f};
-    wlr_renderer_begin(output->comp->renderer, wlr_output->width, wlr_output->height);
-    wlr_renderer_clear(output->comp->renderer, color);
-    wlr_renderer_end(output->comp->renderer);
+    TOutput *output = wl_container_of(listener, output, frame);
+    (void)data;
 
     if (!wlr_scene_output_commit(output->scene_output, NULL)) {
         wlr_log(WLR_ERROR, "Failed to commit scene output");
-        wlr_output_rollback(wlr_output);
-        return;
+        wlr_output_rollback(output->wlr_output);
     }
 }
 
 void handle_new_output(struct wl_listener *listener, void *data) {
-    Compositor *comp = wl_container_of(listener, comp, new_output);
+    TCompositor *comp = wl_container_of(listener, comp, new_output);
     struct wlr_output *wlr_output = data;
 
-    Output *output = calloc(1, sizeof(Output));
+    TOutput *output = calloc(1, sizeof(TOutput));
     output->comp = comp;
     output->wlr_output = wlr_output;
 
@@ -51,6 +36,12 @@ void handle_new_output(struct wl_listener *listener, void *data) {
         wlr_log(WLR_ERROR, "Failed to initialize output rendering");
         free(output);
         return;
+    }
+
+    struct wlr_output_mode *mode = wlr_output_preferred_mode(wlr_output);
+    if (mode) {
+        wlr_output_set_mode(wlr_output, mode);
+        wlr_output_commit(wlr_output);
     }
 
     struct wlr_output_layout_output *layout_output = wlr_output_layout_add_auto(comp->output_layout, wlr_output);
@@ -63,11 +54,13 @@ void handle_new_output(struct wl_listener *listener, void *data) {
     output->scene_output = wlr_scene_output_create(comp->scene, wlr_output);
     wlr_scene_output_layout_add_output(comp->scene_layout, layout_output, output->scene_output);
 
-    struct wlr_output_mode *mode = wlr_output_preferred_mode(wlr_output);
-    if (mode) {
-        wlr_output_set_mode(wlr_output, mode);
-        wlr_output_commit(wlr_output);
-    }
+    struct wlr_scene_rect *background = wlr_scene_rect_create(
+            &comp->scene->tree,
+            wlr_output->width,
+            wlr_output->height,
+            (float[]){1.0f, 1.0f, 1.0f, 1.0f}
+    );
+    wlr_scene_node_set_position(&background->node, 0, 0);
 
     wl_signal_add(&wlr_output->events.frame, &output->frame);
     output->frame.notify = output_frame_notify;

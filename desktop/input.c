@@ -15,7 +15,7 @@
 #include "compositor.h"
 
 static void keyboard_key_notify(struct wl_listener *listener, void *data) {
-    Compositor *comp = wl_container_of(listener, comp, keyboard_key);
+    TCompositor *comp = wl_container_of(listener, comp, keyboard_key);
     struct wlr_keyboard_key_event *event = data;
     struct wlr_keyboard *keyboard = comp->keyboard;
 
@@ -26,23 +26,37 @@ static void keyboard_key_notify(struct wl_listener *listener, void *data) {
 
         struct wlr_output_layout_output *layout_output;
         wl_list_for_each(layout_output, &comp->output_layout->outputs, link) {
-            wlr_output_schedule_frame(layout_output->output);
+            struct wlr_output *wlr_output = layout_output->output;
+
+            if (!wlr_output->enabled) continue;
+
+            if (!wlr_output_attach_render(wlr_output, NULL)) {
+                wlr_log(WLR_ERROR, "Failed to attach render buffer");
+                continue;
+            }
+
+            wlr_renderer_begin(comp->renderer, wlr_output->width, wlr_output->height);
+            wlr_renderer_clear(comp->renderer, (float[]){1.0f, 1.0f, 1.0f, 1.0f});
+            wlr_renderer_end(comp->renderer);
+
+            if (!wlr_output_commit(wlr_output)) {
+                wlr_log(WLR_ERROR, "Failed to commit output");
+            }
         }
 
-        wl_display_flush_clients(comp->display);
-        usleep(10000);
+        usleep(100000);
+
         wl_display_terminate(comp->display);
     }
 }
-
 static void keyboard_modifiers_notify(struct wl_listener *listener, void *data) {
-    Compositor *comp = wl_container_of(listener, comp, keyboard_modifiers);
+    TCompositor *comp = wl_container_of(listener, comp, keyboard_modifiers);
     wlr_seat_set_keyboard(comp->seat, comp->keyboard);
     (void)data;
 }
 
 void handle_new_input(struct wl_listener *listener, void *data) {
-    Compositor *comp = wl_container_of(listener, comp, new_input);
+    TCompositor *comp = wl_container_of(listener, comp, new_input);
     struct wlr_input_device *device = data;
 
     switch (device->type) {
