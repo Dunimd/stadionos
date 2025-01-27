@@ -12,7 +12,7 @@
 
 ARCH := $(shell uname -m)
 CC = gcc
-CFLAGS = -g -fPIC -Wfatal-errors -Wno-error=unused-function -DWLR_USE_UNSTABLE -I/usr/include/pixman-1 -lwayland-server -lwlroots -lwayland-cursor -lwayland-egl -lxkbcommon -lpixman-1 
+CFLAGS = -g -fPIC -Wfatal-errors -Wno-error=unused-function -
 SRC_DIRS = malloc stdio string time math error fs process lpi DES
 
 SRCS = $(shell find $(SRC_DIRS) -name "*.c")
