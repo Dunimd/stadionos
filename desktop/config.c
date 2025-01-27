@@ -17,21 +17,37 @@
 
 CompositorConfig *parse_config(const char *path) {
     FILE *fh = fopen(path, "r");
-    if (!fh) return NULL;
+    if (!fh) {
+        wlr_log(WLR_ERROR, "Failed to open config file: %s", path);
+        return NULL;
+    }
 
     yaml_parser_t parser;
     yaml_event_t event;
     CompositorConfig *config = calloc(1, sizeof(CompositorConfig));
+    if (!config) {
+        wlr_log(WLR_ERROR, "Failed to allocate memory for config");
+        fclose(fh);
+        return NULL;
+    }
 
     if (!yaml_parser_initialize(&parser)) {
+        wlr_log(WLR_ERROR, "Failed to initialize yaml parser");
         fclose(fh);
+        free(config);
         return NULL;
     }
     yaml_parser_set_input_file(&parser, fh);
 
     int key = 0;
-    while (1) {
-        if (!yaml_parser_parse(&parser, &event)) break;
+    bool parse_success = true;
+    while (parse_success) {
+        if (!yaml_parser_parse(&parser, &event)) {
+            wlr_log(WLR_ERROR, "Failed to parse yaml event");
+            parse_success = false;
+            break;
+        }
+
         if (event.type == YAML_SCALAR_EVENT) {
             if (!key) {
                 // 只解析 background_image 字段
@@ -39,16 +55,38 @@ CompositorConfig *parse_config(const char *path) {
                     key = 1;
                 }
             } else {
-                config->background_image = strdup((char*)event.data.scalar.value);
+                // 检查 strdup 是否成功
+                char *temp = strdup((char*)event.data.scalar.value);
+                if (!temp) {
+                    wlr_log(WLR_ERROR, "Failed to allocate memory for background_image");
+                    parse_success = false;
+                    break;
+                }
+                config->background_image = temp;
                 key = 0;
+                wlr_log(WLR_INFO, "Hello!"); // 只在成功解析到背景图片路径时输出
             }
         }
+
+        if (event.type == YAML_STREAM_END_EVENT) {
+            parse_success = false;
+            break;
+        }
+
         yaml_event_delete(&event);
-        if (event.type == YAML_STREAM_END_EVENT) break;
     }
 
+    yaml_event_delete(&event); // 确保最后一个事件被释放
     yaml_parser_delete(&parser);
     fclose(fh);
+
+    if (!parse_success) {
+        // 释放已经分配的内存
+        free(config->background_image);
+        free(config);
+        return NULL;
+    }
+
     return config;
 }
 

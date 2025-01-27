@@ -13,6 +13,7 @@
  */
 
 #include "compositor.h"
+#include <stdio.h>
 
 static TCompositor *global_comp = NULL;
 
@@ -56,6 +57,10 @@ int main(int argc, char *argv[]) {
     if (!config) {
         wlr_log(WLR_INFO, "使用默认配置（无背景图片）");
         config = calloc(1, sizeof(CompositorConfig));
+        if (!config) {
+            wlr_log(WLR_ERROR, "无法分配默认配置内存");
+            return 1;
+        }
     }
 
     // 创建合成器实例

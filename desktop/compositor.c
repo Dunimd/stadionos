@@ -17,11 +17,11 @@
 TCompositor* compositor_create() {
     TCompositor *comp = calloc(1, sizeof(TCompositor));
     if (!comp) {
-        wlr_log(WLR_ERROR, "Failed to allocate compositor");
+        wlr_log(WLR_ERROR, "无法分配内存给合成器");
         return NULL;
     }
-    // NEW: 初始化输出链表
     wl_list_init(&comp->outputs);
+    wlr_log(WLR_DEBUG, "合成器实例已创建");
     return comp;
 }
 
