@@ -52,7 +52,7 @@ int main(int argc, char *argv[]) {
     wlr_log(WLR_INFO, "************************************启动 Onatu 合成器************************************");
 
     // 加载配置
-    const char *config_path = "./config.yaml";
+    const char *config_path = "/home/mf2024/epochos/desktop/config.yaml";
     CompositorConfig *config = parse_config(config_path);
     if (!config) {
         wlr_log(WLR_INFO, "使用默认配置（无背景图片）");

@@ -86,6 +86,14 @@ static void create_background(TCompositor *comp, struct wlr_output *output) {
     unsigned char *data = stbi_load(comp->config->background_image, &width, &height, &channels, 4);
     if (!data) {
         wlr_log(WLR_ERROR, "Failed to load background: %s", comp->config->background_image);
+        // 加载失败时，创建白色背景
+        struct wlr_scene_rect *bg = wlr_scene_rect_create(
+                &comp->scene->tree,
+                output->width,
+                output->height,
+                (float[]){1.0f, 1.0f, 1.0f, 1.0f}
+        );
+        wlr_scene_node_set_position(&bg->node, 0, 0);
         return;
     }
 
@@ -105,6 +113,14 @@ static void create_background(TCompositor *comp, struct wlr_output *output) {
         wlr_log(WLR_INFO, "Background texture created");
     } else {
         wlr_log(WLR_ERROR, "Failed to create background texture");
+        // 创建白色背景作为回退
+        struct wlr_scene_rect *bg = wlr_scene_rect_create(
+                &comp->scene->tree,
+                output->width,
+                output->height,
+                (float[]){1.0f, 1.0f, 1.0f, 1.0f}
+        );
+        wlr_scene_node_set_position(&bg->node, 0, 0);
     }
 }
 
