@@ -47,7 +47,6 @@ void test_time();
 void test_math();
 void test_errorr();
 void test_lpi();
-void test_DES();
 int  test_process();
 int  test_fs();
 

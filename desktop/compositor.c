@@ -13,155 +13,236 @@
  */
 
 #include "compositor.h"
+#include <stdlib.h>
+#include <stdio.h>
+#include <wlr/backend/session.h>
+#include <wlr/render/allocator.h>
+#include <wlr/backend/multi.h>
+#include <wlr/backend/drm.h>
+#include <wlr/backend/wayland.h>
+#include <unistd.h>
+#include <sys/socket.h>
+#include <sys/un.h>
+#include <errno.h>
+#include <string.h>
+#include "output.h"
 
-TCompositor* compositor_create() {
-    TCompositor *comp = calloc(1, sizeof(TCompositor));
-    if (!comp) {
-        wlr_log(WLR_ERROR, "无法分配内存给合成器");
+static void handle_new_output(struct wl_listener *listener, void *data);
+static void handle_new_input(struct wl_listener *listener, void *data);
+
+// 检查套接字文件是否已存在
+static bool socket_exists(const char *path) {
+    return access(path, F_OK) == 0;
+}
+
+// 动态生成唯一的套接字名称
+static char *generate_unique_socket_name(const char *base_name) {
+    const char *runtime_dir = getenv("XDG_RUNTIME_DIR");
+    if (!runtime_dir) {
+        fprintf(stderr, "XDG_RUNTIME_DIR is not set\n");
         return NULL;
     }
-    wl_list_init(&comp->outputs);
-    wlr_log(WLR_DEBUG, "合成器实例已创建");
-    return comp;
+
+    char *socket_path = malloc(256);
+    if (!socket_path) {
+        fprintf(stderr, "Failed to allocate memory for socket path\n");
+        return NULL;
+    }
+
+    int index = 0;
+    while (1) {
+        if (index == 0) {
+            snprintf(socket_path, 256, "%s/%s", runtime_dir, base_name);
+        } else {
+            snprintf(socket_path, 256, "%s/%s-%d", runtime_dir, base_name, index);
+        }
+
+        if (!socket_exists(socket_path)) {
+            return socket_path;
+        }
+
+        index++;
+    }
 }
 
-int compositor_init(TCompositor *comp) {
-    wlr_log(WLR_DEBUG, "初始化合成器...");
-
-    // 1. 创建 Wayland 显示
-    comp->display = wl_display_create();
-    if (!comp->display) {
-        wlr_log(WLR_ERROR, "[1/8] 无法创建 Wayland 显示");
-        goto error;
-    }
-    wlr_log(WLR_DEBUG, "[1/8] Wayland 显示已创建");
-
-    // 2. 创建会话（Session）并初始化后端
-    comp->session = wlr_session_create(comp->display);
-    if (!comp->session) {
-        wlr_log(WLR_ERROR, "[2/8] 无法创建会话");
-        goto error;
+void compositor_init(struct onatu_compositor *compositor) {
+    compositor->display = wl_display_create();
+    if (!compositor->display) {
+        fprintf(stderr, "Failed to create Wayland display\n");
+        exit(1);
     }
 
-    comp->backend = wlr_backend_autocreate(comp->display, comp->session);
-    if (!comp->backend) {
-        wlr_log(WLR_ERROR, "[2/8] 无法创建后端: 检查显卡驱动或设置 WLR_BACKENDS=wayland");
-        goto error;
+    // 强制使用 DRM 后端
+    struct wlr_session *session = wlr_session_create(compositor->display);
+    if (!session) {
+        fprintf(stderr, "Failed to create DRM session\n");
+        exit(1);
     }
 
-    // 3. 获取后端名称（用于调试）
-    const char *backend_name = "unknown";
-    if (wlr_backend_is_wl(comp->backend)) backend_name = "wayland";
-    else if (wlr_backend_is_drm(comp->backend)) backend_name = "drm";
-    else if (wlr_backend_is_headless(comp->backend)) backend_name = "headless";
-    wlr_log(WLR_DEBUG, "[2/8] 后端已创建: %s", backend_name);
-
-    // 4. 初始化渲染器和分配器
-    comp->renderer = wlr_renderer_autocreate(comp->backend);
-    comp->allocator = wlr_allocator_autocreate(comp->backend, comp->renderer);
-    if (!comp->renderer || !comp->allocator) {
-        wlr_log(WLR_ERROR, "[3/8] 无法创建渲染器/分配器");
-        goto error;
+    // 创建多后端
+    compositor->backend = wlr_multi_backend_create(compositor->display);
+    if (!compositor->backend) {
+        fprintf(stderr, "Failed to create multi backend\n");
+        exit(1);
     }
-    wlr_renderer_init_wl_display(comp->renderer, comp->display); // 关键：绑定渲染器到 Wayland 显示
-    wlr_log(WLR_DEBUG, "[3/8] 渲染器和分配器已初始化");
 
-    // 5. 初始化场景图和输出布局
-    comp->scene = wlr_scene_create();
-    comp->output_layout = wlr_output_layout_create();
-    comp->scene_layout = wlr_scene_attach_output_layout(comp->scene, comp->output_layout);
-    wlr_log(WLR_DEBUG, "[4/8] 场景图已初始化");
-
-    // 6. 创建 XDG Shell
-    comp->xdg_shell = wlr_xdg_shell_create(comp->display, 6);
-    if (!comp->xdg_shell) {
-        wlr_log(WLR_ERROR, "[5/8] 无法创建 XDG Shell");
-        goto error;
+    // 添加 DRM 后端
+    // 修改 wlr_drm_backend_create 函数调用，传入正确的参数
+    struct wlr_backend *drm_backend = wlr_drm_backend_create(compositor->display, session, NULL, NULL);
+    if (!drm_backend) {
+        fprintf(stderr, "Failed to create DRM backend\n");
+        exit(1);
     }
-    wlr_log(WLR_DEBUG, "[5/8] XDG Shell 已创建");
+    wlr_multi_backend_add(compositor->backend, drm_backend);
 
-    // 7. 注册事件监听器
-    wl_signal_add(&comp->backend->events.new_output, &comp->new_output);
-    comp->new_output.notify = handle_new_output;
-    wl_signal_add(&comp->backend->events.new_input, &comp->new_input);
-    comp->new_input.notify = handle_new_input;
-    wlr_log(WLR_DEBUG, "[6/8] 事件监听器已注册");
-
-    // 8. 启动后端
-    if (!wlr_backend_start(comp->backend)) {
-        wlr_log(WLR_ERROR, "[7/8] 无法启动后端: %s (错误: %s)", backend_name, strerror(errno));
-        goto error;
+    // 添加 Wayland 后端
+    // 修改 wlr_wl_backend_create 函数调用，传入正确的参数
+    struct wlr_backend *wayland_backend = wlr_wl_backend_create(compositor->display, NULL);
+    if (!wayland_backend) {
+        fprintf(stderr, "Failed to create Wayland backend\n");
+        exit(1);
     }
-    wlr_log(WLR_DEBUG, "[7/8] 后端已启动");
+    wlr_multi_backend_add(compositor->backend, wayland_backend);
 
-    // 9. 注册必要的全局对象
-    wlr_compositor_create(comp->display, 5, comp->renderer);
-    wlr_data_device_manager_create(comp->display);
-    wlr_log(WLR_DEBUG, "[8/8] 全局对象已注册");
+    // 创建渲染器和分配器
+    compositor->renderer = wlr_renderer_autocreate(compositor->backend);
+    compositor->allocator = wlr_allocator_autocreate(compositor->backend, compositor->renderer);
+    if (!compositor->renderer || !compositor->allocator) {
+        fprintf(stderr, "Failed to create renderer or allocator\n");
+        exit(1);
+    }
 
-    wlr_log(WLR_INFO, "合成器初始化成功");
+    wlr_renderer_init_wl_display(compositor->renderer, compositor->display);
+
+    // 初始化输入和输出列表
+    wl_list_init(&compositor->keyboards);
+    wl_list_init(&compositor->pointers);
+    wl_list_init(&compositor->outputs);
+
+    // 监听新输出和输入设备
+    compositor->new_output.notify = handle_new_output;
+    wl_signal_add(&compositor->backend->events.new_output, &compositor->new_output);
+
+    compositor->new_input.notify = handle_new_input;
+    wl_signal_add(&compositor->backend->events.new_input, &compositor->new_input);
+
+    // 创建 seat
+    compositor->seat = wlr_seat_create(compositor->display, "seat0");
+}
+
+int compositor_run(struct onatu_compositor *compositor) {
+    if (!wlr_backend_start(compositor->backend)) {
+        fprintf(stderr, "Failed to start backend\n");
+        return 1;
+    }
+
+    // 动态生成唯一的套接字名称
+    char *socket_path = generate_unique_socket_name("Onatu");
+    if (!socket_path) {
+        fprintf(stderr, "Failed to generate unique socket name\n");
+        return 1;
+    }
+
+    // 设置 WAYLAND_DISPLAY 环境变量
+    const char *socket_name = strrchr(socket_path, '/') + 1;
+    if (setenv("WAYLAND_DISPLAY", socket_name, 1) != 0) {
+        fprintf(stderr, "Failed to set WAYLAND_DISPLAY environment variable\n");
+        free(socket_path);
+        return 1;
+    }
+
+    // 删除已存在的套接字文件（确保安全）
+    unlink(socket_path);
+
+    // 创建 UNIX 域套接字
+    int sockfd = socket(AF_UNIX, SOCK_STREAM, 0);
+    if (sockfd < 0) {
+        fprintf(stderr, "Failed to create socket: %s\n", strerror(errno));
+        free(socket_path);
+        return 1;
+    }
+
+    // 绑定套接字到文件路径
+    struct sockaddr_un addr;
+    memset(&addr, 0, sizeof(addr));
+    addr.sun_family = AF_UNIX;
+    strncpy(addr.sun_path, socket_path, sizeof(addr.sun_path) - 1);
+
+    if (bind(sockfd, (struct sockaddr *)&addr, sizeof(addr)) < 0) {
+        fprintf(stderr, "Failed to bind socket: %s\n", strerror(errno));
+        close(sockfd);
+        free(socket_path);
+        return 1;
+    }
+
+    // 监听套接字
+    if (listen(sockfd, 5) < 0) {
+        fprintf(stderr, "Failed to listen on socket: %s\n", strerror(errno));
+        close(sockfd);
+        free(socket_path);
+        return 1;
+    }
+
+    // 将套接字添加到 Wayland 显示服务器
+    if (wl_display_add_socket_fd(compositor->display, sockfd) < 0) {
+        fprintf(stderr, "Failed to add socket to Wayland display\n");
+        close(sockfd);
+        free(socket_path);
+        return 1;
+    }
+
+    printf("Onatu is running on WAYLAND_DISPLAY=%s\n", socket_name);
+    wl_display_run(compositor->display);
+
+    // 关闭套接字并释放内存
+    close(sockfd);
+    free(socket_path);
     return 0;
-
-    error:
-    wlr_log(WLR_ERROR, "初始化失败，正在清理资源...");
-    compositor_destroy(comp);
-    return -1;
 }
 
-void compositor_destroy(TCompositor *comp) {
-    if (!comp) return;
-
-    wlr_log(WLR_INFO, "Destroying compositor resources...");
-
-    // NEW: 销毁所有输出
-    TOutput *output, *tmp;
-    wl_list_for_each_safe(output, tmp, &comp->outputs, link) {
-        output_destroy(output);
+void compositor_destroy(struct onatu_compositor *compositor) {
+    // 清理输出
+    struct onatu_output *output, *tmp_output;
+    wl_list_for_each_safe(output, tmp_output, &compositor->outputs, link) {
+        wl_list_remove(&output->link);
+        free(output);
     }
 
-    if (comp->scene) {
-        struct wlr_scene_output *scene_output, *tmp;
-        wl_list_for_each_safe(scene_output, tmp, &comp->scene->outputs, link) {
-            wlr_scene_output_destroy(scene_output);
-        }
+    // 清理其他资源
+    wlr_backend_destroy(compositor->backend);
+    wl_display_destroy(compositor->display);
+}
+
+static void handle_new_output(struct wl_listener *listener, void *data) {
+    struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_output);
+    struct wlr_output *wlr_output = data;
+
+    // 创建并初始化输出
+    struct onatu_output *output = calloc(1, sizeof(struct onatu_output));
+    if (!output) {
+        fprintf(stderr, "Failed to allocate output\n");
+        return;
     }
 
-    if (comp->scene) {
-        wlr_scene_node_destroy(&comp->scene->tree.node);
-        comp->scene = NULL;
-    }
+    output_init(output, wlr_output, compositor->allocator, compositor->renderer);
+    output->compositor = compositor;
 
-    if (comp->output_layout) {
-        struct wlr_output_layout_output *layout_output, *tmp;
-        wl_list_for_each_safe(layout_output, tmp, &comp->output_layout->outputs, link) {
-            wlr_output_destroy(layout_output->output);
-        }
-        wlr_output_layout_destroy(comp->output_layout);
-        comp->output_layout = NULL;
-    }
+    // 将输出添加到列表
+    wl_list_insert(&compositor->outputs, &output->link);
+}
 
-    // NEW: 销毁背景纹理
-    if (comp->background_tex) {
-        wlr_texture_destroy(comp->background_tex);
-        comp->background_tex = NULL;
-    }
+static void handle_new_input(struct wl_listener *listener, void *data) {
+    struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_input);
+    struct wlr_input_device *device = data;
 
-    if (comp->xdg_shell) comp->xdg_shell = NULL;
-    if (comp->seat) wlr_seat_destroy(comp->seat);
-    if (comp->allocator) wlr_allocator_destroy(comp->allocator);
-    if (comp->renderer) wlr_renderer_destroy(comp->renderer);
-    if (comp->backend) wlr_backend_destroy(comp->backend);
-    if (comp->session) wlr_session_destroy(comp->session);
-    if (comp->display) {
-        wl_display_destroy_clients(comp->display);
-        wl_display_destroy(comp->display);
+    switch (device->type) {
+    case WLR_INPUT_DEVICE_KEYBOARD:
+        keyboard_add(compositor, device);
+        break;
+    case WLR_INPUT_DEVICE_POINTER:
+        pointer_add(compositor, device);
+        break;
+    default:
+        break;
     }
-
-    // NEW: 释放配置
-    if (comp->config) {
-        free_config(comp->config);
-    }
-
-    free(comp);
-    wlr_log(WLR_INFO, "************************************Shutting-down Onatu Compositor************************************");
 }

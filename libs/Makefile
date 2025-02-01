@@ -12,8 +12,8 @@
 
 ARCH := $(shell uname -m)
 CC = gcc
-CFLAGS = -g -fPIC -Wfatal-errors -Wno-error=unused-function -
-SRC_DIRS = malloc stdio string time math error fs process lpi DES
+CFLAGS = -g -fPIC -Wfatal-errors -Wno-error=unused-function 
+SRC_DIRS = malloc stdio string time math error fs process lpi 
 
 SRCS = $(shell find $(SRC_DIRS) -name "*.c")
 OBJS = $(SRCS:.c=.o)

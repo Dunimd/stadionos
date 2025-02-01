@@ -13,77 +13,55 @@
  */
 
 #include "compositor.h"
+#include <wlr/types/wlr_keyboard.h>
+#include <wlr/types/wlr_pointer.h>
+#include <wlr/types/wlr_seat.h>
+#include <xkbcommon/xkbcommon.h>
+#include <stdlib.h>
+
+static void keyboard_key_notify(struct wl_listener *listener, void *data);
+static void pointer_motion_notify(struct wl_listener *listener, void *data);
+
+void keyboard_add(struct onatu_compositor *compositor, struct wlr_input_device *device) {
+    struct wlr_keyboard *keyboard = wlr_keyboard_from_input_device(device);
+
+    // 设置键盘布局
+    struct xkb_context *context = xkb_context_new(XKB_CONTEXT_NO_FLAGS);
+    struct xkb_keymap *keymap = xkb_keymap_new_from_names(context, NULL, XKB_KEYMAP_COMPILE_NO_FLAGS);
+    wlr_keyboard_set_keymap(keyboard, keymap);
+    xkb_keymap_unref(keymap);
+    xkb_context_unref(context);
+
+    // 监听键盘事件
+    struct wl_listener *listener = calloc(1, sizeof(struct wl_listener));
+    listener->notify = keyboard_key_notify;
+    wl_signal_add(&keyboard->events.key, listener);
+
+    wlr_seat_set_keyboard(compositor->seat, keyboard);
+    wl_list_insert(&compositor->keyboards, &listener->link);
+    printf("New keyboard detected: %s\n", device->name);
+}
+
+void pointer_add(struct onatu_compositor *compositor, struct wlr_input_device *device) {
+    struct wlr_pointer *pointer = wlr_pointer_from_input_device(device);
+
+    // 监听鼠标事件
+    struct wl_listener *listener = calloc(1, sizeof(struct wl_listener));
+    listener->notify = pointer_motion_notify;
+    wl_signal_add(&pointer->events.motion, listener);
+
+    wl_list_insert(&compositor->pointers, &listener->link);
+    printf("New pointer detected: %s\n", device->name);
+}
 
 static void keyboard_key_notify(struct wl_listener *listener, void *data) {
-    TCompositor *comp = wl_container_of(listener, comp, keyboard_key);
+    (void)listener; // 显式忽略未使用参数
     struct wlr_keyboard_key_event *event = data;
-    struct wlr_keyboard *keyboard = comp->keyboard;
-
-    uint32_t modifiers = wlr_keyboard_get_modifiers(keyboard);
-
-    if (event->keycode == KEY_ESC || (modifiers & WLR_MODIFIER_CTRL && event->keycode == KEY_Q)) {
-        wlr_log(WLR_INFO, "Exit requested (rendering white background)...");
-
-        struct wlr_output_layout_output *layout_output;
-        wl_list_for_each(layout_output, &comp->output_layout->outputs, link) {
-            struct wlr_output *wlr_output = layout_output->output;
-
-            if (!wlr_output->enabled) continue;
-
-            if (!wlr_output_attach_render(wlr_output, NULL)) {
-                wlr_log(WLR_ERROR, "Failed to attach render buffer");
-                continue;
-            }
-
-            wlr_renderer_begin(comp->renderer, wlr_output->width, wlr_output->height);
-            wlr_renderer_clear(comp->renderer, (float[]){1.0f, 1.0f, 1.0f, 1.0f});
-            wlr_renderer_end(comp->renderer);
-
-            if (!wlr_output_commit(wlr_output)) {
-                wlr_log(WLR_ERROR, "Failed to commit output");
-            }
-        }
-
-        usleep(100000);
-
-        wl_display_terminate(comp->display);
-    }
-}
-static void keyboard_modifiers_notify(struct wl_listener *listener, void *data) {
-    TCompositor *comp = wl_container_of(listener, comp, keyboard_modifiers);
-    wlr_seat_set_keyboard(comp->seat, comp->keyboard);
-    (void)data;
+    printf("Key event: keycode=%d, state=%d\n", event->keycode, event->state);
 }
 
-void handle_new_input(struct wl_listener *listener, void *data) {
-    TCompositor *comp = wl_container_of(listener, comp, new_input);
-    struct wlr_input_device *device = data;
-
-    switch (device->type) {
-        case WLR_INPUT_DEVICE_KEYBOARD: {
-            struct wlr_keyboard *keyboard = wlr_keyboard_from_input_device(device);
-            comp->keyboard = keyboard;
-            comp->keyboard_device = device;
-
-            struct xkb_context *context = xkb_context_new(XKB_CONTEXT_NO_FLAGS);
-            struct xkb_keymap *keymap = xkb_keymap_new_from_names(context, NULL, XKB_KEYMAP_COMPILE_NO_FLAGS);
-            wlr_keyboard_set_keymap(keyboard, keymap);
-            xkb_keymap_unref(keymap);
-            xkb_context_unref(context);
-
-            wl_signal_add(&keyboard->events.key, &comp->keyboard_key);
-            comp->keyboard_key.notify = keyboard_key_notify;
-
-            wl_signal_add(&keyboard->events.modifiers, &comp->keyboard_modifiers);
-            comp->keyboard_modifiers.notify = keyboard_modifiers_notify;
-
-            if (!comp->seat) {
-                comp->seat = wlr_seat_create(comp->display, "seat0");
-            }
-            wlr_seat_set_keyboard(comp->seat, keyboard);
-            break;
-        }
-        default:
-            break;
-    }
+static void pointer_motion_notify(struct wl_listener *listener, void *data) {
+    (void)listener; // 显式忽略未使用参数
+    struct wlr_pointer_motion_event *event = data;
+    printf("Pointer motion: dx=%f, dy=%f\n", event->delta_x, event->delta_y);
 }
