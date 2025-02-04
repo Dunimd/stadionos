@@ -17,6 +17,10 @@
 
 static void handle_new_output(struct wl_listener *listener, void *data);
 static void handle_new_input(struct wl_listener *listener, void *data);
+static void handle_new_xdg_surface(struct wl_listener *listener, void *data);
+static void handle_window_destroy(struct wl_listener *listener, void *data);
+static void handle_window_map(struct wl_listener *listener, void *data);
+static void handle_window_commit(struct wl_listener *listener, void *data);
 
 static bool socket_exists(const char *path) {
     return access(path, F_OK) == 0;
@@ -79,12 +83,17 @@ void compositor_init(struct onatu_compositor *compositor) {
     wl_list_init(&compositor->keyboards);
     wl_list_init(&compositor->pointers);
     wl_list_init(&compositor->outputs);
+    wl_list_init(&compositor->windows);
 
     compositor->new_output.notify = handle_new_output;
     wl_signal_add(&compositor->backend->events.new_output, &compositor->new_output);
 
     compositor->new_input.notify = handle_new_input;
     wl_signal_add(&compositor->backend->events.new_input, &compositor->new_input);
+
+    compositor->xdg_shell = wlr_xdg_shell_create(compositor->display, 3);
+    compositor->new_xdg_surface.notify = handle_new_xdg_surface;
+    wl_signal_add(&compositor->xdg_shell->events.new_surface, &compositor->new_xdg_surface);
 
     compositor->seat = wlr_seat_create(compositor->display, "seat0");
 }
@@ -149,6 +158,45 @@ int compositor_run(struct onatu_compositor *compositor) {
     close(sockfd);
     free(socket_path);
     return 0;
+}
+
+static void handle_new_xdg_surface(struct wl_listener *listener, void *data) {
+    struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_xdg_surface);
+    struct wlr_xdg_surface *xdg_surface = data;
+
+    if (xdg_surface->role != WLR_XDG_SURFACE_ROLE_TOPLEVEL) return;
+
+    struct onatu_window *window = calloc(1, sizeof(struct onatu_window));
+    window->xdg_surface = xdg_surface;
+    wl_list_insert(&compositor->windows, &window->link);
+
+    window->destroy.notify = handle_window_destroy;
+    wl_signal_add(&xdg_surface->events.destroy, &window->destroy);
+
+    window->map.notify = handle_window_map;
+    wl_signal_add(&xdg_surface->surface->events.map, &window->map);
+
+    window->commit.notify = handle_window_commit;
+    wl_signal_add(&xdg_surface->surface->events.commit, &window->commit);
+
+    printf("New window created: %p\n", window);
+}
+
+static void handle_window_destroy(struct wl_listener *listener, void *data) {
+    struct onatu_window *window = wl_container_of(listener, window, destroy);
+    wl_list_remove(&window->link);
+    printf("Window destroyed: %p\n", window);
+    free(window);
+}
+
+static void handle_window_map(struct wl_listener *listener, void *data) {
+    struct onatu_window *window = wl_container_of(listener, window, map);
+    printf("Window mapped: %p\n", window);
+}
+
+static void handle_window_commit(struct wl_listener *listener, void *data) {
+    struct onatu_window *window = wl_container_of(listener, window, commit);
+    printf("Window committed: %p\n", window);
 }
 
 void compositor_destroy(struct onatu_compositor *compositor) {

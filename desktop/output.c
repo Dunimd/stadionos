@@ -14,6 +14,8 @@
 
 #include "output.h"
 
+#include "compositor.h"
+
 static void output_frame_notify(struct wl_listener *listener, void *data);
 
 void output_init(struct onatu_output *output, struct wlr_output *wlr_output,
@@ -66,8 +68,31 @@ static void output_frame_notify(struct wl_listener *listener, void *data) {
     wlr_output_attach_render(wlr_output, NULL);
     wlr_renderer_begin(renderer, wlr_output->width, wlr_output->height);
 
+    // 清屏
     float color[4] = {0.2f, 0.2f, 0.2f, 1.0f};
     wlr_renderer_clear(renderer, color);
+
+    // 渲染所有窗口
+    struct onatu_window *window;
+    wl_list_for_each(window, &output->compositor->windows, link) {
+        if (window->xdg_surface->surface->mapped) {
+            struct wlr_box box = {
+                .x = 100, .y = 100, // 窗口位置
+                .width = window->xdg_surface->surface->current.width,
+                .height = window->xdg_surface->surface->current.height,
+            };
+
+            struct wlr_texture *texture = wlr_surface_get_texture(window->xdg_surface->surface);
+            if (texture) {
+                float projection[9] = {
+                    1.0f, 0.0f, 0.0f,
+                    0.0f, 1.0f, 0.0f,
+                    0.0f, 0.0f, 1.0f
+                };
+                wlr_render_texture(renderer, texture, projection, box.x, box.y, 1.0f);
+            }
+        }
+    }
 
     wlr_renderer_end(renderer);
     wlr_output_commit(wlr_output);

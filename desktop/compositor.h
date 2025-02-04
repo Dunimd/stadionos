@@ -42,6 +42,14 @@
 
 #include "output.h"
 
+struct onatu_window {
+    struct wlr_xdg_surface *xdg_surface;
+    struct wl_listener destroy;
+    struct wl_listener map;
+    struct wl_listener commit;
+    struct wl_list link;
+};
+
 struct onatu_compositor {
     struct wl_display *display;
     struct wlr_backend *backend;
@@ -50,12 +58,13 @@ struct onatu_compositor {
 
     struct wl_listener new_output;
     struct wl_listener new_input;
+    struct wl_listener new_xdg_surface;
 
     struct wlr_seat *seat;
     struct wl_list keyboards;
     struct wl_list pointers;
-
     struct wl_list outputs;
+    struct wl_list windows;
 
     struct wlr_xdg_shell *xdg_shell;
 };
