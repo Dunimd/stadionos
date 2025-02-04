@@ -15,17 +15,24 @@
 #ifndef EPOCHOS_OUTPUT_H
 #define EPOCHOS_OUTPUT_H
 
-#include "compositor.h" // 确保包含 compositor.h
+#include <stdio.h>
+#include <drm_fourcc.h>
+#include <wlr/util/log.h>
+#include <wlr/backend/drm.h>
 #include <wlr/types/wlr_output.h>
+#include <wlr/render/allocator.h>
+#include <wlr/render/wlr_renderer.h>
+
+#include "compositor.h"
 
 struct onatu_output {
     struct wlr_output *wlr_output;
     struct wl_listener frame;
     struct wl_list link;
-    struct onatu_compositor *compositor; // 需要 compositor 的完整定义
+    struct onatu_compositor *compositor;
 };
 
-void output_init(struct onatu_output *output, struct wlr_output *wlr_output, 
+void output_init(struct onatu_output *output, struct wlr_output *wlr_output,
                  struct wlr_allocator *allocator, struct wlr_renderer *renderer);
 
-#endif //EPOCHOS_OUTPUT_H
+#endif // EPOCHOS_OUTPUT_H

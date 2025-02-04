@@ -13,11 +13,6 @@
  */
 
 #include "compositor.h"
-#include <wlr/types/wlr_keyboard.h>
-#include <wlr/types/wlr_pointer.h>
-#include <wlr/types/wlr_seat.h>
-#include <xkbcommon/xkbcommon.h>
-#include <stdlib.h>
 
 static void keyboard_key_notify(struct wl_listener *listener, void *data);
 static void pointer_motion_notify(struct wl_listener *listener, void *data);
@@ -25,14 +20,12 @@ static void pointer_motion_notify(struct wl_listener *listener, void *data);
 void keyboard_add(struct onatu_compositor *compositor, struct wlr_input_device *device) {
     struct wlr_keyboard *keyboard = wlr_keyboard_from_input_device(device);
 
-    // 设置键盘布局
     struct xkb_context *context = xkb_context_new(XKB_CONTEXT_NO_FLAGS);
     struct xkb_keymap *keymap = xkb_keymap_new_from_names(context, NULL, XKB_KEYMAP_COMPILE_NO_FLAGS);
     wlr_keyboard_set_keymap(keyboard, keymap);
     xkb_keymap_unref(keymap);
     xkb_context_unref(context);
 
-    // 监听键盘事件
     struct wl_listener *listener = calloc(1, sizeof(struct wl_listener));
     listener->notify = keyboard_key_notify;
     wl_signal_add(&keyboard->events.key, listener);
@@ -45,7 +38,6 @@ void keyboard_add(struct onatu_compositor *compositor, struct wlr_input_device *
 void pointer_add(struct onatu_compositor *compositor, struct wlr_input_device *device) {
     struct wlr_pointer *pointer = wlr_pointer_from_input_device(device);
 
-    // 监听鼠标事件
     struct wl_listener *listener = calloc(1, sizeof(struct wl_listener));
     listener->notify = pointer_motion_notify;
     wl_signal_add(&pointer->events.motion, listener);
@@ -55,13 +47,19 @@ void pointer_add(struct onatu_compositor *compositor, struct wlr_input_device *d
 }
 
 static void keyboard_key_notify(struct wl_listener *listener, void *data) {
-    (void)listener; // 显式忽略未使用参数
     struct wlr_keyboard_key_event *event = data;
     printf("Key event: keycode=%d, state=%d\n", event->keycode, event->state);
+
+    if (event->state == WL_KEYBOARD_KEY_STATE_PRESSED) {
+        if (event->keycode == KEY_F4) {  // KEY_F4 is now defined
+            struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_output);
+            wl_display_terminate(compositor->display);
+        }
+    }
 }
 
 static void pointer_motion_notify(struct wl_listener *listener, void *data) {
-    (void)listener; // 显式忽略未使用参数
+    (void)listener;
     struct wlr_pointer_motion_event *event = data;
     printf("Pointer motion: dx=%f, dy=%f\n", event->delta_x, event->delta_y);
 }

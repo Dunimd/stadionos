@@ -13,26 +13,42 @@
  */
 
 #include "output.h"
-#include <wlr/render/allocator.h>
-#include <wlr/render/wlr_renderer.h>
-#include <wlr/util/log.h>
-#include <stdio.h>
 
 static void output_frame_notify(struct wl_listener *listener, void *data);
 
-void output_init(struct onatu_output *output, struct wlr_output *wlr_output, 
+void output_init(struct onatu_output *output, struct wlr_output *wlr_output,
                  struct wlr_allocator *allocator, struct wlr_renderer *renderer) {
     output->wlr_output = wlr_output;
+
+    if (!wlr_backend_is_drm(wlr_output->backend)) {
+        wlr_log(WLR_ERROR, "Non-DRM output detected, skipping format setup");
+        return;
+    }
+
+    wlr_output_set_render_format(wlr_output, DRM_FORMAT_XRGB8888);
+
+    struct wlr_output_mode *mode = wlr_output_preferred_mode(wlr_output);
+    if (mode) {
+        wlr_output_set_mode(wlr_output, mode);
+        wlr_output_enable(wlr_output, true);
+
+        if (!wlr_output_test(wlr_output)) {
+            wlr_log(WLR_ERROR, "Output mode test failed");
+            return;
+        }
+    } else {
+        wlr_log(WLR_ERROR, "No preferred mode found");
+        return;
+    }
 
     if (!wlr_output_init_render(wlr_output, allocator, renderer)) {
         wlr_log(WLR_ERROR, "Failed to initialize output renderer");
         return;
     }
 
-    struct wlr_output_mode *mode = wlr_output_preferred_mode(wlr_output);
-    if (mode) {
-        wlr_output_set_mode(wlr_output, mode);
-        wlr_output_commit(wlr_output);
+    if (!wlr_output_commit(wlr_output)) {
+        wlr_log(WLR_ERROR, "Failed to commit output configuration");
+        return;
     }
 
     output->frame.notify = output_frame_notify;
@@ -45,8 +61,6 @@ static void output_frame_notify(struct wl_listener *listener, void *data) {
     (void)data;
     struct onatu_output *output = wl_container_of(listener, output, frame);
     struct wlr_output *wlr_output = output->wlr_output;
-
-    // 使用正确的渲染器对象
     struct wlr_renderer *renderer = output->compositor->renderer;
 
     wlr_output_attach_render(wlr_output, NULL);

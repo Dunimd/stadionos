@@ -14,11 +14,25 @@
 
 #include "compositor.h"
 
+static struct onatu_compositor *global_compositor = NULL;
+
+static void handle_signal(int signal) {
+    if (global_compositor) {
+        printf("Received signal %d, shutting down...\n", signal);
+        wl_display_terminate(global_compositor->display);
+    }
+}
+
 int main(int argc, char **argv) {
     (void)argc;
     (void)argv;
 
     struct onatu_compositor compositor = {0};
+    global_compositor = &compositor;
+
+    signal(SIGINT, handle_signal);
+    signal(SIGTERM, handle_signal);
+
     compositor_init(&compositor);
     return compositor_run(&compositor);
 }

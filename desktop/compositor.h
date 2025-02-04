@@ -15,14 +15,31 @@
 #ifndef EPOCHOS_COMPOSITOR_H
 #define EPOCHOS_COMPOSITOR_H
 
+#include <stdio.h>
+#include <errno.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <sys/un.h>
+#include <sys/socket.h>
 #include <wlr/backend.h>
-#include <wlr/render/wlr_renderer.h>
-#include <wlr/types/wlr_output.h>
-#include <wlr/types/wlr_input_device.h>
-#include <wlr/types/wlr_keyboard.h>
-#include <wlr/types/wlr_pointer.h>
+#include <wlr/backend/drm.h>
+#include <wlr/backend/multi.h>
 #include <wlr/types/wlr_seat.h>
+#include <wlr/backend/wayland.h>
 #include <wayland-server-core.h>
+#include <wlr/backend/session.h>
+#include <xkbcommon/xkbcommon.h>
+#include <wlr/render/allocator.h>
+#include <wlr/types/wlr_output.h>
+#include <wlr/types/wlr_pointer.h>
+#include <wlr/types/wlr_keyboard.h>
+#include <wlr/types/wlr_xdg_shell.h>
+#include <wlr/render/wlr_renderer.h>
+#include <linux/input-event-codes.h>
+#include <wlr/types/wlr_input_device.h>
+
 #include "output.h"
 
 struct onatu_compositor {
@@ -39,13 +56,15 @@ struct onatu_compositor {
     struct wl_list pointers;
 
     struct wl_list outputs;
+
+    struct wlr_xdg_shell *xdg_shell;
 };
 
 void compositor_init(struct onatu_compositor *compositor);
-int compositor_run(struct onatu_compositor *compositor);
+int  compositor_run(struct onatu_compositor *compositor);
 void compositor_destroy(struct onatu_compositor *compositor);
 
 void keyboard_add(struct onatu_compositor *compositor, struct wlr_input_device *device);
 void pointer_add(struct onatu_compositor *compositor, struct wlr_input_device *device);
 
-#endif //EPOCHOS_COMPOSITOR_H
+#endif // EPOCHOS_COMPOSITOR_H
