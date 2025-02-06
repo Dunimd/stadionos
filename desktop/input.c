@@ -16,6 +16,7 @@
 
 static void keyboard_key_notify(struct wl_listener *listener, void *data);
 static void pointer_motion_notify(struct wl_listener *listener, void *data);
+static void pointer_button_notify(struct wl_listener *listener, void *data);
 
 void keyboard_add(struct onatu_compositor *compositor, struct wlr_input_device *device) {
     struct wlr_keyboard *keyboard = wlr_keyboard_from_input_device(device);
@@ -42,24 +43,61 @@ void pointer_add(struct onatu_compositor *compositor, struct wlr_input_device *d
     listener->notify = pointer_motion_notify;
     wl_signal_add(&pointer->events.motion, listener);
 
+    struct wl_listener *button_listener = calloc(1, sizeof(struct wl_listener));
+    button_listener->notify = pointer_button_notify;
+    wl_signal_add(&pointer->events.button, button_listener);
+
     wl_list_insert(&compositor->pointers, &listener->link);
+    wl_list_insert(&compositor->pointers, &button_listener->link);
     printf("New pointer detected: %s\n", device->name);
 }
 
 static void keyboard_key_notify(struct wl_listener *listener, void *data) {
     struct wlr_keyboard_key_event *event = data;
-    printf("Key event: keycode=%d, state=%d\n", event->keycode, event->state);
+    struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_output);
 
-    if (event->state == WL_KEYBOARD_KEY_STATE_PRESSED) {
-        if (event->keycode == KEY_F4) {  // KEY_F4 is now defined
-            struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_output);
-            wl_display_terminate(compositor->display);
-        }
+    struct wlr_surface *focus_surface = compositor->seat->keyboard_state.focused_surface;
+    if (focus_surface) {
+        wlr_seat_keyboard_notify_key(compositor->seat, event->time_msec, event->keycode, event->state);
     }
 }
 
 static void pointer_motion_notify(struct wl_listener *listener, void *data) {
-    (void)listener;
+    struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_input);
     struct wlr_pointer_motion_event *event = data;
-    printf("Pointer motion: dx=%f, dy=%f\n", event->delta_x, event->delta_y);
+
+    wlr_cursor_move(compositor->cursor, event->device, event->delta_x, event->delta_y);
+    wlr_seat_pointer_notify_motion(compositor->seat, event->time_msec, compositor->cursor->x, compositor->cursor->y);
+}
+
+static void pointer_button_notify(struct wl_listener *listener, void *data) {
+    struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_input);
+    struct wlr_pointer_button_event *event = data;
+
+    if (event->state == WLR_BUTTON_PRESSED) {
+        double sx, sy;
+        struct wlr_surface *surface = NULL;
+        struct onatu_window *window = NULL;
+
+        wl_list_for_each(window, &compositor->windows, link) {
+            if (window->xdg_surface->surface->mapped) {
+                struct wlr_box box = {
+                    .x = window->x,
+                    .y = window->y,
+                    .width = window->xdg_surface->surface->current.width,
+                    .height = window->xdg_surface->surface->current.height,
+                };
+                if (wlr_box_contains_point(&box, compositor->cursor->x, compositor->cursor->y)) {
+                    surface = window->xdg_surface->surface;
+                    break;
+                }
+            }
+        }
+
+        if (surface) {
+            wlr_seat_pointer_notify_enter(compositor->seat, surface, compositor->cursor->x, compositor->cursor->y);
+            wlr_seat_pointer_notify_button(compositor->seat, event->time_msec, event->button, event->state);
+            wlr_seat_keyboard_notify_enter(compositor->seat, surface);
+        }
+    }
 }

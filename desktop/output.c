@@ -59,8 +59,7 @@ void output_init(struct onatu_output *output, struct wlr_output *wlr_output,
     printf("Output initialized: %s\n", wlr_output->name);
 }
 
-static void output_frame_notify(struct wl_listener *listener, void *data) {
-    (void)data;
+static void output_frame_notify(struct wl_listener *listener, void *data __attribute__((unused))) {
     struct onatu_output *output = wl_container_of(listener, output, frame);
     struct wlr_output *wlr_output = output->wlr_output;
     struct wlr_renderer *renderer = output->compositor->renderer;
@@ -72,14 +71,32 @@ static void output_frame_notify(struct wl_listener *listener, void *data) {
     float color[4] = {0.2f, 0.2f, 0.2f, 1.0f};
     wlr_renderer_clear(renderer, color);
 
+    // 绘制任务栏
+    float taskbar_color[4] = {0.1f, 0.1f, 0.1f, 1.0f};
+    struct wlr_box taskbar_box = {
+        .x = 0,
+        .y = wlr_output->height - 30,
+        .width = wlr_output->width,
+        .height = 30
+    };
+    wlr_renderer_scissor(renderer, &taskbar_box);
+    wlr_renderer_clear(renderer, taskbar_color);
+
     // 渲染所有窗口
     struct onatu_window *window;
     wl_list_for_each(window, &output->compositor->windows, link) {
         if (window->xdg_surface->surface->mapped) {
+            // 动态获取窗口的位置和大小
+            window->x = window->xdg_surface->surface->current.x;
+            window->y = window->xdg_surface->surface->current.y;
+            int width = window->xdg_surface->surface->current.width;
+            int height = window->xdg_surface->surface->current.height;
+
             struct wlr_box box = {
-                .x = 100, .y = 100, // 窗口位置
-                .width = window->xdg_surface->surface->current.width,
-                .height = window->xdg_surface->surface->current.height,
+                .x = window->x,
+                .y = window->y,
+                .width = width,
+                .height = height,
             };
 
             struct wlr_texture *texture = wlr_surface_get_texture(window->xdg_surface->surface);
