@@ -67,7 +67,10 @@ static void pointer_motion_notify(struct wl_listener *listener, void *data) {
     struct wlr_pointer_motion_event *event = data;
 
     wlr_cursor_move(compositor->cursor, event->device, event->delta_x, event->delta_y);
-    wlr_seat_pointer_notify_motion(compositor->seat, event->time_msec, compositor->cursor->x, compositor->cursor->y);
+
+    double cursor_x, cursor_y;
+    wlr_cursor_get_position(compositor->cursor, &cursor_x, &cursor_y);
+    wlr_seat_pointer_notify_motion(compositor->seat, event->time_msec, cursor_x, cursor_y);
 }
 
 static void pointer_button_notify(struct wl_listener *listener, void *data) {
@@ -75,7 +78,6 @@ static void pointer_button_notify(struct wl_listener *listener, void *data) {
     struct wlr_pointer_button_event *event = data;
 
     if (event->state == WLR_BUTTON_PRESSED) {
-        double sx, sy;
         struct wlr_surface *surface = NULL;
         struct onatu_window *window = NULL;
 
@@ -97,7 +99,7 @@ static void pointer_button_notify(struct wl_listener *listener, void *data) {
         if (surface) {
             wlr_seat_pointer_notify_enter(compositor->seat, surface, compositor->cursor->x, compositor->cursor->y);
             wlr_seat_pointer_notify_button(compositor->seat, event->time_msec, event->button, event->state);
-            wlr_seat_keyboard_notify_enter(compositor->seat, surface);
+            wlr_seat_keyboard_notify_enter(compositor->seat, surface, NULL, 0, NULL);
         }
     }
 }

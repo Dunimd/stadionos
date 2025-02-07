@@ -31,6 +31,7 @@
 #include <wayland-server-core.h>
 #include <wlr/backend/session.h>
 #include <xkbcommon/xkbcommon.h>
+#include <wlr/types/wlr_cursor.h>
 #include <wlr/render/allocator.h>
 #include <wlr/types/wlr_output.h>
 #include <wlr/types/wlr_pointer.h>
@@ -40,10 +41,11 @@
 #include <linux/input-event-codes.h>
 #include <wlr/types/wlr_data_device.h>
 #include <wlr/types/wlr_input_device.h>
+#include <wlr/types/wlr_output_layout.h>
 #include <wlr/types/wlr_layer_shell_v1.h>
 #include <wlr/types/wlr_xdg_decoration_v1.h>
 #include <wlr/types/wlr_foreign_toplevel_management_v1.h>
-
+#include "wlr-layer-shell-unstable-v1-client-protocol.h"
 
 #include "output.h"
 
@@ -53,6 +55,7 @@ struct onatu_window {
     struct wl_listener map;
     struct wl_listener commit;
     struct wl_list link;
+    int x, y; // 添加位置成员
 };
 
 struct onatu_compositor {

@@ -82,7 +82,18 @@ void compositor_init(struct onatu_compositor *compositor) {
     }
 
     compositor->cursor = wlr_cursor_create();
-    compositor->cursor->output_layout = wlr_output_layout_create();
+    if (!compositor->cursor) {
+        fprintf(stderr, "Failed to create cursor\n");
+        exit(1);
+    }
+
+    compositor->output_layout = wlr_output_layout_create();
+    if (!compositor->output_layout) {
+        fprintf(stderr, "Failed to create output layout\n");
+        exit(1);
+}
+
+wlr_cursor_attach_output_layout(compositor->cursor, compositor->output_layout);
 
     wl_list_init(&compositor->keyboards);
     wl_list_init(&compositor->pointers);
@@ -101,7 +112,7 @@ void compositor_init(struct onatu_compositor *compositor) {
 
     compositor->seat = wlr_seat_create(compositor->display, "seat0");
 
-    compositor->layer_shell = wlr_layer_shell_v1_create(compositor->display);
+    compositor->layer_shell = wlr_layer_shell_v1_create(compositor->display, 3);
     if (!compositor->layer_shell) {
         fprintf(stderr, "Failed to create layer shell\n");
         exit(1);
@@ -211,8 +222,10 @@ static void handle_window_destroy(struct wl_listener *listener, void *data __att
     free(window);
 }
 
-static void handle_window_map(struct wl_listener *listener, void *data __attribute__((unused))) {
+static void handle_window_map(struct wl_listener *listener, void *data) {
     struct onatu_window *window = wl_container_of(listener, window, map);
+    window->x = 100;
+    window->y = 100;
     printf("Window mapped: %p\n", window);
 }
 
@@ -248,7 +261,7 @@ static void handle_pointer_button(struct wl_listener *listener, void *data) {
         if (surface) {
             wlr_seat_pointer_notify_enter(compositor->seat, surface, compositor->cursor->x, compositor->cursor->y);
             wlr_seat_pointer_notify_button(compositor->seat, event->time_msec, event->button, event->state);
-            wlr_seat_keyboard_notify_enter(compositor->seat, surface);
+            wlr_seat_keyboard_notify_enter(compositor->seat, surface, NULL, 0, NULL);
         }
     }
 }

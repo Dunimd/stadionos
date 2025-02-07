@@ -59,7 +59,7 @@ void output_init(struct onatu_output *output, struct wlr_output *wlr_output,
     printf("Output initialized: %s\n", wlr_output->name);
 }
 
-static void output_frame_notify(struct wl_listener *listener, void *data __attribute__((unused))) {
+static void output_frame_notify(struct wl_listener *listener, void *data) {
     struct onatu_output *output = wl_container_of(listener, output, frame);
     struct wlr_output *wlr_output = output->wlr_output;
     struct wlr_renderer *renderer = output->compositor->renderer;
@@ -83,16 +83,15 @@ static void output_frame_notify(struct wl_listener *listener, void *data __attri
     struct onatu_window *window;
     wl_list_for_each(window, &output->compositor->windows, link) {
         if (window->xdg_surface->surface->mapped) {
-            window->x = window->xdg_surface->surface->current.x;
-            window->y = window->xdg_surface->surface->current.y;
-            int width = window->xdg_surface->surface->current.width;
-            int height = window->xdg_surface->surface->current.height;
+            // 从 wlr_xdg_surface 获取几何信息
+            struct wlr_box geometry;
+            wlr_xdg_surface_get_geometry(window->xdg_surface, &geometry);
 
             struct wlr_box box = {
-                .x = window->x,
-                .y = window->y,
-                .width = width,
-                .height = height,
+                .x = geometry.x,
+                .y = geometry.y,
+                .width = geometry.width,
+                .height = geometry.height,
             };
 
             struct wlr_texture *texture = wlr_surface_get_texture(window->xdg_surface->surface);
