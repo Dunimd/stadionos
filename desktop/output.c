@@ -67,11 +67,9 @@ static void output_frame_notify(struct wl_listener *listener, void *data __attri
     wlr_output_attach_render(wlr_output, NULL);
     wlr_renderer_begin(renderer, wlr_output->width, wlr_output->height);
 
-    // 清屏
     float color[4] = {0.2f, 0.2f, 0.2f, 1.0f};
     wlr_renderer_clear(renderer, color);
 
-    // 绘制任务栏
     float taskbar_color[4] = {0.1f, 0.1f, 0.1f, 1.0f};
     struct wlr_box taskbar_box = {
         .x = 0,
@@ -82,11 +80,9 @@ static void output_frame_notify(struct wl_listener *listener, void *data __attri
     wlr_renderer_scissor(renderer, &taskbar_box);
     wlr_renderer_clear(renderer, taskbar_color);
 
-    // 渲染所有窗口
     struct onatu_window *window;
     wl_list_for_each(window, &output->compositor->windows, link) {
         if (window->xdg_surface->surface->mapped) {
-            // 动态获取窗口的位置和大小
             window->x = window->xdg_surface->surface->current.x;
             window->y = window->xdg_surface->surface->current.y;
             int width = window->xdg_surface->surface->current.width;
