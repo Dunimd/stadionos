@@ -60,6 +60,7 @@ void output_init(struct onatu_output *output, struct wlr_output *wlr_output,
 }
 
 static void output_frame_notify(struct wl_listener *listener, void *data) {
+    (void)data;
     struct onatu_output *output = wl_container_of(listener, output, frame);
     struct wlr_output *wlr_output = output->wlr_output;
     struct wlr_renderer *renderer = output->compositor->renderer;
@@ -70,28 +71,13 @@ static void output_frame_notify(struct wl_listener *listener, void *data) {
     float color[4] = {0.2f, 0.2f, 0.2f, 1.0f};
     wlr_renderer_clear(renderer, color);
 
-    float taskbar_color[4] = {0.1f, 0.1f, 0.1f, 1.0f};
-    struct wlr_box taskbar_box = {
-        .x = 0,
-        .y = wlr_output->height - 30,
-        .width = wlr_output->width,
-        .height = 30
-    };
-    wlr_renderer_scissor(renderer, &taskbar_box);
-    wlr_renderer_clear(renderer, taskbar_color);
-
     struct onatu_window *window;
     wl_list_for_each(window, &output->compositor->windows, link) {
         if (window->xdg_surface->surface->mapped) {
-            // 从 wlr_xdg_surface 获取几何信息
-            struct wlr_box geometry;
-            wlr_xdg_surface_get_geometry(window->xdg_surface, &geometry);
-
             struct wlr_box box = {
-                .x = geometry.x,
-                .y = geometry.y,
-                .width = geometry.width,
-                .height = geometry.height,
+                .x = 100, .y = 100,
+                .width = window->xdg_surface->surface->current.width,
+                .height = window->xdg_surface->surface->current.height,
             };
 
             struct wlr_texture *texture = wlr_surface_get_texture(window->xdg_surface->surface);
