@@ -21,7 +21,6 @@ static void handle_new_xdg_surface(struct wl_listener *listener, void *data);
 static void handle_window_destroy(struct wl_listener *listener, void *data);
 static void handle_window_map(struct wl_listener *listener, void *data);
 static void handle_window_commit(struct wl_listener *listener, void *data);
-static void handle_pointer_button(struct wl_listener *listener, void *data);
 
 static bool socket_exists(const char *path) {
     return access(path, F_OK) == 0;
@@ -81,20 +80,6 @@ void compositor_init(struct onatu_compositor *compositor) {
         exit(1);
     }
 
-    compositor->cursor = wlr_cursor_create();
-    if (!compositor->cursor) {
-        fprintf(stderr, "Failed to create cursor\n");
-        exit(1);
-    }
-
-    compositor->output_layout = wlr_output_layout_create();
-    if (!compositor->output_layout) {
-        fprintf(stderr, "Failed to create output layout\n");
-        exit(1);
-}
-
-wlr_cursor_attach_output_layout(compositor->cursor, compositor->output_layout);
-
     wl_list_init(&compositor->keyboards);
     wl_list_init(&compositor->pointers);
     wl_list_init(&compositor->outputs);
@@ -111,24 +96,6 @@ wlr_cursor_attach_output_layout(compositor->cursor, compositor->output_layout);
     wl_signal_add(&compositor->xdg_shell->events.new_surface, &compositor->new_xdg_surface);
 
     compositor->seat = wlr_seat_create(compositor->display, "seat0");
-
-    compositor->layer_shell = wlr_layer_shell_v1_create(compositor->display, 3);
-    if (!compositor->layer_shell) {
-        fprintf(stderr, "Failed to create layer shell\n");
-        exit(1);
-    }
-
-    compositor->decoration_manager = wlr_xdg_decoration_manager_v1_create(compositor->display);
-    if (!compositor->decoration_manager) {
-        fprintf(stderr, "Failed to create xdg decoration manager\n");
-        exit(1);
-    }
-
-    compositor->data_device_manager = wlr_data_device_manager_create(compositor->display);
-    if (!compositor->data_device_manager) {
-        fprintf(stderr, "Failed to create data device manager\n");
-        exit(1);
-    }
 }
 
 int compositor_run(struct onatu_compositor *compositor) {
@@ -215,7 +182,8 @@ static void handle_new_xdg_surface(struct wl_listener *listener, void *data) {
     printf("New window created: %p\n", window);
 }
 
-static void handle_window_destroy(struct wl_listener *listener, void *data __attribute__((unused))) {
+static void handle_window_destroy(struct wl_listener *listener, void *data) {
+    (void)data;
     struct onatu_window *window = wl_container_of(listener, window, destroy);
     wl_list_remove(&window->link);
     printf("Window destroyed: %p\n", window);
@@ -223,47 +191,15 @@ static void handle_window_destroy(struct wl_listener *listener, void *data __att
 }
 
 static void handle_window_map(struct wl_listener *listener, void *data) {
+    (void)data;
     struct onatu_window *window = wl_container_of(listener, window, map);
-    window->x = 100;
-    window->y = 100;
     printf("Window mapped: %p\n", window);
 }
 
-static void handle_window_commit(struct wl_listener *listener, void *data __attribute__((unused))) {
+static void handle_window_commit(struct wl_listener *listener, void *data) {
+    (void)data;
     struct onatu_window *window = wl_container_of(listener, window, commit);
     printf("Window committed: %p\n", window);
-}
-
-static void handle_pointer_button(struct wl_listener *listener, void *data) {
-    struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_input);
-    struct wlr_pointer_button_event *event = data;
-
-    if (event->state == WLR_BUTTON_PRESSED) {
-        double sx, sy;
-        struct wlr_surface *surface = NULL;
-        struct onatu_window *window = NULL;
-
-        wl_list_for_each(window, &compositor->windows, link) {
-            if (window->xdg_surface->surface->mapped) {
-                struct wlr_box box = {
-                    .x = window->x,
-                    .y = window->y,
-                    .width = window->xdg_surface->surface->current.width,
-                    .height = window->xdg_surface->surface->current.height,
-                };
-                if (wlr_box_contains_point(&box, compositor->cursor->x, compositor->cursor->y)) {
-                    surface = window->xdg_surface->surface;
-                    break;
-                }
-            }
-        }
-
-        if (surface) {
-            wlr_seat_pointer_notify_enter(compositor->seat, surface, compositor->cursor->x, compositor->cursor->y);
-            wlr_seat_pointer_notify_button(compositor->seat, event->time_msec, event->button, event->state);
-            wlr_seat_keyboard_notify_enter(compositor->seat, surface, NULL, 0, NULL);
-        }
-    }
 }
 
 void compositor_destroy(struct onatu_compositor *compositor) {
