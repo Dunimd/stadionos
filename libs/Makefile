@@ -12,7 +12,7 @@
 
 ARCH := $(shell uname -m)
 CC = gcc
-CFLAGS = -g -fPIC -Wfatal-errors -Wno-error=unused-function 
+CFLAGS = -g -fPIC -Wfatal-errors -Wno-error=unused-function -lyaml
 SRC_DIRS = malloc stdio string time math error fs process lpi 
 
 SRCS = $(shell find $(SRC_DIRS) -name "*.c")

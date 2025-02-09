@@ -15,6 +15,11 @@
 #ifndef LIBS_LPI_H
 #define LIBS_LPI_H
 
+#include <yaml.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
 #include "./errorr.h"
 #include "./fsd.h"
 #include "./malloc.h"
@@ -28,8 +33,50 @@
 #define CONFIG_USR "./usr.cof"
 #define USR Sgusr()
 
+typedef enum {
+    NODE_SCALAR,
+    NODE_SEQUENCE,
+    NODE_MAPPING
+} TNodeType;
+
+typedef enum {
+    PATH_KEY,
+    PATH_INDEX
+} TPathPartType;
+
+typedef struct TPathPart {
+    TPathPartType type;
+    union {
+        char *key;
+        size_t index;
+    } value;
+} TPathPart;
+
+typedef struct TMapEntry TMapEntry;
+
+typedef struct TNode {
+    TNodeType type;
+    union {
+        char *scalar;
+        struct {
+            struct TNode **items;
+            size_t count;
+        } sequence;
+        struct {
+            TMapEntry *entries;
+        } mapping;
+    } data;
+} TNode;
+
+struct TMapEntry {
+    char *key;
+    TNode *value;
+    TMapEntry *next;
+};
+
 ssize_t Srcof(const char *file, const char *key, void *buf,size_t bufsize);
 int     Swcof(const char *file, const char *key, const char *value);
 char*   Sgusr();
+char*   Syaml(const char *file, const char *key);
 
 #endif //LIBS_LPI_H
