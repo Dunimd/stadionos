@@ -31,7 +31,6 @@
 #include <wayland-server-core.h>
 #include <wlr/backend/session.h>
 #include <xkbcommon/xkbcommon.h>
-#include <wlr/types/wlr_cursor.h>
 #include <wlr/render/allocator.h>
 #include <wlr/types/wlr_output.h>
 #include <wlr/types/wlr_pointer.h>
@@ -39,13 +38,7 @@
 #include <wlr/types/wlr_xdg_shell.h>
 #include <wlr/render/wlr_renderer.h>
 #include <linux/input-event-codes.h>
-#include <wlr/types/wlr_data_device.h>
 #include <wlr/types/wlr_input_device.h>
-#include <wlr/types/wlr_output_layout.h>
-#include <wlr/types/wlr_layer_shell_v1.h>
-#include <wlr/types/wlr_xdg_decoration_v1.h>
-#include <wlr/types/wlr_foreign_toplevel_management_v1.h>
-#include "wlr-layer-shell-unstable-v1-client-protocol.h"
 
 #include "output.h"
 
@@ -55,7 +48,6 @@ struct onatu_window {
     struct wl_listener map;
     struct wl_listener commit;
     struct wl_list link;
-    int x, y; // 添加位置成员
 };
 
 struct onatu_compositor {
@@ -63,7 +55,6 @@ struct onatu_compositor {
     struct wlr_backend *backend;
     struct wlr_renderer *renderer;
     struct wlr_allocator *allocator;
-    struct wlr_cursor *cursor;
 
     struct wl_listener new_output;
     struct wl_listener new_input;
@@ -76,9 +67,6 @@ struct onatu_compositor {
     struct wl_list windows;
 
     struct wlr_xdg_shell *xdg_shell;
-    struct wlr_layer_shell_v1 *layer_shell;
-    struct wlr_xdg_decoration_manager_v1 *decoration_manager;
-    struct wlr_data_device_manager *data_device_manager;
 };
 
 void compositor_init(struct onatu_compositor *compositor);
