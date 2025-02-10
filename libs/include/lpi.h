@@ -31,6 +31,7 @@
 
 #define GLOBAL_BUFFER_SIZE 1024
 #define CONFIG_USR "./usr.cof"
+#define CONFIG_ENV "./env.cof"
 #define USR Sgusr()
 
 typedef enum {
@@ -78,5 +79,6 @@ ssize_t Srcof(const char *file, const char *key, void *buf,size_t bufsize);
 int     Swcof(const char *file, const char *key, const char *value);
 char*   Sgusr();
 char*   Syaml(const char *file, const char *key);
+char    Sgetenv(char *wh, char *key);
 
 #endif //LIBS_LPI_H

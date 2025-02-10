@@ -252,6 +252,42 @@ void free_node(TNode *node) {
     free(node);
 }
 
+/**
+ * @brief Extracts a value from a YAML file based on a key path.
+ *
+ * This function parses the specified YAML file and retrieves the value associated with the given
+ * key path. The key path supports nested mappings (objects) and sequences (arrays), using dot
+ * notation (`.`) for nested fields and square brackets (`[]`) for array indices.
+ *
+ * Example key paths:
+ * - "person.name": Extracts the `name` field under the `person` object.
+ * - "person.address[0].city": Extracts the `city` field of the first element in the `address` array.
+ *
+ * @param file The path to the YAML file. Must be a valid file path.
+ * @param key  The key path specifying the value to extract. The key path uses dot-separated field
+ *             names and array indices (e.g., "person.hobbies[1].type").
+ *
+ * @return Returns a dynamically allocated string representation of the value associated with the
+ *         key path. The caller is responsible for freeing the returned string using `free()`.
+ *         If the value is not found or an error occurs, returns `NULL`.
+ *
+ * @note
+ * - Array indices are zero-based.
+ * - If the YAML file is malformed or the key path is invalid, the function returns `NULL`.
+ * - The returned string is dynamically allocated and must be freed by the caller.
+ *
+ * @example
+ * The following example demonstrates how to use the `Syaml()` function:
+ * ```c
+ * char *value = Syaml("test.yaml", "person.address[0].city");
+ * if (value) {
+ *     Sprint("City: %s\n", value);
+ *     Sfree(value); // Free the dynamically allocated memory
+ * } else {
+ *     Sprint("Value not found or error occurred.\n");
+ * }
+ * ```
+ */
 char* Syaml(const char *file, const char *key) {
     TNode *root = parse_yaml(file);
     if (!root) return NULL;
