@@ -47,6 +47,10 @@ struct onatu_window {
     struct wl_listener destroy;
     struct wl_listener map;
     struct wl_listener commit;
+    int width;
+    int height;
+    struct wlr_texture *texture;
+    struct wlr_box projection;
     struct wl_list link;
 };
 

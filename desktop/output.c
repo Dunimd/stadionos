@@ -13,14 +13,21 @@
  */
 
 #include "output.h"
-
 #include "compositor.h"
+#include "graphics.h"
 
 static void output_frame_notify(struct wl_listener *listener, void *data);
 
 void output_init(struct onatu_output *output, struct wlr_output *wlr_output,
                  struct wlr_allocator *allocator, struct wlr_renderer *renderer) {
     output->wlr_output = wlr_output;
+    output->compositor = compositor;
+    wl_list_insert(&compositor->outputs, &output->link);
+
+    output->frame.notify = output_frame_notify;
+    wl_signal_add(&wlr_output->events.frame, &output->frame);
+
+    wlr_output_init_render(wlr_output, allocator, renderer);
 
     if (!wlr_backend_is_drm(wlr_output->backend)) {
         wlr_log(WLR_ERROR, "Non-DRM output detected, skipping format setup");
@@ -33,11 +40,6 @@ void output_init(struct onatu_output *output, struct wlr_output *wlr_output,
     if (mode) {
         wlr_output_set_mode(wlr_output, mode);
         wlr_output_enable(wlr_output, true);
-
-        if (!wlr_output_test(wlr_output)) {
-            wlr_log(WLR_ERROR, "Output mode test failed");
-            return;
-        }
     } else {
         wlr_log(WLR_ERROR, "No preferred mode found");
         return;
@@ -48,50 +50,44 @@ void output_init(struct onatu_output *output, struct wlr_output *wlr_output,
         return;
     }
 
-    if (!wlr_output_commit(wlr_output)) {
-        wlr_log(WLR_ERROR, "Failed to commit output configuration");
-        return;
-    }
-
+    // 连接帧事件
     output->frame.notify = output_frame_notify;
     wl_signal_add(&wlr_output->events.frame, &output->frame);
-    wlr_output_create_global(wlr_output);
-    printf("Output initialized: %s\n", wlr_output->name);
 }
 
 static void output_frame_notify(struct wl_listener *listener, void *data) {
-    (void)data;
     struct onatu_output *output = wl_container_of(listener, output, frame);
-    struct wlr_output *wlr_output = output->wlr_output;
     struct wlr_renderer *renderer = output->compositor->renderer;
 
-    wlr_output_attach_render(wlr_output, NULL);
-    wlr_renderer_begin(renderer, wlr_output->width, wlr_output->height);
+    wlr_output_make_current(output->wlr_output, NULL);
+    wlr_renderer_begin(renderer, output->wlr_output->width, output->wlr_output->height);
 
-    float color[4] = {0.2f, 0.2f, 0.2f, 1.0f};
-    wlr_renderer_clear(renderer, color);
+    float clear_color[4] = {0.0f, 0.0f, 0.0f, 1.0f};
+    wlr_renderer_clear(renderer, clear_color);
 
     struct onatu_window *window;
     wl_list_for_each(window, &output->compositor->windows, link) {
-        if (window->xdg_surface->surface->mapped) {
-            struct wlr_box box = {
-                .x = 100, .y = 100,
-                .width = window->xdg_surface->surface->current.width,
-                .height = window->xdg_surface->surface->current.height,
-            };
+        if (window == output->active_window) {
+            float highlight[4] = {1.0f, 0.0f, 0.0f, 1.0f}; // 红色高亮
+            float identity_matrix[9] = {
+                1.0f, 0.0f, 0.0f,
+                0.0f, 1.0f, 0.0f,
+                0.0f, 0.0f, 1.0f
+            }; // 单位矩阵作为投影矩阵
 
-            struct wlr_texture *texture = wlr_surface_get_texture(window->xdg_surface->surface);
-            if (texture) {
-                float projection[9] = {
-                    1.0f, 0.0f, 0.0f,
-                    0.0f, 1.0f, 0.0f,
-                    0.0f, 0.0f, 1.0f
-                };
-                wlr_render_texture(renderer, texture, projection, box.x, box.y, 1.0f);
-            }
+            wlr_render_rect(renderer, &(struct wlr_box){
+                .x = 0,
+                .y = 0,
+                .width = window->width + 10,
+                .height = window->height + 10
+            }, highlight, identity_matrix); // 添加投影矩阵参数
+        }
+
+        if (window->texture) {
+            wlr_render_texture(renderer, window->texture, &window->projection, 0, 0, 1.0f);
         }
     }
 
     wlr_renderer_end(renderer);
-    wlr_output_commit(wlr_output);
+    wlr_output_swap_buffers(output->wlr_output, NULL, NULL);
 }

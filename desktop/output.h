@@ -30,6 +30,7 @@ struct onatu_output {
     struct wl_listener frame;
     struct wl_list link;
     struct onatu_compositor *compositor;
+    struct onatu_window *active_window;
 };
 
 void output_init(struct onatu_output *output, struct wlr_output *wlr_output,

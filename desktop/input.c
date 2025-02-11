@@ -51,7 +51,7 @@ static void keyboard_key_notify(struct wl_listener *listener, void *data) {
     printf("Key event: keycode=%d, state=%d\n", event->keycode, event->state);
 
     if (event->state == WL_KEYBOARD_KEY_STATE_PRESSED) {
-        if (event->keycode == KEY_F4) {  // KEY_F4 is now defined
+        if (event->keycode == KEY_F4) {
             struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_output);
             wl_display_terminate(compositor->display);
         }

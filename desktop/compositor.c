@@ -14,6 +14,7 @@
 
 #include "compositor.h"
 #include "output.h"
+#include "graphics.h"
 
 static void handle_new_output(struct wl_listener *listener, void *data);
 static void handle_new_input(struct wl_listener *listener, void *data);
