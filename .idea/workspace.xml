@@ -18,9 +18,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="ac772df8-d516-4cad-8085-c7a079a5cb92" name="更改" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/editor.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/editor.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/desktop/compositor.c" beforeDir="false" afterPath="$PROJECT_DIR$/desktop/compositor.c" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/desktop/compositor.h" beforeDir="false" afterPath="$PROJECT_DIR$/desktop/compositor.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/desktop/input.c" beforeDir="false" afterPath="$PROJECT_DIR$/desktop/input.c" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/desktop/output.c" beforeDir="false" afterPath="$PROJECT_DIR$/desktop/output.c" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/desktop/output.h" beforeDir="false" afterPath="$PROJECT_DIR$/desktop/output.h" afterDir="false" />
     </list>
@@ -78,6 +78,7 @@
       <workItem from="1739193047665" duration="7000" />
       <workItem from="1739197663117" duration="2159000" />
       <workItem from="1739287682505" duration="1865000" />
+      <workItem from="1739371333316" duration="1903000" />
     </task>
     <servers />
   </component>

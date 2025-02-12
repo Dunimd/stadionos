@@ -18,6 +18,7 @@
 #include <stdio.h>
 #include <drm_fourcc.h>
 #include <wlr/util/log.h>
+#include <wlr/render/egl.h>
 #include <wlr/backend/drm.h>
 #include <wlr/types/wlr_output.h>
 #include <wlr/render/allocator.h>
@@ -34,6 +35,7 @@ struct onatu_output {
 };
 
 void output_init(struct onatu_output *output, struct wlr_output *wlr_output,
-                 struct wlr_allocator *allocator, struct wlr_renderer *renderer);
+                 struct wlr_allocator *allocator, struct wlr_renderer *renderer,
+                 struct onatu_compositor *compositor);
 
 #endif // EPOCHOS_OUTPUT_H

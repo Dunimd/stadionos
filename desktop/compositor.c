@@ -224,7 +224,7 @@ static void handle_new_output(struct wl_listener *listener, void *data) {
         return;
     }
 
-    output_init(output, wlr_output, compositor->allocator, compositor->renderer);
+    output_init(output, wlr_output, compositor->allocator, compositor->renderer, compositor);
     output->compositor = compositor;
 
     wl_list_insert(&compositor->outputs, &output->link);
