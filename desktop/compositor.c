@@ -30,8 +30,17 @@ static bool socket_exists(const char *path) {
 static char *generate_unique_socket_name(const char *base_name) {
     const char *runtime_dir = getenv("XDG_RUNTIME_DIR");
     if (!runtime_dir) {
-        fprintf(stderr, "XDG_RUNTIME_DIR is not set\n");
-        return NULL;
+        runtime_dir = "/run/user";
+        char user_runtime_dir[256];
+        snprintf(user_runtime_dir, sizeof(user_runtime_dir), "%s/%d", runtime_dir, getuid());
+
+        if (access(user_runtime_dir, F_OK) == 0) {
+            runtime_dir = user_runtime_dir;
+            fprintf(stderr, "XDG_RUNTIME_DIR is not set, using fallback directory: %s\n", runtime_dir);
+        } else {
+            runtime_dir = "/tmp";
+            fprintf(stderr, "XDG_RUNTIME_DIR is not set and /run/user/%d does not exist, using fallback directory: %s\n", getuid(), runtime_dir);
+        }
     }
 
     char *socket_path = malloc(256);
