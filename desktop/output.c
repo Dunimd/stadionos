@@ -28,7 +28,6 @@
 
 #include "output.h"
 #include "compositor.h"
-#include "graphics.h"
 
 static void output_frame_notify(struct wl_listener *listener, void *data);
 
@@ -57,44 +56,7 @@ void output_init(struct onatu_output *output, struct wlr_output *wlr_output,
 }
 
 static void output_frame_notify(struct wl_listener *listener, void *data) {
-    (void)data; // Mark data as unused
+    (void)data;
     struct onatu_output *output = wl_container_of(listener, output, frame);
-    struct wlr_renderer *renderer = output->compositor->renderer;
-
-    bool success = wlr_output_attach_render(output->wlr_output, NULL);
-    if (!success) {
-        wlr_log(WLR_ERROR, "Failed to attach renderer");
-        return;
-    }
-
-    wlr_renderer_begin(renderer, output->wlr_output->width, output->wlr_output->height);
-
-    float clear_color[4] = {0.0f, 0.0f, 0.0f, 1.0f};
-    wlr_renderer_clear(renderer, clear_color);
-
-    struct onatu_window *window;
-    wl_list_for_each(window, &output->compositor->windows, link) {
-        if (window == output->active_window) {
-            float highlight[4] = {1.0f, 0.0f, 0.0f, 1.0f}; // 红色高亮
-            float identity_matrix[9] = {
-                1.0f, 0.0f, 0.0f,
-                0.0f, 1.0f, 0.0f,
-                0.0f, 0.0f, 1.0f
-            }; // 单位矩阵作为投影矩阵
-
-            wlr_render_rect(renderer, &(struct wlr_box){
-                .x = 0,
-                .y = 0,
-                .width = window->width + 10,
-                .height = window->height + 10
-            }, highlight, identity_matrix);
-        }
-
-        if (window->texture) {
-            wlr_render_texture(renderer, window->texture, NULL, 0, 0, 1.0f);
-        }
-    }
-
-    wlr_renderer_end(renderer);
     wlr_output_commit(output->wlr_output);
 }

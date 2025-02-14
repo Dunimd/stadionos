@@ -16,14 +16,8 @@
 #define EPOCHOS_OUTPUT_H
 
 #include <stdio.h>
-#include <drm_fourcc.h>
 #include <wlr/util/log.h>
-#include <wlr/render/egl.h>
-#include <wlr/backend/drm.h>
 #include <wlr/types/wlr_output.h>
-#include <wlr/render/allocator.h>
-#include <wlr/render/wlr_renderer.h>
-
 #include "compositor.h"
 
 struct onatu_output {
@@ -31,7 +25,6 @@ struct onatu_output {
     struct wl_listener frame;
     struct wl_list link;
     struct onatu_compositor *compositor;
-    struct onatu_window *active_window;
 };
 
 void output_init(struct onatu_output *output, struct wlr_output *wlr_output,

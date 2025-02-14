@@ -12,9 +12,8 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#include "compositor.h"
+ #include "compositor.h"
 #include "output.h"
-#include "graphics.h"
 
 static void handle_new_output(struct wl_listener *listener, void *data);
 static void handle_new_input(struct wl_listener *listener, void *data);
@@ -43,7 +42,7 @@ static char *generate_unique_socket_name(const char *base_name) {
         }
     }
 
-    char *socket_path = malloc(256);
+    char *socket_path = malloc(512);
     if (!socket_path) {
         fprintf(stderr, "Failed to allocate memory for socket path\n");
         return NULL;
@@ -52,9 +51,9 @@ static char *generate_unique_socket_name(const char *base_name) {
     int index = 0;
     while (1) {
         if (index == 0) {
-            snprintf(socket_path, 256, "%s/%s", runtime_dir, base_name);
+            snprintf(socket_path, 512, "%s/%s", runtime_dir, base_name);
         } else {
-            snprintf(socket_path, 256, "%s/%s-%d", runtime_dir, base_name, index);
+            snprintf(socket_path, 512, "%s/%s-%d", runtime_dir, base_name, index);
         }
 
         if (!socket_exists(socket_path)) {
@@ -178,6 +177,9 @@ static void handle_new_xdg_surface(struct wl_listener *listener, void *data) {
 
     struct onatu_window *window = calloc(1, sizeof(struct onatu_window));
     window->xdg_surface = xdg_surface;
+    window->is_focused = false;
+    window->is_maximized = false;
+    window->is_fullscreen = false;
     wl_list_insert(&compositor->windows, &window->link);
 
     window->destroy.notify = handle_window_destroy;
@@ -253,4 +255,110 @@ static void handle_new_input(struct wl_listener *listener, void *data) {
         default:
             break;
     }
+}
+
+void focus_window(struct onatu_compositor *compositor, struct onatu_window *window) {
+    if (compositor->focused_window == window) return;
+
+    if (compositor->focused_window) {
+        compositor->focused_window->is_focused = false;
+    }
+
+    compositor->focused_window = window;
+    window->is_focused = true;
+
+    struct wlr_keyboard *keyboard = wlr_seat_get_keyboard(compositor->seat);
+    if (keyboard) {
+        wlr_seat_keyboard_notify_enter(compositor->seat, window->xdg_surface->surface,
+                                      keyboard->keycodes, keyboard->num_keycodes, &keyboard->modifiers);
+    }
+}
+
+void tile_windows(struct onatu_compositor *compositor) {
+    struct onatu_output *output = wl_container_of(compositor->outputs.next, output, link);
+    if (!output) return;
+
+    int width = output->wlr_output->width;
+    int height = output->wlr_output->height;
+
+    int window_count = 0;
+    struct onatu_window *window;
+    wl_list_for_each(window, &compositor->windows, link) {
+        if (!window->is_floating) {
+            window_count++;
+        }
+    }
+
+    if (window_count == 0) return;
+
+    int tile_width = width / window_count;
+    int x = 0;
+
+    wl_list_for_each(window, &compositor->windows, link) {
+        if (!window->is_floating) {
+            struct wlr_box geometry = {
+                .x = x,
+                .y = 0,
+                .width = tile_width,
+                .height = height,
+            };
+            wlr_xdg_surface_set_geometry(window->xdg_surface, &geometry);
+            x += tile_width;
+        }
+    }
+}
+
+void stack_windows(struct onatu_compositor *compositor) {
+    struct onatu_output *output = wl_container_of(compositor->outputs.next, output, link);
+    if (!output) return;
+
+    int width = output->wlr_output->width;
+    int height = output->wlr_output->height;
+
+    int x = 0, y = 0;
+    int stack_height = height / 2;
+
+    wl_list_for_each(window, &compositor->windows, link) {
+        if (!window->is_floating) {
+            struct wlr_box geometry = {
+                .x = x,
+                .y = y,
+                .width = width,
+                .height = stack_height,
+            };
+            wlr_xdg_surface_set_geometry(window->xdg_surface, &geometry);
+            y += stack_height;
+        }
+    }
+}
+
+void float_window(struct onatu_window *window) {
+    window->is_floating = true;
+
+    struct wlr_box geometry = {
+        .x = 100,
+        .y = 100,
+        .width = 400,
+        .height = 300,
+    };
+    wlr_xdg_surface_set_geometry(window->xdg_surface, &geometry);
+}
+
+void maximize_window(struct onatu_compositor *compositor, struct onatu_window *window) {
+    if (window->is_maximized) return;
+
+    struct onatu_output *output = wl_container_of(compositor->outputs.next, output, link);
+    if (output) {
+        struct wlr_xdg_toplevel *toplevel = window->xdg_surface->toplevel;
+        wlr_xdg_toplevel_set_maximized(toplevel, true);
+        window->is_maximized = true;
+    }
+}
+
+void unmaximize_window(struct onatu_window *window) {
+    if (!window->is_maximized) return;
+
+    struct wlr_xdg_toplevel *toplevel = window->xdg_surface->toplevel;
+    wlr_xdg_toplevel_set_maximized(toplevel, false);
+    window->is_maximized = false;
 }

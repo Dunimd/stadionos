@@ -11,7 +11,6 @@
  * WITHOUT WARRANTY OF ANY KIND, either express or implied. See the License for
  * the specific language governing rights and limitations under the License.
  */
-
 #ifndef EPOCHOS_COMPOSITOR_H
 #define EPOCHOS_COMPOSITOR_H
 
@@ -31,6 +30,7 @@
 #include <wayland-server-core.h>
 #include <wlr/backend/session.h>
 #include <xkbcommon/xkbcommon.h>
+#include <wlr/types/wlr_matrix.h>
 #include <wlr/render/allocator.h>
 #include <wlr/types/wlr_output.h>
 #include <wlr/types/wlr_pointer.h>
@@ -42,17 +42,13 @@
 
 #include "output.h"
 
-struct onatu_window {
-    struct wlr_xdg_surface *xdg_surface;
-    struct wl_listener destroy;
-    struct wl_listener map;
-    struct wl_listener commit;
-    int width;
-    int height;
-    struct wlr_texture *texture;
-    struct wlr_box projection;
-    struct wl_list link;
-};
+struct onatu_window;
+
+typedef enum {
+    LAYOUT_TILED,
+    LAYOUT_STACKED,
+    LAYOUT_FLOATING
+} WindowLayoutType;
 
 struct onatu_compositor {
     struct wl_display *display;
@@ -71,13 +67,39 @@ struct onatu_compositor {
     struct wl_list windows;
 
     struct wlr_xdg_shell *xdg_shell;
+
+    struct onatu_window *focused_window;
+
+    WindowLayoutType layout_type;
+};
+
+struct onatu_window {
+    struct wlr_xdg_surface *xdg_surface;
+    struct wl_listener destroy;
+    struct wl_listener map;
+    struct wl_listener commit;
+    struct wl_list link;
+
+    bool is_focused;
+    bool is_maximized;
+    bool is_fullscreen;
+    bool is_floating;
+
+    struct onatu_compositor *compositor;
 };
 
 void compositor_init(struct onatu_compositor *compositor);
-int  compositor_run(struct onatu_compositor *compositor);
+int compositor_run(struct onatu_compositor *compositor);
 void compositor_destroy(struct onatu_compositor *compositor);
 
 void keyboard_add(struct onatu_compositor *compositor, struct wlr_input_device *device);
 void pointer_add(struct onatu_compositor *compositor, struct wlr_input_device *device);
+
+void focus_window(struct onatu_compositor *compositor, struct onatu_window *window);
+void tile_windows(struct onatu_compositor *compositor);
+void stack_windows(struct onatu_compositor *compositor);
+void float_window(struct onatu_window *window);
+void maximize_window(struct onatu_compositor *compositor, struct onatu_window *window);
+void unmaximize_window(struct onatu_window *window);
 
 #endif // EPOCHOS_COMPOSITOR_H

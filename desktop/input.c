@@ -48,18 +48,27 @@ void pointer_add(struct onatu_compositor *compositor, struct wlr_input_device *d
 
 static void keyboard_key_notify(struct wl_listener *listener, void *data) {
     struct wlr_keyboard_key_event *event = data;
-    printf("Key event: keycode=%d, state=%d\n", event->keycode, event->state);
+    struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_output);
 
     if (event->state == WL_KEYBOARD_KEY_STATE_PRESSED) {
-        if (event->keycode == KEY_F4) {
-            struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_output);
-            wl_display_terminate(compositor->display);
+        switch (event->keycode) {
+            case KEY_F4:
+                wl_display_terminate(compositor->display);
+                break;
+            case KEY_T:
+                compositor->layout_type = LAYOUT_TILED;
+                tile_windows(compositor);
+                break;
+            case KEY_S:
+                compositor->layout_type = LAYOUT_STACKED;
+                stack_windows(compositor);
+                break;
+            case KEY_F:
+                if (compositor->focused_window) {
+                    float_window(compositor->focused_window);
+                }
+                break;
+           
         }
     }
-}
-
-static void pointer_motion_notify(struct wl_listener *listener, void *data) {
-    (void)listener;
-    struct wlr_pointer_motion_event *event = data;
-    printf("Pointer motion: dx=%f, dy=%f\n", event->delta_x, event->delta_y);
 }
