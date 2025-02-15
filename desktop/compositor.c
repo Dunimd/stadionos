@@ -302,7 +302,8 @@ void tile_windows(struct onatu_compositor *compositor) {
                 .width = tile_width,
                 .height = height,
             };
-            wlr_xdg_surface_set_geometry(window->xdg_surface, &geometry);
+            wlr_xdg_toplevel_set_size(window->xdg_surface->toplevel, geometry.width, geometry.height);
+            wlr_xdg_surface_schedule_configure(window->xdg_surface);
             x += tile_width;
         }
     }
@@ -318,6 +319,7 @@ void stack_windows(struct onatu_compositor *compositor) {
     int x = 0, y = 0;
     int stack_height = height / 2;
 
+    struct onatu_window *window;
     wl_list_for_each(window, &compositor->windows, link) {
         if (!window->is_floating) {
             struct wlr_box geometry = {
@@ -326,7 +328,8 @@ void stack_windows(struct onatu_compositor *compositor) {
                 .width = width,
                 .height = stack_height,
             };
-            wlr_xdg_surface_set_geometry(window->xdg_surface, &geometry);
+            wlr_xdg_toplevel_set_size(window->xdg_surface->toplevel, geometry.width, geometry.height);
+            wlr_xdg_surface_schedule_configure(window->xdg_surface);
             y += stack_height;
         }
     }
@@ -341,7 +344,8 @@ void float_window(struct onatu_window *window) {
         .width = 400,
         .height = 300,
     };
-    wlr_xdg_surface_set_geometry(window->xdg_surface, &geometry);
+    wlr_xdg_toplevel_set_size(window->xdg_surface->toplevel, geometry.width, geometry.height);
+    wlr_xdg_surface_schedule_configure(window->xdg_surface);
 }
 
 void maximize_window(struct onatu_compositor *compositor, struct onatu_window *window) {

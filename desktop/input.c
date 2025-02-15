@@ -72,3 +72,7 @@ static void keyboard_key_notify(struct wl_listener *listener, void *data) {
         }
     }
 }
+
+static void pointer_motion_notify(struct wl_listener *listener, void *data) {
+    // 暂时未实现的功能
+}
