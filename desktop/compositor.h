@@ -11,7 +11,6 @@
  * WITHOUT WARRANTY OF ANY KIND, either express or implied. See the License for
  * the specific language governing rights and limitations under the License.
  */
-
 #ifndef EPOCHOS_COMPOSITOR_H
 #define EPOCHOS_COMPOSITOR_H
 
@@ -43,8 +42,6 @@
 
 #include "output.h"
 
-#define WORKSPACE_COUNT 4
-
 struct onatu_window;
 
 typedef enum {
@@ -68,17 +65,12 @@ struct onatu_compositor {
     struct wl_list pointers;
     struct wl_list outputs;
     struct wl_list windows;
-    struct wl_list workspaces[WORKSPACE_COUNT];
 
     struct wlr_xdg_shell *xdg_shell;
 
     struct onatu_window *focused_window;
-    struct onatu_window *grabbed_window;
-    int grab_x, grab_y;
-    int cursor_x, cursor_y;
 
     WindowLayoutType layout_type;
-    int current_workspace;
 };
 
 struct onatu_window {
@@ -92,10 +84,6 @@ struct onatu_window {
     bool is_maximized;
     bool is_fullscreen;
     bool is_floating;
-    bool is_mapped;
-    int x, y;
-    int width, height;
-    int workspace;
 
     struct onatu_compositor *compositor;
 };
@@ -113,11 +101,5 @@ void stack_windows(struct onatu_compositor *compositor);
 void float_window(struct onatu_window *window);
 void maximize_window(struct onatu_compositor *compositor, struct onatu_window *window);
 void unmaximize_window(struct onatu_window *window);
-
-void handle_window_destroy(struct wl_listener *listener, void *data);
-void handle_window_map(struct wl_listener *listener, void *data);
-void handle_window_commit(struct wl_listener *listener, void *data);
-
-void update_workspace(struct onatu_compositor *compositor);
 
 #endif // EPOCHOS_COMPOSITOR_H

@@ -12,17 +12,34 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#include "compositor.h"
+ #include "compositor.h"
 #include "output.h"
 
 static void handle_new_output(struct wl_listener *listener, void *data);
 static void handle_new_input(struct wl_listener *listener, void *data);
 static void handle_new_xdg_surface(struct wl_listener *listener, void *data);
+static void handle_window_destroy(struct wl_listener *listener, void *data);
+static void handle_window_map(struct wl_listener *listener, void *data);
+static void handle_window_commit(struct wl_listener *listener, void *data);
+
+static bool socket_exists(const char *path) {
+    return access(path, F_OK) == 0;
+}
 
 static char *generate_unique_socket_name(const char *base_name) {
     const char *runtime_dir = getenv("XDG_RUNTIME_DIR");
     if (!runtime_dir) {
-        runtime_dir = "/tmp";
+        runtime_dir = "/run/user";
+        char user_runtime_dir[256];
+        snprintf(user_runtime_dir, sizeof(user_runtime_dir), "%s/%d", runtime_dir, getuid());
+
+        if (access(user_runtime_dir, F_OK) == 0) {
+            runtime_dir = user_runtime_dir;
+            fprintf(stderr, "XDG_RUNTIME_DIR is not set, using fallback directory: %s\n", runtime_dir);
+        } else {
+            runtime_dir = "/tmp";
+            fprintf(stderr, "XDG_RUNTIME_DIR is not set and /run/user/%d does not exist, using fallback directory: %s\n", getuid(), runtime_dir);
+        }
     }
 
     char *socket_path = malloc(512);
@@ -39,29 +56,11 @@ static char *generate_unique_socket_name(const char *base_name) {
             snprintf(socket_path, 512, "%s/%s-%d", runtime_dir, base_name, index);
         }
 
-        if (access(socket_path, F_OK) != 0) {
+        if (!socket_exists(socket_path)) {
             return socket_path;
         }
 
         index++;
-    }
-}
-
-void init_workspaces(struct onatu_compositor *compositor) {
-    for (int i = 0; i < WORKSPACE_COUNT; i++) {
-        wl_list_init(&compositor->workspaces[i]);
-    }
-    compositor->current_workspace = 0;
-}
-
-void update_workspace(struct onatu_compositor *compositor) {
-    struct onatu_window *window;
-    wl_list_for_each(window, &compositor->windows, link) {
-        if (window->workspace == compositor->current_workspace) {
-            wlr_xdg_toplevel_set_activated(window->xdg_surface->toplevel, true);
-        } else {
-            wlr_xdg_toplevel_set_activated(window->xdg_surface->toplevel, false);
-        }
     }
 }
 
@@ -94,7 +93,6 @@ void compositor_init(struct onatu_compositor *compositor) {
     wl_list_init(&compositor->pointers);
     wl_list_init(&compositor->outputs);
     wl_list_init(&compositor->windows);
-    init_workspaces(compositor);
 
     compositor->new_output.notify = handle_new_output;
     wl_signal_add(&compositor->backend->events.new_output, &compositor->new_output);
@@ -171,6 +169,62 @@ int compositor_run(struct onatu_compositor *compositor) {
     return 0;
 }
 
+static void handle_new_xdg_surface(struct wl_listener *listener, void *data) {
+    struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_xdg_surface);
+    struct wlr_xdg_surface *xdg_surface = data;
+
+    if (xdg_surface->role != WLR_XDG_SURFACE_ROLE_TOPLEVEL) return;
+
+    struct onatu_window *window = calloc(1, sizeof(struct onatu_window));
+    window->xdg_surface = xdg_surface;
+    window->is_focused = false;
+    window->is_maximized = false;
+    window->is_fullscreen = false;
+    wl_list_insert(&compositor->windows, &window->link);
+
+    window->destroy.notify = handle_window_destroy;
+    wl_signal_add(&xdg_surface->events.destroy, &window->destroy);
+
+    window->map.notify = handle_window_map;
+    wl_signal_add(&xdg_surface->surface->events.map, &window->map);
+
+    window->commit.notify = handle_window_commit;
+    wl_signal_add(&xdg_surface->surface->events.commit, &window->commit);
+
+    printf("New window created: %p\n", window);
+}
+
+static void handle_window_destroy(struct wl_listener *listener, void *data) {
+    (void)data;
+    struct onatu_window *window = wl_container_of(listener, window, destroy);
+    wl_list_remove(&window->link);
+    printf("Window destroyed: %p\n", window);
+    free(window);
+}
+
+static void handle_window_map(struct wl_listener *listener, void *data) {
+    (void)data;
+    struct onatu_window *window = wl_container_of(listener, window, map);
+    printf("Window mapped: %p\n", window);
+}
+
+static void handle_window_commit(struct wl_listener *listener, void *data) {
+    (void)data;
+    struct onatu_window *window = wl_container_of(listener, window, commit);
+    printf("Window committed: %p\n", window);
+}
+
+void compositor_destroy(struct onatu_compositor *compositor) {
+    struct onatu_output *output, *tmp_output;
+    wl_list_for_each_safe(output, tmp_output, &compositor->outputs, link) {
+        wl_list_remove(&output->link);
+        free(output);
+    }
+
+    wlr_backend_destroy(compositor->backend);
+    wl_display_destroy(compositor->display);
+}
+
 static void handle_new_output(struct wl_listener *listener, void *data) {
     struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_output);
     struct wlr_output *wlr_output = data;
@@ -182,6 +236,8 @@ static void handle_new_output(struct wl_listener *listener, void *data) {
     }
 
     output_init(output, wlr_output, compositor->allocator, compositor->renderer, compositor);
+    output->compositor = compositor;
+
     wl_list_insert(&compositor->outputs, &output->link);
 }
 
@@ -199,56 +255,6 @@ static void handle_new_input(struct wl_listener *listener, void *data) {
         default:
             break;
     }
-}
-
-static void handle_new_xdg_surface(struct wl_listener *listener, void *data) {
-    struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_xdg_surface);
-    struct wlr_xdg_surface *xdg_surface = data;
-
-    if (xdg_surface->role != WLR_XDG_SURFACE_ROLE_TOPLEVEL) return;
-
-    struct onatu_window *window = calloc(1, sizeof(struct onatu_window));
-    window->xdg_surface = xdg_surface;
-    window->is_focused = false;
-    window->is_maximized = false;
-    window->is_fullscreen = false;
-    window->is_floating = false;
-    window->is_mapped = false;
-    window->x = 0;
-    window->y = 0;
-    window->width = 0;
-    window->height = 0;
-    window->workspace = compositor->current_workspace;
-    window->compositor = compositor;
-
-    wl_list_insert(&compositor->windows, &window->link);
-
-    window->destroy.notify = handle_window_destroy;
-    wl_signal_add(&xdg_surface->events.destroy, &window->destroy);
-
-    window->map.notify = handle_window_map;
-    wl_signal_add(&xdg_surface->surface->events.map, &window->map);
-
-    window->commit.notify = handle_window_commit;
-    wl_signal_add(&xdg_surface->surface->events.commit, &window->commit);
-
-    printf("New window created: %p\n", window);
-}
-
-static void handle_window_destroy(struct wl_listener *listener, void *data) {
-    struct onatu_window *window = wl_container_of(listener, window, destroy);
-    wl_list_remove(&window->link);
-    free(window);
-}
-
-static void handle_window_map(struct wl_listener *listener, void *data) {
-    struct onatu_window *window = wl_container_of(listener, window, map);
-    window->is_mapped = true;
-}
-
-static void handle_window_commit(struct wl_listener *listener, void *data) {
-    struct onatu_window *window = wl_container_of(listener, window, commit);
-    // 在这里处理窗口提交的逻辑
 }
 
 void focus_window(struct onatu_compositor *compositor, struct onatu_window *window) {
@@ -301,4 +307,62 @@ void tile_windows(struct onatu_compositor *compositor) {
             x += tile_width;
         }
     }
+}
+
+void stack_windows(struct onatu_compositor *compositor) {
+    struct onatu_output *output = wl_container_of(compositor->outputs.next, output, link);
+    if (!output) return;
+
+    int width = output->wlr_output->width;
+    int height = output->wlr_output->height;
+
+    int x = 0, y = 0;
+    int stack_height = height / 2;
+
+    struct onatu_window *window;
+    wl_list_for_each(window, &compositor->windows, link) {
+        if (!window->is_floating) {
+            struct wlr_box geometry = {
+                .x = x,
+                .y = y,
+                .width = width,
+                .height = stack_height,
+            };
+            wlr_xdg_toplevel_set_size(window->xdg_surface->toplevel, geometry.width, geometry.height);
+            wlr_xdg_surface_schedule_configure(window->xdg_surface);
+            y += stack_height;
+        }
+    }
+}
+
+void float_window(struct onatu_window *window) {
+    window->is_floating = true;
+
+    struct wlr_box geometry = {
+        .x = 100,
+        .y = 100,
+        .width = 400,
+        .height = 300,
+    };
+    wlr_xdg_toplevel_set_size(window->xdg_surface->toplevel, geometry.width, geometry.height);
+    wlr_xdg_surface_schedule_configure(window->xdg_surface);
+}
+
+void maximize_window(struct onatu_compositor *compositor, struct onatu_window *window) {
+    if (window->is_maximized) return;
+
+    struct onatu_output *output = wl_container_of(compositor->outputs.next, output, link);
+    if (output) {
+        struct wlr_xdg_toplevel *toplevel = window->xdg_surface->toplevel;
+        wlr_xdg_toplevel_set_maximized(toplevel, true);
+        window->is_maximized = true;
+    }
+}
+
+void unmaximize_window(struct onatu_window *window) {
+    if (!window->is_maximized) return;
+
+    struct wlr_xdg_toplevel *toplevel = window->xdg_surface->toplevel;
+    wlr_xdg_toplevel_set_maximized(toplevel, false);
+    window->is_maximized = false;
 }
