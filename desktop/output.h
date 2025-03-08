@@ -20,12 +20,14 @@
 #include <wlr/types/wlr_output.h>
 #include "compositor.h"
 
-struct onatu_output {
+typedef struct onatu_output {
     struct wlr_output *wlr_output;
     struct wl_listener frame;
     struct wl_list link;
     struct onatu_compositor *compositor;
-};
+    struct wlr_scene_output *scene_output;
+    int x, y;
+} onatu_output;
 
 void output_init(struct onatu_output *output, struct wlr_output *wlr_output,
                  struct wlr_allocator *allocator, struct wlr_renderer *renderer,

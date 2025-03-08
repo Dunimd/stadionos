@@ -12,12 +12,14 @@
  * the specific language governing rights and limitations under the License.
  */
 
- #include "compositor.h"
+#include "compositor.h"
 #include "output.h"
 
 static void handle_new_output(struct wl_listener *listener, void *data);
 static void handle_new_input(struct wl_listener *listener, void *data);
 static void handle_new_xdg_surface(struct wl_listener *listener, void *data);
+void        compositor_destroy(struct onatu_compositor *compositor);
+char        generate_unique_socket_name(const char *base_name);
 static void handle_window_destroy(struct wl_listener *listener, void *data);
 static void handle_window_map(struct wl_listener *listener, void *data);
 static void handle_window_commit(struct wl_listener *listener, void *data);
@@ -65,22 +67,37 @@ static char *generate_unique_socket_name(const char *base_name) {
 }
 
 void compositor_init(struct onatu_compositor *compositor) {
+    compositor->log_file = fopen("/var/log/onatu.log", "a");
+    if (!compositor->log_file) {
+        fprintf(stderr, "Failed to open log file");
+        exit(1);
+    }
+
+    compositor->scene = wlr_scene_create();
+    compositor->scene_layout = wlr_scene_output_layout_create(compositor->scene);
+
     compositor->display = wl_display_create();
     if (!compositor->display) {
-        fprintf(stderr, "Failed to create Wayland display\n");
+        LOG(compositor, "FATAL: Failed to create Wayland display");
         exit(1);
     }
 
-    compositor->backend = wlr_backend_autocreate(compositor->display, NULL);
+    compositor->backend = wlr_backend_autocreate(compositor->display);
     if (!compositor->backend) {
-        fprintf(stderr, "Failed to create backend\n");
+        LOG(compositor, "FATAL: Failed to create backend");
+        compositor_destroy(compositor);
         exit(1);
     }
 
-    compositor->renderer = wlr_renderer_autocreate(compositor->backend);
-    compositor->allocator = wlr_allocator_autocreate(compositor->backend, compositor->renderer);
+    compositor->renderer = wlr_backend_get_renderer(compositor->backend);
+    wlr_renderer_init_wl_display(compositor->renderer, compositor->display);
+
+    compositor->allocator = wlr_allocator_autocreate(compositor->backend,
+        compositor->renderer);
+    
     if (!compositor->renderer || !compositor->allocator) {
         fprintf(stderr, "Failed to create renderer or allocator\n");
+        compositor_destroy(compositor);
         exit(1);
     }
 
@@ -113,7 +130,7 @@ int compositor_run(struct onatu_compositor *compositor) {
         return 1;
     }
 
-    char *socket_path = generate_unique_socket_name("Onatu");
+    char *socket_path __attribute__((cleanup(free))) = generate_unique_socket_name("Onatu");
     if (!socket_path) {
         fprintf(stderr, "Failed to generate unique socket name\n");
         return 1;
@@ -169,6 +186,33 @@ int compositor_run(struct onatu_compositor *compositor) {
     return 0;
 }
 
+void compositor_destroy(struct onatu_compositor *compositor) {
+    if (compositor->backend) {
+        wlr_backend_destroy(compositor->backend);
+    }
+    if (compositor->renderer) {
+        wlr_renderer_destroy(compositor->renderer);
+    }
+    if (compositor->allocator) {
+        wlr_allocator_destroy(compositor->allocator);
+    }
+    if (compositor->scene) {
+        wlr_scene_destroy(compositor->scene);
+    }
+    if (compositor->log_file) {
+        fclose(compositor->log_file);
+    }
+    struct wl_listener *listener, *tmp;
+    wl_list_for_each_safe(listener, tmp, &compositor->keyboards, link) {
+        wl_list_remove(&listener->link);
+        free(listener);
+    }
+    wl_list_for_each_safe(listener, tmp, &compositor->pointers, link) {
+        wl_list_remove(&listener->link);
+        free(listener);
+    }
+}
+
 static void handle_new_xdg_surface(struct wl_listener *listener, void *data) {
     struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_xdg_surface);
     struct wlr_xdg_surface *xdg_surface = data;
@@ -177,6 +221,27 @@ static void handle_new_xdg_surface(struct wl_listener *listener, void *data) {
 
     struct onatu_window *window = calloc(1, sizeof(struct onatu_window));
     window->xdg_surface = xdg_surface;
+
+    window->scene_node = wlr_scene_surface_create(
+        &compositor->scene->tree,
+        xdg_surface->surface
+    );
+    if (!window->scene_node) {
+        LOG(compositor, "ERROR: Failed to create scene node for new window");
+        free(window);
+        return;
+    }
+    
+    struct wlr_scene_rect *shadow = wlr_scene_rect_create(
+        compositor->scene,
+        10, 10, 0x404040FF);
+    wlr_scene_node_lower_to_bottom(&shadow->node);
+
+    wlr_scene_node_set_position(
+        window->scene_node,
+        compositor->outputs.next ? 0 : 200, 
+        compositor->outputs.next ? 0 : 200
+    );
     window->is_focused = false;
     window->is_maximized = false;
     window->is_fullscreen = false;
@@ -192,29 +257,63 @@ static void handle_new_xdg_surface(struct wl_listener *listener, void *data) {
     wl_signal_add(&xdg_surface->surface->events.commit, &window->commit);
 
     printf("New window created: %p\n", window);
+
+    window->last_commit_time = time(NULL);
+    window->render_stats.frames_dropped = 0;
+    window->render_stats.average_frametime = 0;
 }
 
 static void handle_window_destroy(struct wl_listener *listener, void *data) {
     (void)data;
     struct onatu_window *window = wl_container_of(listener, window, destroy);
     wl_list_remove(&window->link);
+    wl_list_remove(&window->destroy.link);
+    wl_list_remove(&window->map.link);
+    wl_list_remove(&window->commit.link);
     printf("Window destroyed: %p\n", window);
+    wlr_scene_node_destroy(window->scene_node);
+    free(window->animation);
     free(window);
 }
 
 static void handle_window_map(struct wl_listener *listener, void *data) {
     (void)data;
     struct onatu_window *window = wl_container_of(listener, window, map);
+ 
+    animation_init(&window->animation, 200.0f, EASE_LINEAR);
+    window->animation.target_x = window->x;
+    window->animation.target_y = window->y;
+    window->animation.target_width = window->width;
+    window->animation.target_height = window->height;
+    window->animation.update_callback = update_window_position;
+    window->animation.user_data = window;
+    
     printf("Window mapped: %p\n", window);
 }
 
 static void handle_window_commit(struct wl_listener *listener, void *data) {
     (void)data;
     struct onatu_window *window = wl_container_of(listener, window, commit);
+
+    if (animation_update(&window->anim) == 1) {
+        wlr_scene_node_set_position(&window->scene_node->node, 
+            window->anim.target_x, window->anim.target_y);
+        wlr_scene_subsurface_tree_set_size(window->xdg_surface->surface,
+            window->anim.target_width, window->anim.target_height);
+    }
+    
     printf("Window committed: %p\n", window);
 }
 
-void compositor_destroy(struct onatu_compositor *compositor) {
+void render_frame() {
+    CHECK_GL_ERROR(glClear(GL_COLOR_BUFFER_BIT));
+    
+    if (!validate_shader_programs()) {
+        log_error("Shader program validation failed");
+        fallback_to_software_rendering();
+        return;
+    }
+    
     struct onatu_output *output, *tmp_output;
     wl_list_for_each_safe(output, tmp_output, &compositor->outputs, link) {
         wl_list_remove(&output->link);
@@ -235,10 +334,28 @@ static void handle_new_output(struct wl_listener *listener, void *data) {
         return;
     }
 
+    output->scene_output = wlr_scene_output_create(compositor->scene, wlr_output);
+    wlr_scene_output_layout_add_output(compositor->scene_layout, output->scene_output);
+
+    int next_x = 0;
+    struct onatu_output *last_output;
+    wl_list_for_each(last_output, &compositor->outputs, link) {
+        next_x += last_output->wlr_output->width;
+    }
+
+    struct wlr_output_layout_output *layout_output = wlr_output_layout_add(compositor->scene_layout, wlr_output, next_x, 0);
+
+    struct wlr_output_state state;
+    wlr_output_state_init(&state);
+    wlr_output_state_set_scale(&state, wlr_output->scale);
+    wlr_output_commit_state(wlr_output, &state);
+    wlr_output_state_finish(&state);
+
     output_init(output, wlr_output, compositor->allocator, compositor->renderer, compositor);
     output->compositor = compositor;
 
     wl_list_insert(&compositor->outputs, &output->link);
+    wlr_scene_output_commit(output->scene_output);
 }
 
 static void handle_new_input(struct wl_listener *listener, void *data) {
@@ -273,65 +390,48 @@ void focus_window(struct onatu_compositor *compositor, struct onatu_window *wind
                                       keyboard->keycodes, keyboard->num_keycodes, &keyboard->modifiers);
     }
 }
-
 void tile_windows(struct onatu_compositor *compositor) {
-    struct onatu_output *output = wl_container_of(compositor->outputs.next, output, link);
-    if (!output) return;
+    if (wl_list_empty(&compositor->windows)) return;
 
-    int width = output->wlr_output->width;
-    int height = output->wlr_output->height;
+    struct onatu_output *output;
+    wl_list_for_each(output, &compositor->outputs, link) {
+        int width = output->wlr_output->width;
+        int height = output->wlr_output->height;
+        
+        int window_count = 0;
+        struct onatu_window *w;
+        wl_list_for_each(w, &compositor->windows, link) window_count++;
 
-    int window_count = 0;
-    struct onatu_window *window;
-    wl_list_for_each(window, &compositor->windows, link) {
-        if (!window->is_floating) {
-            window_count++;
-        }
-    }
-
-    if (window_count == 0) return;
-
-    int tile_width = width / window_count;
-    int x = 0;
-
-    wl_list_for_each(window, &compositor->windows, link) {
-        if (!window->is_floating) {
-            struct wlr_box geometry = {
-                .x = x,
-                .y = 0,
-                .width = tile_width,
-                .height = height,
-            };
-            wlr_xdg_toplevel_set_size(window->xdg_surface->toplevel, geometry.width, geometry.height);
-            wlr_xdg_surface_schedule_configure(window->xdg_surface);
-            x += tile_width;
+        int cols = (int)ceil(sqrt(window_count));
+        int rows = (window_count + cols - 1) / cols;
+        
+        int cell_width = width / cols;
+        int cell_height = height / rows;
+        
+        int i = 0;
+        wl_list_for_each(w, &compositor->windows, link) {
+            int col = i % cols;
+            int row = i / cols;
+            
+            w->x = output->x + col * cell_width + 5;
+            w->y = output->y + row * cell_height + 5;
+            wlr_xdg_toplevel_set_size(w->xdg_surface, 
+                cell_width - 10, cell_height - 10);
+            
+            if (i == 0) focus_window(compositor, w);
+            i++;
         }
     }
 }
 
 void stack_windows(struct onatu_compositor *compositor) {
-    struct onatu_output *output = wl_container_of(compositor->outputs.next, output, link);
-    if (!output) return;
-
-    int width = output->wlr_output->width;
-    int height = output->wlr_output->height;
-
-    int x = 0, y = 0;
-    int stack_height = height / 2;
-
-    struct onatu_window *window;
-    wl_list_for_each(window, &compositor->windows, link) {
-        if (!window->is_floating) {
-            struct wlr_box geometry = {
-                .x = x,
-                .y = y,
-                .width = width,
-                .height = stack_height,
-            };
-            wlr_xdg_toplevel_set_size(window->xdg_surface->toplevel, geometry.width, geometry.height);
-            wlr_xdg_surface_schedule_configure(window->xdg_surface);
-            y += stack_height;
-        }
+    struct onatu_window *w;
+    int y_offset = 50;
+    wl_list_for_each(w, &compositor->windows, link) {
+        w->x = 50;
+        w->y = y_offset;
+        wlr_xdg_toplevel_set_size(w->xdg_surface, 600, 400);
+        y_offset += 450;
     }
 }
 
@@ -365,4 +465,56 @@ void unmaximize_window(struct onatu_window *window) {
     struct wlr_xdg_toplevel *toplevel = window->xdg_surface->toplevel;
     wlr_xdg_toplevel_set_maximized(toplevel, false);
     window->is_maximized = false;
+}
+
+void LOG(struct onatu_compositor *comp, const char *fmt, ...) {
+    va_list args;
+    va_start(args, fmt);
+    vfprintf(comp->log_file, fmt, args);
+    fprintf(comp->log_file, "\n");
+    va_end(args);
+}
+
+void keyboard_add(struct onatu_compositor *compositor, struct wlr_input_device *device) {
+    struct wlr_keyboard *keyboard = wlr_keyboard_from_input_device(device);
+    
+    struct wl_listener *keyboard_key = calloc(1, sizeof(struct wl_listener));
+    keyboard_key->notify = handle_keyboard_key;
+    wl_signal_add(&keyboard->events.key, keyboard_key);
+
+    struct gesture_context *ctx = calloc(1, sizeof(struct gesture_context));
+    ctx->compositor = compositor;
+    wlr_keyboard_set_user_data(keyboard, ctx);
+}
+
+static void handle_pointer_swipe_begin(struct wl_listener *listener, void *data) {
+    struct gesture_context *ctx = wl_container_of(listener, ctx, swipe_begin);
+}
+
+static void handle_pointer_pinch_update(struct wl_listener *listener, void *data) {
+    struct gesture_context *ctx = wl_container_of(listener, ctx, pinch_update);
+}
+
+static void handle_keyboard_event(struct wl_listener *listener, void *data) {
+    if (!listener || !data) {
+        LOG(compositor, "Invalid keyboard event parameters");
+        return;
+    }
+    
+    struct wlr_keyboard *keyboard = wlr_keyboard_from_resource(data);
+    if (!keyboard) {
+        LOG(compositor, "Failed to get valid keyboard device");
+        return;
+    }
+
+    if (!validate_keyboard_layout(keyboard)) {
+        LOG(compositor, "Keyboard layout validation failed");
+        reset_keyboard_defaults(keyboard);
+    }
+    
+    struct wlr_keyboard *keyboard = wlr_keyboard_from_resource(data);
+    if (!keyboard) {
+        LOG(compositor, "Failed to get valid keyboard device");
+        return;
+    }
 }

@@ -11,6 +11,7 @@
  * WITHOUT WARRANTY OF ANY KIND, either express or implied. See the License for
  * the specific language governing rights and limitations under the License.
  */
+ 
 #ifndef EPOCHOS_COMPOSITOR_H
 #define EPOCHOS_COMPOSITOR_H
 
@@ -50,7 +51,7 @@ typedef enum {
     LAYOUT_FLOATING
 } WindowLayoutType;
 
-struct onatu_compositor {
+typedef struct onatu_compositor {
     struct wl_display *display;
     struct wlr_backend *backend;
     struct wlr_renderer *renderer;
@@ -63,43 +64,68 @@ struct onatu_compositor {
     struct wlr_seat *seat;
     struct wl_list keyboards;
     struct wl_list pointers;
+
     struct wl_list outputs;
+
     struct wl_list windows;
-
     struct wlr_xdg_shell *xdg_shell;
-
     struct onatu_window *focused_window;
-
     WindowLayoutType layout_type;
-};
+
+    struct wlr_scene *scene;
+    struct wlr_scene_output_layout *scene_layout;
+    struct wlr_output_layout *output_layout;
+} onatu_compositor;;
 
 struct onatu_window {
     struct wlr_xdg_surface *xdg_surface;
-    struct wl_listener destroy;
-    struct wl_listener map;
-    struct wl_listener commit;
-    struct wl_list link;
-
+    struct wlr_scene_node *scene_node;
     bool is_focused;
     bool is_maximized;
     bool is_fullscreen;
+    struct {
+        bool active;
+        float progress;
+        int target_x, target_y;
+        int target_width, target_height;
+        uint32_t start_time;
+    } animation;
+    struct wl_list link;
+    struct wl_listener destroy;
+    struct wl_listener map;
+    struct wl_listener commit;
     bool is_floating;
 
     struct onatu_compositor *compositor;
 };
 
-void compositor_init(struct onatu_compositor *compositor);
-int compositor_run(struct onatu_compositor *compositor);
-void compositor_destroy(struct onatu_compositor *compositor);
+struct touch_point {
+    int32_t id;
+    double start_x, start_y;
+    double current_x, current_y;
+    struct timespec timestamp;
+    enum { TOUCH_STATE_BEGIN, TOUCH_STATE_UPDATE, TOUCH_STATE_END } state;
+    struct wlr_surface *target_surface;
+    struct timespec start_time;
+};
 
-void keyboard_add(struct onatu_compositor *compositor, struct wlr_input_device *device);
-void pointer_add(struct onatu_compositor *compositor, struct wlr_input_device *device);
+typedef void (*key_handler)(struct onatu_compositor*);
+struct key_binding {
+    xkb_keycode_t keycode;
+    uint32_t modifiers;
+    void (*handler)(struct onatu_compositor*);
+}
 
-void focus_window(struct onatu_compositor *compositor, struct onatu_window *window);
-void tile_windows(struct onatu_compositor *compositor);
-void stack_windows(struct onatu_compositor *compositor);
-void float_window(struct onatu_window *window);
-void maximize_window(struct onatu_compositor *compositor, struct onatu_window *window);
-void unmaximize_window(struct onatu_window *window);
+void        compositor_init(struct onatu_compositor *compositor);
+int         compositor_run(struct onatu_compositor *compositor);
+void        compositor_destroy(struct onatu_compositor *compositor);
+void        keyboard_add(struct onatu_compositor *compositor, struct wlr_input_device *device);
+void        pointer_add(struct onatu_compositor *compositor, struct wlr_input_device *device);
+void        focus_window(struct onatu_compositor *compositor, struct onatu_window *window);
+void        tile_windows(struct onatu_compositor *compositor);
+void        stack_windows(struct onatu_compositor *compositor);
+void        float_window(struct onatu_window *window);
+void        maximize_window(struct onatu_compositor *compositor, struct onatu_window *window);
+void        unmaximize_window(struct onatu_window *window);
 
 #endif // EPOCHOS_COMPOSITOR_H
