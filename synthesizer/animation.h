@@ -31,18 +31,11 @@ typedef struct {
     float duration;
     EaseType ease_type;
     
-    float start_x;
-    float start_y;
-    float start_width;
-    float start_height;
-    float target_x;
-    float target_y;
-    float target_width;
-    float target_height;
+    float start_x, start_y, target_x, target_y;
+    float start_width, start_height, target_width, target_height;
     
-    int (*update_callback)(void* user_data, float current_x, float current_y,
-                          float current_width, float current_height);
-    void* user_data;
+    Matrix4x4 transform_matrix;  // 新增矩阵变换字段
+    Matrix4x4 target_transform;  // 目标变换状态
 } WindowAnimation;
 
 uint32_t animation_get_time();

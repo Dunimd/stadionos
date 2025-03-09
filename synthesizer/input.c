@@ -61,6 +61,10 @@ void setup_window_decoration(struct onatu_window *window) {
         &window->compositor->titlebar_button_press);
 }
 
+void sapi_register_pointer_handler(void (*handler)(int, int, int)) {
+    s_compositor->pointer_handler = handler;
+}
+
 void pointer_add(struct onatu_compositor *compositor, struct wlr_input_device *device) {
     struct wlr_pointer *pointer = wlr_pointer_from_input_device(device);
 
@@ -76,7 +80,20 @@ void pointer_add(struct onatu_compositor *compositor, struct wlr_input_device *d
     printf("New pointer detected: %s\n", device->name);
 }
 
+static void sapi_key_handler(struct wl_listener *listener, void *data) {
+    struct wlr_keyboard_key_event *event = data;
+    if (s_compositor->key_handler) {
+        s_compositor->key_handler(event->keycode, wlr_keyboard_get_modifiers(s_compositor->keyboard));
+    }
+}
+
 static void keyboard_key_notify(struct wl_listener *listener, void *data) {
+    if (modifiers == WLR_MODIFIER_LOGO && keycode == KEY_ENTER) {
+        compositor->current_layout = 
+            (compositor->current_layout == LAYOUT_TILED) ? 
+            LAYOUT_FLOAT : LAYOUT_TILED;
+        arrange_windows(compositor);
+    }
     struct wlr_keyboard_key_event *event = data;
     struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_input);
     struct key_binding *active_bindings = NULL;
@@ -158,6 +175,13 @@ static void pointer_button_notify(struct wl_listener *listener, void *data) {
         } else if (compositor->grabbed_window) {
             compositor->grabbed_window->is_dragging = false;
         }
+    }
+}
+
+static void sapi_pointer_handler(struct wl_listener *listener, void *data) {
+    struct wlr_pointer_motion_event *event = data;
+    if (s_compositor->pointer_handler) {
+        s_compositor->pointer_handler(event->delta_x, event->delta_y, 0);
     }
 }
 
@@ -270,3 +294,29 @@ static void detect_gesture(struct touch_point *points, int count, double last_di
         }
     }
 }
+case KEY_EVENT:
+    {
+        SynthCommand cmd = {
+            .type = INPUT_EVENT,
+            .input_event = {
+                .type = KEYBOARD_EVENT,
+                .keycode = event->keycode,
+                .state = event->state
+            }
+        };
+        sapi_bridge_liulifx(&cmd);
+    }
+    break;
+case MOUSE_EVENT:
+    {
+        SynthCommand cmd = {
+            .type = INPUT_EVENT,
+            .input_event = {
+                .type = MOUSE_EVENT,
+                .position = event->position,
+                .button_state = event->button_state
+            }
+        };
+        sapi_bridge_liulifx(&cmd);
+    }
+    break;

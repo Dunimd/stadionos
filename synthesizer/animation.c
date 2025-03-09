@@ -44,11 +44,20 @@ int animation_update(WindowAnimation* anim) {
     progress = animation_calculate_ease(anim->ease_type, progress);
     
     if (anim->update_callback) {
+        Matrix4x4 current_matrix;
+        for(int i=0; i<4; i++) {
+            for(int j=0; j<4; j++) {
+                current_matrix.m[i][j] = anim->transform_matrix.m[i][j] + 
+                    (anim->target_transform.m[i][j] - anim->transform_matrix.m[i][j]) * progress;
+            }
+        }
+        
         return anim->update_callback(anim->user_data, 
             anim->start_x + (anim->target_x - anim->start_x) * progress,
             anim->start_y + (anim->target_y - anim->start_y) * progress,
             anim->start_width + (anim->target_width - anim->start_width) * progress,
-            anim->start_height + (anim->target_height - anim->start_height) * progress);
+            anim->start_height + (anim->target_height - anim->start_height) * progress,
+            &current_matrix);
     }
     return 0;
 }

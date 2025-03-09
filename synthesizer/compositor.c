@@ -76,6 +76,10 @@ static char *generate_unique_socket_name(const char *base_name) {
     }
 }
 
+struct onatu_compositor *compositor_get_instance() {
+    return &global_compositor;
+}
+
 void compositor_init(struct onatu_compositor *compositor) {
     compositor->xwayland = wlr_xwayland_create(compositor->display, compositor->xwm, true);
     wl_signal_add(&compositor->xwayland->events.new_surface, &compositor->new_xwayland_surface);
@@ -410,6 +414,7 @@ static void handle_new_input(struct wl_listener *listener, void *data) {
 }
 
 void focus_window(struct onatu_compositor *compositor, struct onatu_window *window) {
+    if (window && window->xdg_surface && !wlr_surface_is_xdg_surface(window->xdg_surface->surface)) return;
     if (compositor->focused_window == window) return;
 
     if (compositor->focused_window) {
@@ -424,6 +429,18 @@ void focus_window(struct onatu_compositor *compositor, struct onatu_window *wind
         wlr_seat_keyboard_notify_enter(compositor->seat, window->xdg_surface->surface,
                                       keyboard->keycodes, keyboard->num_keycodes, &keyboard->modifiers);
     }
+}
+
+void compositor_move_window(struct onatu_window *window, int x, int y) {
+    window->x = x;
+    window->y = y;
+    wlr_scene_node_set_position(&window->scene_node->node, x, y);
+}
+
+void compositor_set_title(struct onatu_window *window, const char *title) {
+    wlr_xdg_toplevel_set_title(window->xdg_surface->toplevel, title);
+    free(window->title);
+    window->title = strdup(title);
 }
 
 void tile_windows(struct onatu_compositor *compositor) {
