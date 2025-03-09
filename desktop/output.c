@@ -15,10 +15,6 @@
 #include "output.h"
 #include "compositor.h"
 
-void output_init(struct onatu_output *output, struct wlr_output *wlr_output,
-                 struct wlr_allocator *allocator, struct wlr_renderer *renderer,
-                 struct onatu_compositor *compositor);
-
 static void output_frame_notify(struct wl_listener *listener, void *data);
 
 void output_init(struct onatu_output *output, struct wlr_output *wlr_output,
@@ -40,7 +36,6 @@ void output_init(struct onatu_output *output, struct wlr_output *wlr_output,
         float max_density = 1.0f;
         int total_effective_width = 0;
         struct onatu_output *iter;
-
         wl_list_for_each(iter, &compositor->outputs, link) {
             float density = iter->wlr_output->scale;
             if (density > max_density) {

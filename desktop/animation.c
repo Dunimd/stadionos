@@ -11,13 +11,25 @@
  * WITHOUT WARRANTY OF ANY KIND, either express or implied. See the License for
  * the specific language governing rights and limitations under the License.
  */
- 
- #include "animation.h"
+
+#include "animation.h"
 
 float animation_get_time() {
     struct timespec ts;
-    Stimespec_get(&ts, 0);
+    timespec_get(&ts, 0);
     return (ts.tv_sec * 1000.0f) + (ts.tv_nsec / 1000000.0f);
+}
+
+void animation_init(WindowAnimation* anim, float duration_ms, EaseType ease_type) {
+    anim->start_time = (int32_t)(animation_get_time());
+    if (duration_ms <= 0) {
+        duration_ms = 1000.0f;
+    }
+    if (ease_type < EASE_LINEAR || ease_type > EASE_IN_OUT_QUAD) {
+        ease_type = EASE_LINEAR;
+    }
+    anim->duration = duration_ms;
+    anim->ease_type = ease_type;
 }
 
 int animation_update(WindowAnimation* anim) {
@@ -52,16 +64,4 @@ float animation_calculate_ease(EaseType type, float progress) {
         default:
             return progress;
     }
-}
-
-void animation_init(WindowAnimation* anim, float duration_ms, EaseType ease_type) {
-    anim->start_time = (int32_t)(animation_get_time());
-    if (duration_ms <= 0) {
-        duration_ms = 1000.0f;
-    }
-    if (ease_type < EASE_LINEAR || ease_type > EASE_IN_OUT_QUAD) {
-        ease_type = EASE_LINEAR;
-    }
-    anim->duration = duration_ms;
-    anim->ease_type = ease_type;
 }

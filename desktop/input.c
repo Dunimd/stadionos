@@ -16,7 +16,19 @@
 
 static void keyboard_key_notify(struct wl_listener *listener, void *data);
 static void pointer_button_notify(struct wl_listener *listener, void *data);
-
+static void pointer_motion_notify(struct wl_listener *listener, void *data);
+static void load_keybindings(struct key_binding **bindings, size_t *count);
+static void handle_scale_gesture(double ratio);
+static void handle_touch_down(struct wl_listener *listener, void *data);
+static void detect_gesture(struct touch_point *points, int count, double last_distance);
+ 
+static void handle_titlebar_button(struct wl_listener *listener, void *data) {
+    struct onatu_compositor *compositor = wl_container_of(listener, compositor, titlebar_button_press);
+    if (compositor->focused_window) {
+        compositor->close_window(compositor->focused_window);
+    }
+}
+ 
 void keyboard_add(struct onatu_compositor *compositor, struct wlr_input_device *device) {
     struct wlr_keyboard *keyboard = wlr_keyboard_from_input_device(device);
 
@@ -35,6 +47,20 @@ void keyboard_add(struct onatu_compositor *compositor, struct wlr_input_device *
     printf("New keyboard detected: %s\n", device->name);
 }
 
+void setup_window_decoration(struct onatu_window *window) {
+    window->compositor->titlebar_bg = wlr_scene_rect_create(
+        window->compositor->scene, 400, 30, (float[4]){0.2, 0.2, 0.2, 1.0});
+    wlr_scene_node_set_position(&window->compositor->titlebar_bg->node, window->x, window->y - 30);
+
+    window->compositor->close_btn = wlr_scene_button_create(
+        window->compositor->scene, 30, 30, (float[4]){1.0, 0.0, 0.0, 1.0});
+    wlr_scene_node_set_position(&window->compositor->close_btn->node, window->x + 370, window->y - 28);
+
+    window->compositor->titlebar_button_press.notify = handle_titlebar_button;
+    wl_signal_add(&window->compositor->close_btn->events.click,
+        &window->compositor->titlebar_button_press);
+}
+
 void pointer_add(struct onatu_compositor *compositor, struct wlr_input_device *device) {
     struct wlr_pointer *pointer = wlr_pointer_from_input_device(device);
 
@@ -43,6 +69,10 @@ void pointer_add(struct onatu_compositor *compositor, struct wlr_input_device *d
     wl_signal_add(&pointer->events.motion, listener);
 
     wl_list_insert(&compositor->pointers, &listener->link);
+
+    if (compositor->focused_window) {
+        setup_window_decoration(compositor->focused_window);
+    }
     printf("New pointer detected: %s\n", device->name);
 }
 
@@ -67,15 +97,65 @@ static void pointer_button_notify(struct wl_listener *listener, void *data) {
     struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_input);
     
     if (event->state == WLR_BUTTON_PRESSED) {
+        if (compositor->grabbed_window) {
+            int border_margin = 5;
+            int window_right = compositor->grabbed_window->x + compositor->grabbed_window->width;
+            int window_bottom = compositor->grabbed_window->y + compositor->grabbed_window->height;
+
+            if (event->x >= window_right - border_margin) {
+                compositor->grabbed_window->resize_edge = RESIZE_RIGHT;
+            } else if (event->x <= compositor->grabbed_window->x + border_margin) {
+                compositor->grabbed_window->resize_edge = RESIZE_LEFT;
+            } else if (event->y >= window_bottom - border_margin) {
+                compositor->grabbed_window->resize_edge = RESIZE_BOTTOM;
+            } else if (event->y <= compositor->grabbed_window->y + border_margin) {
+                compositor->grabbed_window->resize_edge = RESIZE_TOP;
+            } else {
+                compositor->grabbed_window->resize_edge = RESIZE_NONE;
+            }
+
+            compositor->grabbed_window->resizing = 
+                (compositor->grabbed_window->resize_edge != RESIZE_NONE);
+        }
+
         if (compositor->grabbed_window && 
             event->x >= compositor->grabbed_window->x &&
-            event->x <= compositor->grabbed_window->x + 400 &&
+            event->x <= compositor->grabbed_window->x + compositor->grabbed_window->width &&
             event->y >= compositor->grabbed_window->y - 30 &&
             event->y <= compositor->grabbed_window->y) {
             compositor->grabbed_window->is_dragging = true;
+            compositor->grabbed_window->resizing = false;
         }
     } else {
-        if (compositor->grabbed_window) {
+        if (compositor->grabbed_window && compositor->grabbed_window->resizing) {
+            int dx = event->delta_x * ACCELERATION_FACTOR;
+            int dy = event->delta_y * ACCELERATION_FACTOR;
+            
+            switch (compositor->grabbed_window->resize_edge) {
+                case RESIZE_LEFT:
+                    compositor->grabbed_window->x += dx;
+                    compositor->grabbed_window->width -= dx;
+                    break;
+                case RESIZE_RIGHT:
+                    compositor->grabbed_window->width += dx;
+                    break;
+                case RESIZE_TOP:
+                    compositor->grabbed_window->y += dy;
+                    compositor->grabbed_window->height -= dy;
+                    break;
+                case RESIZE_BOTTOM:
+                    compositor->grabbed_window->height += dy;
+                    break;
+                default: break;
+            }
+            
+            wlr_xdg_toplevel_set_size(compositor->grabbed_window->xdg_surface,
+                compositor->grabbed_window->width,
+                compositor->grabbed_window->height);
+             
+            wlr_scene_node_set_position(&compositor->grabbed_window->titlebar_bg->node,
+                compositor->grabbed_window->x, compositor->grabbed_window->y - 30);
+        } else if (compositor->grabbed_window) {
             compositor->grabbed_window->is_dragging = false;
         }
     }
@@ -86,7 +166,35 @@ static void pointer_motion_notify(struct wl_listener *listener, void *data) {
     struct wlr_pointer_motion_event *event = data;
     const double ACCELERATION_FACTOR = 0.15;
 
-    if (compositor->grabbed_window) {
+    if (compositor->grabbed_window && compositor->grabbed_window->resizing) {
+        int dx = event->delta_x * ACCELERATION_FACTOR;
+        int dy = event->delta_y * ACCELERATION_FACTOR;
+        
+        switch (compositor->grabbed_window->resize_edge) {
+            case RESIZE_LEFT:
+                compositor->grabbed_window->x += dx;
+                compositor->grabbed_window->width -= dx;
+                break;
+            case RESIZE_RIGHT:
+                compositor->grabbed_window->width += dx;
+                break;
+            case RESIZE_TOP:
+                compositor->grabbed_window->y += dy;
+                compositor->grabbed_window->height -= dy;
+                break;
+            case RESIZE_BOTTOM:
+                compositor->grabbed_window->height += dy;
+                break;
+            default: break;
+        }
+        
+        wlr_xdg_toplevel_set_size(compositor->grabbed_window->xdg_surface,
+            compositor->grabbed_window->width,
+            compositor->grabbed_window->height);
+        
+        wlr_scene_node_set_position(&compositor->grabbed_window->titlebar_bg->node,
+            compositor->grabbed_window->x, compositor->grabbed_window->y - 30);
+    } else if (compositor->grabbed_window) {
         compositor->grabbed_window->xdg_surface->surface->current.committed |= WLR_SURFACE_STATE_BUFFER;
         wlr_xdg_toplevel_set_position(compositor->grabbed_window->xdg_surface,
             event->delta_x + compositor->grabbed_window->x,
@@ -133,8 +241,9 @@ static void load_keybindings(struct key_binding **bindings, size_t *count) {
     *count = sizeof(defaults)/sizeof(defaults[0]);
 }
 
-static void handle_scale_gesture(double ratio);
-
+static void handle_scale_gesture(double ratio) {
+}
+ 
 static void handle_touch_down(struct wl_listener *listener, void *data) {
     struct wlr_touch_down_event *event = data;
     
@@ -159,17 +268,5 @@ static void detect_gesture(struct touch_point *points, int count, double last_di
         if (fabs(distance - last_distance) > 5.0) {
             handle_scale_gesture(distance / last_distance);
         }
-    }
-}
-
-static void pointer_motion_notify(struct wl_listener *listener, void *data) {
-    if (compositor->grabbed_window && compositor->grabbed_window->is_dragging) {
-        compositor->grabbed_window->x += event->delta_x;
-        compositor->grabbed_window->y += event->delta_y;
-        
-        wlr_xdg_toplevel_set_position(compositor->grabbed_window->xdg_surface, 
-            compositor->grabbed_window->x, compositor->grabbed_window->y);
-        wlr_scene_node_set_position(&compositor->grabbed_window->titlebar->node,
-            compositor->grabbed_window->x, compositor->grabbed_window->y - 30);
     }
 }

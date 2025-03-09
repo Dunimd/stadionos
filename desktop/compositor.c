@@ -15,14 +15,15 @@
 #include "compositor.h"
 #include "output.h"
 
-static void handle_new_output(struct wl_listener *listener, void *data);
-static void handle_new_input(struct wl_listener *listener, void *data);
-static void handle_new_xdg_surface(struct wl_listener *listener, void *data);
-void        compositor_destroy(struct onatu_compositor *compositor);
-char        generate_unique_socket_name(const char *base_name);
-static void handle_window_destroy(struct wl_listener *listener, void *data);
-static void handle_window_map(struct wl_listener *listener, void *data);
-static void handle_window_commit(struct wl_listener *listener, void *data);
+static void  handle_new_output(struct wl_listener *listener, void *data);
+static void  handle_new_input(struct wl_listener *listener, void *data);
+static void  handle_new_xdg_surface(struct wl_listener *listener, void *data);
+static void  handle_new_xwayland_surface(struct wl_listener *listener, void *data);
+static void  handle_window_destroy(struct wl_listener *listener, void *data);
+static void  handle_window_map(struct wl_listener *listener, void *data);
+static void  handle_window_commit(struct wl_listener *listener, void *data);
+static bool  socket_exists(const char *path);
+static char *generate_unique_socket_name(const char *base_name);
 
 static bool socket_exists(const char *path) {
     return access(path, F_OK) == 0;
@@ -51,7 +52,15 @@ static char *generate_unique_socket_name(const char *base_name) {
     }
 
     int index = 0;
+    char *prev_path = NULL;
+
+    int index = 0;
     while (1) {
+        if (prev_path) {
+            free(prev_path);
+        }
+        prev_path = strdup(socket_path);
+        
         if (index == 0) {
             snprintf(socket_path, 512, "%s/%s", runtime_dir, base_name);
         } else {
@@ -59,6 +68,7 @@ static char *generate_unique_socket_name(const char *base_name) {
         }
 
         if (!socket_exists(socket_path)) {
+            free(prev_path);
             return socket_path;
         }
 
@@ -67,6 +77,22 @@ static char *generate_unique_socket_name(const char *base_name) {
 }
 
 void compositor_init(struct onatu_compositor *compositor) {
+    compositor->xwayland = wlr_xwayland_create(compositor->display, compositor->xwm, true);
+    wl_signal_add(&compositor->xwayland->events.new_surface, &compositor->new_xwayland_surface);
+
+    if (wlr_renderer_get_drm_format(compositor->renderer, DRM_FORMAT_MOD_INVALID) == 0) {
+        LOG(compositor, "Hardware acceleration unavailable, falling back to software");
+        compositor->software_fallback = true;
+    }
+
+    compositor->log_monitor = wl_event_loop_add_fd(wl_display_get_event_loop(compositor->display),
+        fileno(compositor->log_file), WL_EVENT_READABLE, handle_log_event, compositor);
+
+    struct wlr_xdg_decoration_manager_v1 *decoration_manager = 
+        wlr_xdg_decoration_manager_v1_create(compositor->display);
+    
+    wl_signal_add(&decoration_manager->events.new_toplevel_decoration,
+        &compositor->new_decoration);
     compositor->log_file = fopen("/var/log/onatu.log", "a");
     if (!compositor->log_file) {
         fprintf(stderr, "Failed to open log file");
@@ -118,6 +144,10 @@ void compositor_init(struct onatu_compositor *compositor) {
     wl_signal_add(&compositor->backend->events.new_input, &compositor->new_input);
 
     compositor->xdg_shell = wlr_xdg_shell_create(compositor->display, 3);
+    
+    compositor->border_rect = wlr_scene_rect_create(compositor->scene, 8, 8, 
+        (float[4]){0.3, 0.5, 0.8, 0.5});
+    wlr_scene_node_set_enabled(&compositor->border_rect->node, false);
     compositor->new_xdg_surface.notify = handle_new_xdg_surface;
     wl_signal_add(&compositor->xdg_shell->events.new_surface, &compositor->new_xdg_surface);
 
@@ -201,6 +231,11 @@ void compositor_destroy(struct onatu_compositor *compositor) {
     }
     if (compositor->log_file) {
         fclose(compositor->log_file);
+        compositor->log_file = NULL;
+    }
+    
+    if (compositor->scene_layout) {
+        wlr_scene_output_layout_destroy(compositor->scene_layout);
     }
     struct wl_listener *listener, *tmp;
     wl_list_for_each_safe(listener, tmp, &compositor->keyboards, link) {
@@ -295,11 +330,11 @@ static void handle_window_commit(struct wl_listener *listener, void *data) {
     (void)data;
     struct onatu_window *window = wl_container_of(listener, window, commit);
 
-    if (animation_update(&window->anim) == 1) {
+    if (animation_update(&window->animation) == 1) {
         wlr_scene_node_set_position(&window->scene_node->node, 
-            window->anim.target_x, window->anim.target_y);
+            window->animation.target_x, window->animation.target_y);
         wlr_scene_subsurface_tree_set_size(window->xdg_surface->surface,
-            window->anim.target_width, window->anim.target_height);
+            window->animation.target_width, window->animation.target_height);
     }
     
     printf("Window committed: %p\n", window);
@@ -390,6 +425,7 @@ void focus_window(struct onatu_compositor *compositor, struct onatu_window *wind
                                       keyboard->keycodes, keyboard->num_keycodes, &keyboard->modifiers);
     }
 }
+
 void tile_windows(struct onatu_compositor *compositor) {
     if (wl_list_empty(&compositor->windows)) return;
 
@@ -489,32 +525,46 @@ void keyboard_add(struct onatu_compositor *compositor, struct wlr_input_device *
 
 static void handle_pointer_swipe_begin(struct wl_listener *listener, void *data) {
     struct gesture_context *ctx = wl_container_of(listener, ctx, swipe_begin);
+    ctx->gesture_data.swipe.active = true;
+    ctx->gesture_data.swipe.fingers = ((struct wlr_pointer_swipe_begin_event*)data)->fingers;
 }
 
 static void handle_pointer_pinch_update(struct wl_listener *listener, void *data) {
-    struct gesture_context *ctx = wl_container_of(listener, ctx, pinch_update);
+    struct gesture_context *ctx = wlr_container_of(listener, ctx, pinch_update);
+    struct wlr_pointer_pinch_update_event *event = data;
+    
+    if(ctx->gesture_data.pinch.scale != event->scale) {
+        handle_zoom_gesture(ctx->compositor, event->scale);
+    }
 }
 
-static void handle_keyboard_event(struct wl_listener *listener, void *data) {
-    if (!listener || !data) {
-        LOG(compositor, "Invalid keyboard event parameters");
-        return;
+float animation_interpolate(enum animation_ease ease, float t) {
+    switch(ease) {
+    case EASE_IN_OUT_CUBIC:
+        return t < 0.5 ? 4*t*t*t : 1-pow(-2*t+2,3)/2;
+    case EASE_OUT_BACK: {
+        float c1 = 1.70158;
+        return 1 + c1*pow(t-1,3) + c1*pow(t-1,2);
     }
-    
-    struct wlr_keyboard *keyboard = wlr_keyboard_from_resource(data);
-    if (!keyboard) {
-        LOG(compositor, "Failed to get valid keyboard device");
-        return;
+    default:
+        return t;
     }
+}
 
-    if (!validate_keyboard_layout(keyboard)) {
-        LOG(compositor, "Keyboard layout validation failed");
-        reset_keyboard_defaults(keyboard);
-    }
-    
-    struct wlr_keyboard *keyboard = wlr_keyboard_from_resource(data);
-    if (!keyboard) {
-        LOG(compositor, "Failed to get valid keyboard device");
-        return;
-    }
+int animation_update(struct animation *anim) {
+    const float stiffness = 400.0f;
+    const float damping = 25.0f;
+    const float dt = 0.016f;
+
+    float dx = anim->target_x - anim->x;
+    float ax = stiffness * dx - damping * anim->velocity_x;
+    anim->velocity_x += ax * dt;
+    anim->x += anim->velocity_x * dt;
+
+    float dy = anim->target_y - anim->y;
+    float ay = stiffness * dy - damping * anim->velocity_y;
+    anim->velocity_y += ay * dt;
+    anim->y += anim->velocity_y * dt;
+
+    return fabsf(dx) > 0.1f || fabsf(dy) > 0.1f;
 }

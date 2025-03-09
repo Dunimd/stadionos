@@ -52,6 +52,10 @@ typedef enum {
 } WindowLayoutType;
 
 typedef struct onatu_compositor {
+    struct wlr_scene_node *titlebar_node;
+    struct wlr_scene_rect *titlebar_bg;
+    struct wlr_scene_button *min_btn, *max_btn, *close_btn;
+    struct wl_listener titlebar_button_press;
     struct wl_display *display;
     struct wlr_backend *backend;
     struct wlr_renderer *renderer;
@@ -75,6 +79,10 @@ typedef struct onatu_compositor {
     struct wlr_scene *scene;
     struct wlr_scene_output_layout *scene_layout;
     struct wlr_output_layout *output_layout;
+    void (*toggle_tiling)(struct onatu_compositor *);
+    void (*minimize_window)(struct onatu_window *window);
+    void (*maximize_window)(struct onatu_window *window);
+    void (*close_window)(struct onatu_window *window);
 } onatu_compositor;;
 
 struct onatu_window {
@@ -116,16 +124,16 @@ struct key_binding {
     void (*handler)(struct onatu_compositor*);
 }
 
-void        compositor_init(struct onatu_compositor *compositor);
-int         compositor_run(struct onatu_compositor *compositor);
-void        compositor_destroy(struct onatu_compositor *compositor);
-void        keyboard_add(struct onatu_compositor *compositor, struct wlr_input_device *device);
-void        pointer_add(struct onatu_compositor *compositor, struct wlr_input_device *device);
-void        focus_window(struct onatu_compositor *compositor, struct onatu_window *window);
-void        tile_windows(struct onatu_compositor *compositor);
-void        stack_windows(struct onatu_compositor *compositor);
-void        float_window(struct onatu_window *window);
-void        maximize_window(struct onatu_compositor *compositor, struct onatu_window *window);
-void        unmaximize_window(struct onatu_window *window);
+void compositor_init(struct onatu_compositor *compositor);
+int  compositor_run(struct onatu_compositor *compositor);
+void compositor_destroy(struct onatu_compositor *compositor);
+void keyboard_add(struct onatu_compositor *compositor, struct wlr_input_device *device);
+void pointer_add(struct onatu_compositor *compositor, struct wlr_input_device *device);
+void focus_window(struct onatu_compositor *compositor, struct onatu_window *window);
+void tile_windows(struct onatu_compositor *compositor);
+void stack_windows(struct onatu_compositor *compositor);
+void float_window(struct onatu_window *window);
+void maximize_window(struct onatu_compositor *compositor, struct onatu_window *window);
+void unmaximize_window(struct onatu_window *window);
 
 #endif // EPOCHOS_COMPOSITOR_H

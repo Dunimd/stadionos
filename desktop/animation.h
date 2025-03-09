@@ -11,7 +11,7 @@
  * WITHOUT WARRANTY OF ANY KIND, either express or implied. See the License for
  * the specific language governing rights and limitations under the License.
  */
- 
+
 #ifndef EPOCHOS_ANIMATION_H
 #define EPOCHOS_ANIMATION_H
 

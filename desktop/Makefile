@@ -19,7 +19,7 @@ LDFLAGS = $(shell pkg-config --libs wlroots wayland-server xkbcommon) \
           -lgbm -ldrm
 
 TARGET = onatu
-SRC = main.c compositor.c input.c output.c
+SRC = main.c compositor.c input.c output.c animation.c
 
 all: $(TARGET)
 
