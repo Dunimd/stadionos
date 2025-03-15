@@ -1,7 +1,7 @@
 /*
  * Copyright © 2024-2025 Wenze Wei
  *
- * This file is part of EpochOS.
+ * This file is part of StadionOS.
  *
  * This Source Code Form is subject to the terms of the GNU General Public License, v. 2.0.
  * You can obtain a copy of the GPL at

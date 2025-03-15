@@ -1,0 +1,943 @@
+gcc -std=c11 -Wall -Wextra -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200112L -I/usr/local/include -I/usr/include/libdrm -I/usr/include/pixman-1  -I/usr/include/libdrm -I/usr/include/pixman-1 -o onatu main.c compositor.c input.c output.c animation.c -L/usr/local/lib/x86_64-linux-gnu -lwlroots -lwayland-server -lxkbcommon  -lgbm -ldrm
+In file included from main.c:15:
+compositor.h:91:9: error: redeclaration of enumerator ‘LAYOUT_TILED’
+   91 |         LAYOUT_TILED,
+      |         ^~~~~~~~~~~~
+compositor.h:52:5: note: previous definition of ‘LAYOUT_TILED’ with type ‘enum <anonymous>’
+   52 |     LAYOUT_TILED,
+      |     ^~~~~~~~~~~~
+compositor.h:92:9: error: redeclaration of enumerator ‘LAYOUT_STACKED’
+   92 |         LAYOUT_STACKED,
+      |         ^~~~~~~~~~~~~~
+compositor.h:53:5: note: previous definition of ‘LAYOUT_STACKED’ with type ‘enum <anonymous>’
+   53 |     LAYOUT_STACKED,
+      |     ^~~~~~~~~~~~~~
+In file included from compositor.c:15:
+compositor.h:91:9: error: redeclaration of enumerator ‘LAYOUT_TILED’
+   91 |         LAYOUT_TILED,
+      |         ^~~~~~~~~~~~
+compositor.h:52:5: note: previous definition of ‘LAYOUT_TILED’ with type ‘enum <anonymous>’
+   52 |     LAYOUT_TILED,
+      |     ^~~~~~~~~~~~
+compositor.h:92:9: error: redeclaration of enumerator ‘LAYOUT_STACKED’
+   92 |         LAYOUT_STACKED,
+      |         ^~~~~~~~~~~~~~
+compositor.h:53:5: note: previous definition of ‘LAYOUT_STACKED’ with type ‘enum <anonymous>’
+   53 |     LAYOUT_STACKED,
+      |     ^~~~~~~~~~~~~~
+compositor.c: In function ‘generate_unique_socket_name’:
+compositor.c:61:21: warning: implicit declaration of function ‘strdup’; did you mean ‘strcmp’? [-Wimplicit-function-declaration]
+   61 |         prev_path = strdup(socket_path);
+      |                     ^~~~~~
+      |                     strcmp
+compositor.c:61:19: warning: assignment to ‘char *’ from ‘int’ makes pointer from integer without a cast [-Wint-conversion]
+   61 |         prev_path = strdup(socket_path);
+      |                   ^
+compositor.c: In function ‘compositor_get_instance’:
+compositor.c:79:13: error: ‘global_compositor’ undeclared (first use in this function); did you mean ‘onatu_compositor’?
+   79 |     return &global_compositor;
+      |             ^~~~~~~~~~~~~~~~~
+      |             onatu_compositor
+compositor.c:79:13: note: each undeclared identifier is reported only once for each function it appears in
+compositor.c: In function ‘compositor_init’:
+compositor.c:83:28: warning: implicit declaration of function ‘wlr_xwayland_create’; did you mean ‘wlr_scene_create’? [-Wimplicit-function-declaration]
+   83 |     compositor->xwayland = wlr_xwayland_create(compositor->display, compositor->xwm, true);
+      |                            ^~~~~~~~~~~~~~~~~~~
+      |                            wlr_scene_create
+compositor.c:83:26: warning: assignment to ‘struct wlr_xwayland *’ from ‘int’ makes pointer from integer without a cast [-Wint-conversion]
+   83 |     compositor->xwayland = wlr_xwayland_create(compositor->display, compositor->xwm, true);
+      |                          ^
+compositor.c:84:40: error: invalid use of undefined type ‘struct wlr_xwayland’
+   84 |     wl_signal_add(&compositor->xwayland->events.new_surface, &compositor->new_xwayland_surface);
+      |                                        ^~
+compositor.c:86:9: warning: implicit declaration of function ‘wlr_renderer_get_drm_format’; did you mean ‘wlr_renderer_get_drm_fd’? [-Wimplicit-function-declaration]
+   86 |     if (wlr_renderer_get_drm_format(compositor->renderer, DRM_FORMAT_MOD_INVALID) == 0) {
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |         wlr_renderer_get_drm_fd
+compositor.c:86:59: error: ‘DRM_FORMAT_MOD_INVALID’ undeclared (first use in this function)
+   86 |     if (wlr_renderer_get_drm_format(compositor->renderer, DRM_FORMAT_MOD_INVALID) == 0) {
+      |                                                           ^~~~~~~~~~~~~~~~~~~~~~
+compositor.c:87:9: warning: implicit declaration of function ‘LOG’ [-Wimplicit-function-declaration]
+   87 |         LOG(compositor, "Hardware acceleration unavailable, falling back to software");
+      |         ^~~
+compositor.c:92:58: error: ‘handle_log_event’ undeclared (first use in this function)
+   92 |         fileno(compositor->log_file), WL_EVENT_READABLE, handle_log_event, compositor);
+      |                                                          ^~~~~~~~~~~~~~~~
+compositor.c:106:32: warning: implicit declaration of function ‘wlr_scene_output_layout_create’; did you mean ‘wlr_scene_output_create’? [-Wimplicit-function-declaration]
+  106 |     compositor->scene_layout = wlr_scene_output_layout_create(compositor->scene);
+      |                                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                wlr_scene_output_create
+compositor.c:106:30: warning: assignment to ‘struct wlr_scene_output_layout *’ from ‘int’ makes pointer from integer without a cast [-Wint-conversion]
+  106 |     compositor->scene_layout = wlr_scene_output_layout_create(compositor->scene);
+      |                              ^
+compositor.c:114:27: error: too few arguments to function ‘wlr_backend_autocreate’
+  114 |     compositor->backend = wlr_backend_autocreate(compositor->display);
+      |                           ^~~~~~~~~~~~~~~~~~~~~~
+In file included from compositor.h:26:
+/usr/local/include/wlr/backend.h:41:21: note: declared here
+   41 | struct wlr_backend *wlr_backend_autocreate(struct wl_display *display,
+      |                     ^~~~~~~~~~~~~~~~~~~~~~
+compositor.c:121:28: warning: implicit declaration of function ‘wlr_backend_get_renderer’; did you mean ‘wlr_backend_get_drm_fd’? [-Wimplicit-function-declaration]
+  121 |     compositor->renderer = wlr_backend_get_renderer(compositor->backend);
+      |                            ^~~~~~~~~~~~~~~~~~~~~~~~
+      |                            wlr_backend_get_drm_fd
+compositor.c:121:26: warning: assignment to ‘struct wlr_renderer *’ from ‘int’ makes pointer from integer without a cast [-Wint-conversion]
+  121 |     compositor->renderer = wlr_backend_get_renderer(compositor->backend);
+      |                          ^
+compositor.c:151:63: warning: passing argument 1 of ‘wlr_scene_rect_create’ from incompatible pointer type [-Wincompatible-pointer-types]
+  151 |     compositor->border_rect = wlr_scene_rect_create(compositor->scene, 8, 8,
+      |                                                     ~~~~~~~~~~^~~~~~~
+      |                                                               |
+      |                                                               struct wlr_scene *
+In file included from compositor.h:43:
+/usr/local/include/wlr/types/wlr_scene.h:367:69: note: expected ‘struct wlr_scene_tree *’ but argument is of type ‘struct wlr_scene *’
+  367 | struct wlr_scene_rect *wlr_scene_rect_create(struct wlr_scene_tree *parent,
+      |                                              ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+compositor.c: In function ‘compositor_destroy’:
+compositor.c:233:9: warning: implicit declaration of function ‘wlr_scene_destroy’; did you mean ‘wlr_seat_destroy’? [-Wimplicit-function-declaration]
+  233 |         wlr_scene_destroy(compositor->scene);
+      |         ^~~~~~~~~~~~~~~~~
+      |         wlr_seat_destroy
+compositor.c:241:9: warning: implicit declaration of function ‘wlr_scene_output_layout_destroy’; did you mean ‘wlr_scene_output_destroy’? [-Wimplicit-function-declaration]
+  241 |         wlr_scene_output_layout_destroy(compositor->scene_layout);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |         wlr_scene_output_destroy
+compositor.c: In function ‘handle_new_xdg_surface’:
+compositor.c:263:24: warning: assignment to ‘struct wlr_scene_node *’ from incompatible pointer type ‘struct wlr_scene_surface *’ [-Wincompatible-pointer-types]
+  263 |     window->scene_node = wlr_scene_surface_create(
+      |                        ^
+compositor.c:274:19: warning: passing argument 1 of ‘wlr_scene_rect_create’ from incompatible pointer type [-Wincompatible-pointer-types]
+  274 |         compositor->scene,
+      |         ~~~~~~~~~~^~~~~~~
+      |                   |
+      |                   struct wlr_scene *
+/usr/local/include/wlr/types/wlr_scene.h:367:69: note: expected ‘struct wlr_scene_tree *’ but argument is of type ‘struct wlr_scene *’
+  367 | struct wlr_scene_rect *wlr_scene_rect_create(struct wlr_scene_tree *parent,
+      |                                              ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+compositor.c:275:17: warning: passing argument 4 of ‘wlr_scene_rect_create’ makes pointer from integer without a cast [-Wint-conversion]
+  275 |         10, 10, 0x404040FF);
+      |                 ^~~~~~~~~~
+      |                 |
+      |                 int
+/usr/local/include/wlr/types/wlr_scene.h:368:52: note: expected ‘const float *’ but argument is of type ‘int’
+  368 |                 int width, int height, const float color[static 4]);
+      |                                        ~~~~~~~~~~~~^~~~~~~~~~~~~~~
+compositor.c:299:11: error: ‘struct onatu_window’ has no member named ‘last_commit_time’
+  299 |     window->last_commit_time = time(NULL);
+      |           ^~
+compositor.c:300:11: error: ‘struct onatu_window’ has no member named ‘render_stats’
+  300 |     window->render_stats.frames_dropped = 0;
+      |           ^~
+compositor.c:301:11: error: ‘struct onatu_window’ has no member named ‘render_stats’
+  301 |     window->render_stats.average_frametime = 0;
+      |           ^~
+compositor.c: In function ‘handle_window_destroy’:
+compositor.c:313:16: error: incompatible type for argument 1 of ‘free’
+  313 |     free(window->animation);
+      |          ~~~~~~^~~~~~~~~~~
+      |                |
+      |                struct <anonymous>
+In file included from compositor.h:21:
+/usr/include/stdlib.h:687:25: note: expected ‘void *’ but argument is of type ‘struct <anonymous>’
+  687 | extern void free (void *__ptr) __THROW;
+      |                   ~~~~~~^~~~~
+compositor.c: In function ‘handle_window_map’:
+compositor.c:321:20: warning: passing argument 1 of ‘animation_init’ from incompatible pointer type [-Wincompatible-pointer-types]
+  321 |     animation_init(&window->animation, 200.0f, EASE_LINEAR);
+      |                    ^~~~~~~~~~~~~~~~~~
+      |                    |
+      |                    struct <anonymous> *
+In file included from compositor.h:47:
+animation.h:48:42: note: expected ‘WindowAnimation *’ but argument is of type ‘struct <anonymous> *’
+   48 | void     animation_init(WindowAnimation* anim, float duration_ms, EaseType ease_type);
+      |                         ~~~~~~~~~~~~~~~~~^~~~
+compositor.c:326:22: error: ‘struct <anonymous>’ has no member named ‘update_callback’
+  326 |     window->animation.update_callback = update_window_position;
+      |                      ^
+compositor.c:326:41: error: ‘update_window_position’ undeclared (first use in this function)
+  326 |     window->animation.update_callback = update_window_position;
+      |                                         ^~~~~~~~~~~~~~~~~~~~~~
+compositor.c:327:22: error: ‘struct <anonymous>’ has no member named ‘user_data’
+  327 |     window->animation.user_data = window;
+      |                      ^
+compositor.c: In function ‘handle_window_commit’:
+compositor.c:336:26: warning: passing argument 1 of ‘animation_update’ from incompatible pointer type [-Wincompatible-pointer-types]
+  336 |     if (animation_update(&window->animation) == 1) {
+      |                          ^~~~~~~~~~~~~~~~~~
+      |                          |
+      |                          struct <anonymous> *
+animation.h:49:44: note: expected ‘WindowAnimation *’ but argument is of type ‘struct <anonymous> *’
+   49 | int      animation_update(WindowAnimation* anim);
+      |                           ~~~~~~~~~~~~~~~~~^~~~
+compositor.c:337:56: error: ‘struct wlr_scene_node’ has no member named ‘node’
+  337 |         wlr_scene_node_set_position(&window->scene_node->node,
+      |                                                        ^~
+compositor.c:339:9: warning: implicit declaration of function ‘wlr_scene_subsurface_tree_set_size’; did you mean ‘wlr_scene_subsurface_tree_set_clip’? [-Wimplicit-function-declaration]
+  339 |         wlr_scene_subsurface_tree_set_size(window->xdg_surface->surface,
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |         wlr_scene_subsurface_tree_set_clip
+compositor.c: In function ‘render_frame’:
+compositor.c:347:5: warning: implicit declaration of function ‘CHECK_GL_ERROR’ [-Wimplicit-function-declaration]
+  347 |     CHECK_GL_ERROR(glClear(GL_COLOR_BUFFER_BIT));
+      |     ^~~~~~~~~~~~~~
+compositor.c:347:20: warning: implicit declaration of function ‘glClear’ [-Wimplicit-function-declaration]
+  347 |     CHECK_GL_ERROR(glClear(GL_COLOR_BUFFER_BIT));
+      |                    ^~~~~~~
+compositor.c:347:28: error: ‘GL_COLOR_BUFFER_BIT’ undeclared (first use in this function)
+  347 |     CHECK_GL_ERROR(glClear(GL_COLOR_BUFFER_BIT));
+      |                            ^~~~~~~~~~~~~~~~~~~
+compositor.c:349:10: warning: implicit declaration of function ‘validate_shader_programs’ [-Wimplicit-function-declaration]
+  349 |     if (!validate_shader_programs()) {
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~
+compositor.c:350:9: warning: implicit declaration of function ‘log_error’ [-Wimplicit-function-declaration]
+  350 |         log_error("Shader program validation failed");
+      |         ^~~~~~~~~
+compositor.c:351:9: warning: implicit declaration of function ‘fallback_to_software_rendering’ [-Wimplicit-function-declaration]
+  351 |         fallback_to_software_rendering();
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /usr/include/wayland-server-core.h:32,
+                 from /usr/local/include/wlr/backend.h:12:
+compositor.c:356:48: error: ‘compositor’ undeclared (first use in this function); did you mean ‘wl_compositor’?
+  356 |     wl_list_for_each_safe(output, tmp_output, &compositor->outputs, link) {
+      |                                                ^~~~~~~~~~
+compositor.c: In function ‘handle_new_output’:
+compositor.c:376:72: warning: passing argument 2 of ‘wlr_scene_output_layout_add_output’ from incompatible pointer type [-Wincompatible-pointer-types]
+  376 |     wlr_scene_output_layout_add_output(compositor->scene_layout, output->scene_output);
+      |                                                                  ~~~~~~^~~~~~~~~~~~~~
+      |                                                                        |
+      |                                                                        struct wlr_scene_output *
+/usr/local/include/wlr/types/wlr_scene.h:537:42: note: expected ‘struct wlr_output_layout_output *’ but argument is of type ‘struct wlr_scene_output *’
+  537 |         struct wlr_output_layout_output *lo, struct wlr_scene_output *so);
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~
+compositor.c:376:5: error: too few arguments to function ‘wlr_scene_output_layout_add_output’
+  376 |     wlr_scene_output_layout_add_output(compositor->scene_layout, output->scene_output);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/usr/local/include/wlr/types/wlr_scene.h:536:6: note: declared here
+  536 | void wlr_scene_output_layout_add_output(struct wlr_scene_output_layout *sol,
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+compositor.c:384:54: warning: implicit declaration of function ‘wlr_output_layout_add’ [-Wimplicit-function-declaration]
+  384 |     struct wlr_output_layout_output *layout_output = wlr_output_layout_add(compositor->scene_layout, wlr_output, next_x, 0);
+      |                                                      ^~~~~~~~~~~~~~~~~~~~~
+compositor.c:384:54: warning: initialization of ‘struct wlr_output_layout_output *’ from ‘int’ makes pointer from integer without a cast [-Wint-conversion]
+compositor.c:396:5: error: too few arguments to function ‘wlr_scene_output_commit’
+  396 |     wlr_scene_output_commit(output->scene_output);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~
+/usr/local/include/wlr/types/wlr_scene.h:479:6: note: declared here
+  479 | bool wlr_scene_output_commit(struct wlr_scene_output *scene_output,
+      |      ^~~~~~~~~~~~~~~~~~~~~~~
+compositor.c:384:38: warning: unused variable ‘layout_output’ [-Wunused-variable]
+  384 |     struct wlr_output_layout_output *layout_output = wlr_output_layout_add(compositor->scene_layout, wlr_output, next_x, 0);
+      |                                      ^~~~~~~~~~~~~
+compositor.c: In function ‘focus_window’:
+compositor.c:416:43: warning: implicit declaration of function ‘wlr_surface_is_xdg_surface’; did you mean ‘wlr_surface_for_each_surface’? [-Wimplicit-function-declaration]
+  416 |     if (window && window->xdg_surface && !wlr_surface_is_xdg_surface(window->xdg_surface->surface)) return;
+      |                                           ^~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                           wlr_surface_for_each_surface
+compositor.c: In function ‘compositor_move_window’:
+compositor.c:436:52: error: ‘struct wlr_scene_node’ has no member named ‘node’
+  436 |     wlr_scene_node_set_position(&window->scene_node->node, x, y);
+      |                                                    ^~
+compositor.c: In function ‘compositor_set_title’:
+compositor.c:440:5: warning: implicit declaration of function ‘wlr_xdg_toplevel_set_title’; did you mean ‘wlr_xdg_toplevel_set_tiled’? [-Wimplicit-function-declaration]
+  440 |     wlr_xdg_toplevel_set_title(window->xdg_surface->toplevel, title);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~
+      |     wlr_xdg_toplevel_set_tiled
+compositor.c:442:19: warning: assignment to ‘char *’ from ‘int’ makes pointer from integer without a cast [-Wint-conversion]
+  442 |     window->title = strdup(title);
+      |                   ^
+compositor.c: In function ‘tile_windows’:
+compositor.c:470:40: warning: passing argument 1 of ‘wlr_xdg_toplevel_set_size’ from incompatible pointer type [-Wincompatible-pointer-types]
+  470 |             wlr_xdg_toplevel_set_size(w->xdg_surface,
+      |                                       ~^~~~~~~~~~~~~
+      |                                        |
+      |                                        struct wlr_xdg_surface *
+In file included from compositor.h:39:
+/usr/local/include/wlr/types/wlr_xdg_shell.h:348:61: note: expected ‘struct wlr_xdg_toplevel *’ but argument is of type ‘struct wlr_xdg_surface *’
+  348 | uint32_t wlr_xdg_toplevel_set_size(struct wlr_xdg_toplevel *toplevel,
+      |                                    ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+compositor.c: In function ‘stack_windows’:
+compositor.c:485:36: warning: passing argument 1 of ‘wlr_xdg_toplevel_set_size’ from incompatible pointer type [-Wincompatible-pointer-types]
+  485 |         wlr_xdg_toplevel_set_size(w->xdg_surface, 600, 400);
+      |                                   ~^~~~~~~~~~~~~
+      |                                    |
+      |                                    struct wlr_xdg_surface *
+/usr/local/include/wlr/types/wlr_xdg_shell.h:348:61: note: expected ‘struct wlr_xdg_toplevel *’ but argument is of type ‘struct wlr_xdg_surface *’
+  348 | uint32_t wlr_xdg_toplevel_set_size(struct wlr_xdg_toplevel *toplevel,
+      |                                    ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+compositor.c: At top level:
+compositor.c:522:6: warning: conflicting types for ‘LOG’; have ‘void(struct onatu_compositor *, const char *, ...)’
+  522 | void LOG(struct onatu_compositor *comp, const char *fmt, ...) {
+      |      ^~~
+compositor.c:87:9: note: previous implicit declaration of ‘LOG’ with type ‘void(struct onatu_compositor *, const char *, ...)’
+   87 |         LOG(compositor, "Hardware acceleration unavailable, falling back to software");
+      |         ^~~
+compositor.c: In function ‘keyboard_add’:
+compositor.c:534:28: error: ‘handle_keyboard_key’ undeclared (first use in this function); did you mean ‘keyboard_key’?
+  534 |     keyboard_key->notify = handle_keyboard_key;
+      |                            ^~~~~~~~~~~~~~~~~~~
+      |                            keyboard_key
+compositor.c:537:52: error: invalid application of ‘sizeof’ to incomplete type ‘struct gesture_context’
+  537 |     struct gesture_context *ctx = calloc(1, sizeof(struct gesture_context));
+      |                                                    ^~~~~~
+compositor.c:538:8: error: invalid use of undefined type ‘struct gesture_context’
+  538 |     ctx->compositor = compositor;
+      |        ^~
+compositor.c:539:5: warning: implicit declaration of function ‘wlr_keyboard_set_user_data’; did you mean ‘wl_keyboard_set_user_data’? [-Wimplicit-function-declaration]
+  539 |     wlr_keyboard_set_user_data(keyboard, ctx);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~
+      |     wl_keyboard_set_user_data
+In file included from /usr/include/time.h:29,
+                 from /usr/local/include/wlr/types/wlr_output.h:14,
+                 from /usr/local/include/wlr/backend/drm.h:15,
+                 from compositor.h:27:
+compositor.c: In function ‘handle_pointer_swipe_begin’:
+compositor.c:543:35: error: invalid use of undefined type ‘struct gesture_context’
+  543 |     struct gesture_context *ctx = wl_container_of(listener, ctx, swipe_begin);
+      |                                   ^~~~~~~~~~~~~~~
+compositor.c:544:8: error: invalid use of undefined type ‘struct gesture_context’
+  544 |     ctx->gesture_data.swipe.active = true;
+      |        ^~
+compositor.c:545:8: error: invalid use of undefined type ‘struct gesture_context’
+  545 |     ctx->gesture_data.swipe.fingers = ((struct wlr_pointer_swipe_begin_event*)data)->fingers;
+      |        ^~
+compositor.c: In function ‘handle_pointer_pinch_update’:
+compositor.c:549:35: warning: implicit declaration of function ‘wlr_container_of’; did you mean ‘wl_container_of’? [-Wimplicit-function-declaration]
+  549 |     struct gesture_context *ctx = wlr_container_of(listener, ctx, pinch_update);
+      |                                   ^~~~~~~~~~~~~~~~
+      |                                   wl_container_of
+compositor.c:549:67: error: ‘pinch_update’ undeclared (first use in this function)
+  549 |     struct gesture_context *ctx = wlr_container_of(listener, ctx, pinch_update);
+      |                                                                   ^~~~~~~~~~~~
+compositor.c:552:11: error: invalid use of undefined type ‘struct gesture_context’
+  552 |     if(ctx->gesture_data.pinch.scale != event->scale) {
+      |           ^~
+compositor.c:553:9: warning: implicit declaration of function ‘handle_zoom_gesture’ [-Wimplicit-function-declaration]
+  553 |         handle_zoom_gesture(ctx->compositor, event->scale);
+      |         ^~~~~~~~~~~~~~~~~~~
+compositor.c:553:32: error: invalid use of undefined type ‘struct gesture_context’
+  553 |         handle_zoom_gesture(ctx->compositor, event->scale);
+      |                                ^~
+compositor.c: At top level:
+compositor.c:557:34: warning: ‘enum animation_ease’ declared inside parameter list will not be visible outside of this definition or declaration
+  557 | float animation_interpolate(enum animation_ease ease, float t) {
+      |                                  ^~~~~~~~~~~~~~
+compositor.c:557:49: error: parameter 1 (‘ease’) has incomplete type
+  557 | float animation_interpolate(enum animation_ease ease, float t) {
+      |                             ~~~~~~~~~~~~~~~~~~~~^~~~
+compositor.c: In function ‘animation_interpolate’:
+compositor.c:561:10: error: ‘EASE_OUT_BACK’ undeclared (first use in this function); did you mean ‘EASE_OUT_QUAD’?
+  561 |     case EASE_OUT_BACK: {
+      |          ^~~~~~~~~~~~~
+      |          EASE_OUT_QUAD
+compositor.c:557:49: warning: unused parameter ‘ease’ [-Wunused-parameter]
+  557 | float animation_interpolate(enum animation_ease ease, float t) {
+      |                             ~~~~~~~~~~~~~~~~~~~~^~~~
+compositor.c: At top level:
+compositor.c:570:29: warning: ‘struct animation’ declared inside parameter list will not be visible outside of this definition or declaration
+  570 | int animation_update(struct animation *anim) {
+      |                             ^~~~~~~~~
+compositor.c:570:5: error: conflicting types for ‘animation_update’; have ‘int(struct animation *)’
+  570 | int animation_update(struct animation *anim) {
+      |     ^~~~~~~~~~~~~~~~
+animation.h:49:10: note: previous declaration of ‘animation_update’ with type ‘int(WindowAnimation *)’
+   49 | int      animation_update(WindowAnimation* anim);
+      |          ^~~~~~~~~~~~~~~~
+compositor.c: In function ‘animation_update’:
+compositor.c:575:20: error: invalid use of undefined type ‘struct animation’
+  575 |     float dx = anim->target_x - anim->x;
+      |                    ^~
+compositor.c:575:37: error: invalid use of undefined type ‘struct animation’
+  575 |     float dx = anim->target_x - anim->x;
+      |                                     ^~
+compositor.c:576:47: error: invalid use of undefined type ‘struct animation’
+  576 |     float ax = stiffness * dx - damping * anim->velocity_x;
+      |                                               ^~
+compositor.c:577:9: error: invalid use of undefined type ‘struct animation’
+  577 |     anim->velocity_x += ax * dt;
+      |         ^~
+compositor.c:578:9: error: invalid use of undefined type ‘struct animation’
+  578 |     anim->x += anim->velocity_x * dt;
+      |         ^~
+compositor.c:578:20: error: invalid use of undefined type ‘struct animation’
+  578 |     anim->x += anim->velocity_x * dt;
+      |                    ^~
+compositor.c:580:20: error: invalid use of undefined type ‘struct animation’
+  580 |     float dy = anim->target_y - anim->y;
+      |                    ^~
+compositor.c:580:37: error: invalid use of undefined type ‘struct animation’
+  580 |     float dy = anim->target_y - anim->y;
+      |                                     ^~
+compositor.c:581:47: error: invalid use of undefined type ‘struct animation’
+  581 |     float ay = stiffness * dy - damping * anim->velocity_y;
+      |                                               ^~
+compositor.c:582:9: error: invalid use of undefined type ‘struct animation’
+  582 |     anim->velocity_y += ay * dt;
+      |         ^~
+compositor.c:583:9: error: invalid use of undefined type ‘struct animation’
+  583 |     anim->y += anim->velocity_y * dt;
+      |         ^~
+compositor.c:583:20: error: invalid use of undefined type ‘struct animation’
+  583 |     anim->y += anim->velocity_y * dt;
+      |                    ^~
+compositor.c: At top level:
+compositor.c:21:14: warning: ‘handle_new_xwayland_surface’ declared ‘static’ but never defined [-Wunused-function]
+   21 | static void  handle_new_xwayland_surface(struct wl_listener *listener, void *data);
+      |              ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+compositor.c: In function ‘compositor_get_instance’:
+compositor.c:80:1: warning: control reaches end of non-void function [-Wreturn-type]
+   80 | }
+      | ^
+compositor.c: In function ‘animation_interpolate’:
+compositor.c:568:1: warning: control reaches end of non-void function [-Wreturn-type]
+  568 | }
+      | ^
+compositor.c: At top level:
+compositor.c:548:13: warning: ‘handle_pointer_pinch_update’ defined but not used [-Wunused-function]
+  548 | static void handle_pointer_pinch_update(struct wl_listener *listener, void *data) {
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+compositor.c:542:13: warning: ‘handle_pointer_swipe_begin’ defined but not used [-Wunused-function]
+  542 | static void handle_pointer_swipe_begin(struct wl_listener *listener, void *data) {
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from input.c:15:
+compositor.h:91:9: error: redeclaration of enumerator ‘LAYOUT_TILED’
+   91 |         LAYOUT_TILED,
+      |         ^~~~~~~~~~~~
+compositor.h:52:5: note: previous definition of ‘LAYOUT_TILED’ with type ‘enum <anonymous>’
+   52 |     LAYOUT_TILED,
+      |     ^~~~~~~~~~~~
+compositor.h:92:9: error: redeclaration of enumerator ‘LAYOUT_STACKED’
+   92 |         LAYOUT_STACKED,
+      |         ^~~~~~~~~~~~~~
+compositor.h:53:5: note: previous definition of ‘LAYOUT_STACKED’ with type ‘enum <anonymous>’
+   53 |     LAYOUT_STACKED,
+      |     ^~~~~~~~~~~~~~
+input.c: In function ‘handle_titlebar_button’:
+input.c:25:72: warning: unused parameter ‘data’ [-Wunused-parameter]
+   25 | static void handle_titlebar_button(struct wl_listener *listener, void *data) {
+      |                                                                  ~~~~~~^~~~
+input.c: In function ‘setup_window_decoration’:
+input.c:52:27: warning: passing argument 1 of ‘wlr_scene_rect_create’ from incompatible pointer type [-Wincompatible-pointer-types]
+   52 |         window->compositor->scene, 400, 30, (float[4]){0.2, 0.2, 0.2, 1.0});
+      |         ~~~~~~~~~~~~~~~~~~^~~~~~~
+      |                           |
+      |                           struct wlr_scene *
+In file included from compositor.h:43:
+/usr/local/include/wlr/types/wlr_scene.h:367:69: note: expected ‘struct wlr_scene_tree *’ but argument is of type ‘struct wlr_scene *’
+  367 | struct wlr_scene_rect *wlr_scene_rect_create(struct wlr_scene_tree *parent,
+      |                                              ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+input.c:55:37: warning: implicit declaration of function ‘wlr_scene_button_create’; did you mean ‘wlr_scene_output_create’? [-Wimplicit-function-declaration]
+   55 |     window->compositor->close_btn = wlr_scene_button_create(
+      |                                     ^~~~~~~~~~~~~~~~~~~~~~~
+      |                                     wlr_scene_output_create
+input.c:55:35: warning: assignment to ‘struct wlr_scene_button *’ from ‘int’ makes pointer from integer without a cast [-Wint-conversion]
+   55 |     window->compositor->close_btn = wlr_scene_button_create(
+      |                                   ^
+input.c:57:63: error: invalid use of undefined type ‘struct wlr_scene_button’
+   57 |     wlr_scene_node_set_position(&window->compositor->close_btn->node, window->x + 370, window->y - 28);
+      |                                                               ^~
+input.c:60:49: error: invalid use of undefined type ‘struct wlr_scene_button’
+   60 |     wl_signal_add(&window->compositor->close_btn->events.click,
+      |                                                 ^~
+input.c: In function ‘sapi_register_pointer_handler’:
+input.c:65:5: error: ‘s_compositor’ undeclared (first use in this function); did you mean ‘wl_compositor’?
+   65 |     s_compositor->pointer_handler = handler;
+      |     ^~~~~~~~~~~~
+      |     wl_compositor
+input.c:65:5: note: each undeclared identifier is reported only once for each function it appears in
+input.c: In function ‘sapi_key_handler’:
+input.c:85:9: error: ‘s_compositor’ undeclared (first use in this function); did you mean ‘wl_compositor’?
+   85 |     if (s_compositor->key_handler) {
+      |         ^~~~~~~~~~~~
+      |         wl_compositor
+input.c:83:50: warning: unused parameter ‘listener’ [-Wunused-parameter]
+   83 | static void sapi_key_handler(struct wl_listener *listener, void *data) {
+      |                              ~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+input.c: In function ‘keyboard_key_notify’:
+input.c:91:9: error: ‘modifiers’ undeclared (first use in this function)
+   91 |     if (modifiers == WLR_MODIFIER_LOGO && keycode == KEY_ENTER) {
+      |         ^~~~~~~~~
+input.c:91:43: error: ‘keycode’ undeclared (first use in this function)
+   91 |     if (modifiers == WLR_MODIFIER_LOGO && keycode == KEY_ENTER) {
+      |                                           ^~~~~~~
+input.c:92:9: error: ‘compositor’ undeclared (first use in this function); did you mean ‘wl_compositor’?
+   92 |         compositor->current_layout =
+      |         ^~~~~~~~~~
+      |         wl_compositor
+input.c:95:9: warning: implicit declaration of function ‘arrange_windows’ [-Wimplicit-function-declaration]
+   95 |         arrange_windows(compositor);
+      |         ^~~~~~~~~~~~~~~
+input.c:105:26: error: ‘MOD_MASK’ undeclared (first use in this function)
+  105 |             (modifiers & MOD_MASK) == active_bindings[i].modifiers) {
+      |                          ^~~~~~~~
+input.c: In function ‘pointer_button_notify’:
+input.c:117:23: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  117 |         if (compositor->grabbed_window) {
+      |                       ^~
+input.c:119:42: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  119 |             int window_right = compositor->grabbed_window->x + compositor->grabbed_window->width;
+      |                                          ^~
+input.c:119:74: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  119 |             int window_right = compositor->grabbed_window->x + compositor->grabbed_window->width;
+      |                                                                          ^~
+input.c:120:43: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  120 |             int window_bottom = compositor->grabbed_window->y + compositor->grabbed_window->height;
+      |                                           ^~
+input.c:120:75: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  120 |             int window_bottom = compositor->grabbed_window->y + compositor->grabbed_window->height;
+      |                                                                           ^~
+input.c:122:22: error: ‘struct wlr_pointer_button_event’ has no member named ‘x’
+  122 |             if (event->x >= window_right - border_margin) {
+      |                      ^~
+input.c:123:27: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  123 |                 compositor->grabbed_window->resize_edge = RESIZE_RIGHT;
+      |                           ^~
+input.c:123:59: error: ‘RESIZE_RIGHT’ undeclared (first use in this function)
+  123 |                 compositor->grabbed_window->resize_edge = RESIZE_RIGHT;
+      |                                                           ^~~~~~~~~~~~
+input.c:124:29: error: ‘struct wlr_pointer_button_event’ has no member named ‘x’
+  124 |             } else if (event->x <= compositor->grabbed_window->x + border_margin) {
+      |                             ^~
+input.c:124:46: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  124 |             } else if (event->x <= compositor->grabbed_window->x + border_margin) {
+      |                                              ^~
+input.c:125:27: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  125 |                 compositor->grabbed_window->resize_edge = RESIZE_LEFT;
+      |                           ^~
+input.c:125:59: error: ‘RESIZE_LEFT’ undeclared (first use in this function)
+  125 |                 compositor->grabbed_window->resize_edge = RESIZE_LEFT;
+      |                                                           ^~~~~~~~~~~
+input.c:126:29: error: ‘struct wlr_pointer_button_event’ has no member named ‘y’
+  126 |             } else if (event->y >= window_bottom - border_margin) {
+      |                             ^~
+input.c:127:27: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  127 |                 compositor->grabbed_window->resize_edge = RESIZE_BOTTOM;
+      |                           ^~
+input.c:127:59: error: ‘RESIZE_BOTTOM’ undeclared (first use in this function)
+  127 |                 compositor->grabbed_window->resize_edge = RESIZE_BOTTOM;
+      |                                                           ^~~~~~~~~~~~~
+input.c:128:29: error: ‘struct wlr_pointer_button_event’ has no member named ‘y’
+  128 |             } else if (event->y <= compositor->grabbed_window->y + border_margin) {
+      |                             ^~
+input.c:128:46: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  128 |             } else if (event->y <= compositor->grabbed_window->y + border_margin) {
+      |                                              ^~
+input.c:129:27: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  129 |                 compositor->grabbed_window->resize_edge = RESIZE_TOP;
+      |                           ^~
+input.c:129:59: error: ‘RESIZE_TOP’ undeclared (first use in this function)
+  129 |                 compositor->grabbed_window->resize_edge = RESIZE_TOP;
+      |                                                           ^~~~~~~~~~
+input.c:131:27: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  131 |                 compositor->grabbed_window->resize_edge = RESIZE_NONE;
+      |                           ^~
+input.c:131:59: error: ‘RESIZE_NONE’ undeclared (first use in this function)
+  131 |                 compositor->grabbed_window->resize_edge = RESIZE_NONE;
+      |                                                           ^~~~~~~~~~~
+input.c:134:23: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  134 |             compositor->grabbed_window->resizing =
+      |                       ^~
+input.c:135:28: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  135 |                 (compositor->grabbed_window->resize_edge != RESIZE_NONE);
+      |                            ^~
+input.c:138:23: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  138 |         if (compositor->grabbed_window &&
+      |                       ^~
+input.c:139:18: error: ‘struct wlr_pointer_button_event’ has no member named ‘x’
+  139 |             event->x >= compositor->grabbed_window->x &&
+      |                  ^~
+input.c:139:35: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  139 |             event->x >= compositor->grabbed_window->x &&
+      |                                   ^~
+input.c:140:18: error: ‘struct wlr_pointer_button_event’ has no member named ‘x’
+  140 |             event->x <= compositor->grabbed_window->x + compositor->grabbed_window->width &&
+      |                  ^~
+input.c:140:35: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  140 |             event->x <= compositor->grabbed_window->x + compositor->grabbed_window->width &&
+      |                                   ^~
+input.c:140:67: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  140 |             event->x <= compositor->grabbed_window->x + compositor->grabbed_window->width &&
+      |                                                                   ^~
+input.c:141:18: error: ‘struct wlr_pointer_button_event’ has no member named ‘y’
+  141 |             event->y >= compositor->grabbed_window->y - 30 &&
+      |                  ^~
+input.c:141:35: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  141 |             event->y >= compositor->grabbed_window->y - 30 &&
+      |                                   ^~
+input.c:142:18: error: ‘struct wlr_pointer_button_event’ has no member named ‘y’
+  142 |             event->y <= compositor->grabbed_window->y) {
+      |                  ^~
+input.c:142:35: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  142 |             event->y <= compositor->grabbed_window->y) {
+      |                                   ^~
+input.c:143:23: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  143 |             compositor->grabbed_window->is_dragging = true;
+      |                       ^~
+input.c:144:23: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  144 |             compositor->grabbed_window->resizing = false;
+      |                       ^~
+input.c:147:23: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  147 |         if (compositor->grabbed_window && compositor->grabbed_window->resizing) {
+      |                       ^~
+input.c:147:53: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  147 |         if (compositor->grabbed_window && compositor->grabbed_window->resizing) {
+      |                                                     ^~
+input.c:148:27: error: ‘struct wlr_pointer_button_event’ has no member named ‘delta_x’
+  148 |             int dx = event->delta_x * ACCELERATION_FACTOR;
+      |                           ^~
+input.c:148:39: error: ‘ACCELERATION_FACTOR’ undeclared (first use in this function)
+  148 |             int dx = event->delta_x * ACCELERATION_FACTOR;
+      |                                       ^~~~~~~~~~~~~~~~~~~
+input.c:149:27: error: ‘struct wlr_pointer_button_event’ has no member named ‘delta_y’
+  149 |             int dy = event->delta_y * ACCELERATION_FACTOR;
+      |                           ^~
+input.c:151:31: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  151 |             switch (compositor->grabbed_window->resize_edge) {
+      |                               ^~
+input.c:153:31: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  153 |                     compositor->grabbed_window->x += dx;
+      |                               ^~
+input.c:154:31: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  154 |                     compositor->grabbed_window->width -= dx;
+      |                               ^~
+input.c:157:31: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  157 |                     compositor->grabbed_window->width += dx;
+      |                               ^~
+input.c:160:31: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  160 |                     compositor->grabbed_window->y += dy;
+      |                               ^~
+input.c:161:31: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  161 |                     compositor->grabbed_window->height -= dy;
+      |                               ^~
+input.c:164:31: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  164 |                     compositor->grabbed_window->height += dy;
+      |                               ^~
+input.c:169:49: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  169 |             wlr_xdg_toplevel_set_size(compositor->grabbed_window->xdg_surface,
+      |                                                 ^~
+input.c:170:27: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  170 |                 compositor->grabbed_window->width,
+      |                           ^~
+input.c:171:27: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  171 |                 compositor->grabbed_window->height);
+      |                           ^~
+input.c:173:52: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  173 |             wlr_scene_node_set_position(&compositor->grabbed_window->titlebar_bg->node,
+      |                                                    ^~
+input.c:174:27: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  174 |                 compositor->grabbed_window->x, compositor->grabbed_window->y - 30);
+      |                           ^~
+input.c:174:58: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  174 |                 compositor->grabbed_window->x, compositor->grabbed_window->y - 30);
+      |                                                          ^~
+input.c:175:30: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  175 |         } else if (compositor->grabbed_window) {
+      |                              ^~
+input.c:176:23: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  176 |             compositor->grabbed_window->is_dragging = false;
+      |                       ^~
+input.c: In function ‘sapi_pointer_handler’:
+input.c:183:9: error: ‘s_compositor’ undeclared (first use in this function); did you mean ‘wl_compositor’?
+  183 |     if (s_compositor->pointer_handler) {
+      |         ^~~~~~~~~~~~
+      |         wl_compositor
+input.c:181:54: warning: unused parameter ‘listener’ [-Wunused-parameter]
+  181 | static void sapi_pointer_handler(struct wl_listener *listener, void *data) {
+      |                                  ~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+input.c: In function ‘pointer_motion_notify’:
+input.c:193:19: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  193 |     if (compositor->grabbed_window && compositor->grabbed_window->resizing) {
+      |                   ^~
+input.c:193:49: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  193 |     if (compositor->grabbed_window && compositor->grabbed_window->resizing) {
+      |                                                 ^~
+input.c:197:27: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  197 |         switch (compositor->grabbed_window->resize_edge) {
+      |                           ^~
+input.c:198:18: error: ‘RESIZE_LEFT’ undeclared (first use in this function)
+  198 |             case RESIZE_LEFT:
+      |                  ^~~~~~~~~~~
+input.c:199:27: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  199 |                 compositor->grabbed_window->x += dx;
+      |                           ^~
+input.c:200:27: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  200 |                 compositor->grabbed_window->width -= dx;
+      |                           ^~
+input.c:202:18: error: ‘RESIZE_RIGHT’ undeclared (first use in this function)
+  202 |             case RESIZE_RIGHT:
+      |                  ^~~~~~~~~~~~
+input.c:203:27: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  203 |                 compositor->grabbed_window->width += dx;
+      |                           ^~
+input.c:205:18: error: ‘RESIZE_TOP’ undeclared (first use in this function)
+  205 |             case RESIZE_TOP:
+      |                  ^~~~~~~~~~
+input.c:206:27: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  206 |                 compositor->grabbed_window->y += dy;
+      |                           ^~
+input.c:207:27: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  207 |                 compositor->grabbed_window->height -= dy;
+      |                           ^~
+input.c:209:18: error: ‘RESIZE_BOTTOM’ undeclared (first use in this function)
+  209 |             case RESIZE_BOTTOM:
+      |                  ^~~~~~~~~~~~~
+input.c:210:27: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  210 |                 compositor->grabbed_window->height += dy;
+      |                           ^~
+input.c:215:45: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  215 |         wlr_xdg_toplevel_set_size(compositor->grabbed_window->xdg_surface,
+      |                                             ^~
+input.c:216:23: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  216 |             compositor->grabbed_window->width,
+      |                       ^~
+input.c:217:23: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  217 |             compositor->grabbed_window->height);
+      |                       ^~
+input.c:219:48: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  219 |         wlr_scene_node_set_position(&compositor->grabbed_window->titlebar_bg->node,
+      |                                                ^~
+input.c:220:23: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  220 |             compositor->grabbed_window->x, compositor->grabbed_window->y - 30);
+      |                       ^~
+input.c:220:54: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  220 |             compositor->grabbed_window->x, compositor->grabbed_window->y - 30);
+      |                                                      ^~
+input.c:221:26: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  221 |     } else if (compositor->grabbed_window) {
+      |                          ^~
+input.c:222:19: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  222 |         compositor->grabbed_window->xdg_surface->surface->current.committed |= WLR_SURFACE_STATE_BUFFER;
+      |                   ^~
+input.c:223:9: warning: implicit declaration of function ‘wlr_xdg_toplevel_set_position’; did you mean ‘wlr_xdg_toplevel_set_resizing’? [-Wimplicit-function-declaration]
+  223 |         wlr_xdg_toplevel_set_position(compositor->grabbed_window->xdg_surface,
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |         wlr_xdg_toplevel_set_resizing
+input.c:223:49: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  223 |         wlr_xdg_toplevel_set_position(compositor->grabbed_window->xdg_surface,
+      |                                                 ^~
+input.c:224:40: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  224 |             event->delta_x + compositor->grabbed_window->x,
+      |                                        ^~
+input.c:225:40: error: ‘struct onatu_compositor’ has no member named ‘grabbed_window’
+  225 |             event->delta_y + compositor->grabbed_window->y);
+      |                                        ^~
+input.c:227:5: warning: implicit declaration of function ‘wlr_cursor_move’; did you mean ‘wlr_output_cursor_move’? [-Wimplicit-function-declaration]
+  227 |     wlr_cursor_move(compositor->cursor, &event->pointer->base,
+      |     ^~~~~~~~~~~~~~~
+      |     wlr_output_cursor_move
+input.c:231:27: error: invalid use of undefined type ‘struct wlr_cursor’
+  231 |         compositor->cursor->x, compositor->cursor->y);
+      |                           ^~
+input.c:231:50: error: invalid use of undefined type ‘struct wlr_cursor’
+  231 |         compositor->cursor->x, compositor->cursor->y);
+      |                                                  ^~
+input.c:235:13: warning: implicit declaration of function ‘wlr_surface_accepts_input’; did you mean ‘wlr_surface_accepts_touch’? [-Wimplicit-function-declaration]
+  235 |         if (wlr_surface_accepts_input(window->xdg_surface->surface)) {
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~
+      |             wlr_surface_accepts_touch
+input.c:238:39: error: invalid use of undefined type ‘struct wlr_cursor’
+  238 |                     compositor->cursor->x - window->x,
+      |                                       ^~
+input.c:239:39: error: invalid use of undefined type ‘struct wlr_cursor’
+  239 |                     compositor->cursor->y - window->y,
+      |                                       ^~
+input.c:237:17: error: too many arguments to function ‘wlr_surface_point_accepts_input’
+  237 |             if (wlr_surface_point_accepts_input(window->xdg_surface->surface,
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /usr/local/include/wlr/types/wlr_xdg_shell.h:13,
+                 from compositor.h:39:
+/usr/local/include/wlr/types/wlr_compositor.h:300:6: note: declared here
+  300 | bool wlr_surface_point_accepts_input(struct wlr_surface *surface,
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+input.c:252:31: error: invalid use of undefined type ‘struct wlr_cursor’
+  252 |             compositor->cursor->x, compositor->cursor->y);
+      |                               ^~
+input.c:252:54: error: invalid use of undefined type ‘struct wlr_cursor’
+  252 |             compositor->cursor->x, compositor->cursor->y);
+      |                                                      ^~
+input.c: In function ‘load_keybindings’:
+input.c:258:18: error: ‘MOD_NONE’ undeclared (first use in this function)
+  258 |         {KEY_F4, MOD_NONE, exit_compositor},
+      |                  ^~~~~~~~
+input.c:258:28: error: ‘exit_compositor’ undeclared (first use in this function); did you mean ‘onatu_compositor’?
+  258 |         {KEY_F4, MOD_NONE, exit_compositor},
+      |                            ^~~~~~~~~~~~~~~
+      |                            onatu_compositor
+input.c:258:9: warning: missing initializer for field ‘modifiers’ of ‘struct key_binding’ [-Wmissing-field-initializers]
+  258 |         {KEY_F4, MOD_NONE, exit_compositor},
+      |         ^
+compositor.h:147:14: note: ‘modifiers’ declared here
+  147 |     uint32_t modifiers;
+      |              ^~~~~~~~~
+input.c:259:17: error: ‘MOD_CTRL’ undeclared (first use in this function)
+  259 |         {KEY_T, MOD_CTRL, toggle_tiling},
+      |                 ^~~~~~~~
+input.c:259:27: error: ‘toggle_tiling’ undeclared (first use in this function)
+  259 |         {KEY_T, MOD_CTRL, toggle_tiling},
+      |                           ^~~~~~~~~~~~~
+input.c:259:9: warning: missing initializer for field ‘modifiers’ of ‘struct key_binding’ [-Wmissing-field-initializers]
+  259 |         {KEY_T, MOD_CTRL, toggle_tiling},
+      |         ^
+compositor.h:147:14: note: ‘modifiers’ declared here
+  147 |     uint32_t modifiers;
+      |              ^~~~~~~~~
+input.c:260:27: error: ‘toggle_stacking’ undeclared (first use in this function)
+  260 |         {KEY_S, MOD_CTRL, toggle_stacking},
+      |                           ^~~~~~~~~~~~~~~
+input.c:260:9: warning: missing initializer for field ‘modifiers’ of ‘struct key_binding’ [-Wmissing-field-initializers]
+  260 |         {KEY_S, MOD_CTRL, toggle_stacking},
+      |         ^
+compositor.h:147:14: note: ‘modifiers’ declared here
+  147 |     uint32_t modifiers;
+      |              ^~~~~~~~~
+input.c:261:17: error: ‘MOD_ALT’ undeclared (first use in this function)
+  261 |         {KEY_Q, MOD_ALT, close_window},
+      |                 ^~~~~~~
+input.c:261:26: error: ‘close_window’ undeclared (first use in this function); did you mean ‘float_window’?
+  261 |         {KEY_Q, MOD_ALT, close_window},
+      |                          ^~~~~~~~~~~~
+      |                          float_window
+input.c:261:9: warning: missing initializer for field ‘modifiers’ of ‘struct key_binding’ [-Wmissing-field-initializers]
+  261 |         {KEY_Q, MOD_ALT, close_window},
+      |         ^
+compositor.h:147:14: note: ‘modifiers’ declared here
+  147 |     uint32_t modifiers;
+      |              ^~~~~~~~~
+input.c:262:26: error: ‘MOD_SHIFT’ undeclared (first use in this function)
+  262 |         {KEY_F, MOD_CTRL|MOD_SHIFT, toggle_floating}
+      |                          ^~~~~~~~~
+input.c:262:37: error: ‘toggle_floating’ undeclared (first use in this function)
+  262 |         {KEY_F, MOD_CTRL|MOD_SHIFT, toggle_floating}
+      |                                     ^~~~~~~~~~~~~~~
+input.c:262:9: warning: missing initializer for field ‘modifiers’ of ‘struct key_binding’ [-Wmissing-field-initializers]
+  262 |         {KEY_F, MOD_CTRL|MOD_SHIFT, toggle_floating}
+      |         ^
+compositor.h:147:14: note: ‘modifiers’ declared here
+  147 |     uint32_t modifiers;
+      |              ^~~~~~~~~
+input.c: In function ‘handle_scale_gesture’:
+input.c:268:41: warning: unused parameter ‘ratio’ [-Wunused-parameter]
+  268 | static void handle_scale_gesture(double ratio) {
+      |                                  ~~~~~~~^~~~~
+input.c: In function ‘handle_touch_down’:
+input.c:276:9: warning: implicit declaration of function ‘LOG’ [-Wimplicit-function-declaration]
+  276 |         LOG(compositor, "ERROR: Failed to allocate touch point");
+      |         ^~~
+input.c:276:13: error: ‘compositor’ undeclared (first use in this function); did you mean ‘wl_compositor’?
+  276 |         LOG(compositor, "ERROR: Failed to allocate touch point");
+      |             ^~~~~~~~~~
+      |             wl_compositor
+input.c:280:22: error: invalid use of undefined type ‘struct wlr_touch_down_event’
+  280 |     point->id = event->touch_id;
+      |                      ^~
+input.c:281:29: error: invalid use of undefined type ‘struct wlr_touch_down_event’
+  281 |     point->current_x = event->x;
+      |                             ^~
+input.c:282:29: error: invalid use of undefined type ‘struct wlr_touch_down_event’
+  282 |     point->current_y = event->y;
+      |                             ^~
+input.c:271:51: warning: unused parameter ‘listener’ [-Wunused-parameter]
+  271 | static void handle_touch_down(struct wl_listener *listener, void *data) {
+      |                               ~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+input.c: At top level:
+input.c:297:1: error: expected identifier or ‘(’ before ‘case’
+  297 | case KEY_EVENT:
+      | ^~~~
+input.c:309:5: error: expected identifier or ‘(’ before ‘break’
+  309 |     break;
+      |     ^~~~~
+input.c:310:1: error: expected identifier or ‘(’ before ‘case’
+  310 | case MOUSE_EVENT:
+      | ^~~~
+input.c:322:5: error: expected identifier or ‘(’ before ‘break’
+  322 |     break;
+      |     ^~~~~
+input.c:286:13: warning: ‘detect_gesture’ defined but not used [-Wunused-function]
+  286 | static void detect_gesture(struct touch_point *points, int count, double last_distance) {
+      |             ^~~~~~~~~~~~~~
+input.c:271:13: warning: ‘handle_touch_down’ defined but not used [-Wunused-function]
+  271 | static void handle_touch_down(struct wl_listener *listener, void *data) {
+      |             ^~~~~~~~~~~~~~~~~
+input.c:181:13: warning: ‘sapi_pointer_handler’ defined but not used [-Wunused-function]
+  181 | static void sapi_pointer_handler(struct wl_listener *listener, void *data) {
+      |             ^~~~~~~~~~~~~~~~~~~~
+input.c:112:13: warning: ‘pointer_button_notify’ defined but not used [-Wunused-function]
+  112 | static void pointer_button_notify(struct wl_listener *listener, void *data) {
+      |             ^~~~~~~~~~~~~~~~~~~~~
+input.c:83:13: warning: ‘sapi_key_handler’ defined but not used [-Wunused-function]
+   83 | static void sapi_key_handler(struct wl_listener *listener, void *data) {
+      |             ^~~~~~~~~~~~~~~~
+In file included from output.h:21,
+                 from output.c:15:
+compositor.h:91:9: error: redeclaration of enumerator ‘LAYOUT_TILED’
+   91 |         LAYOUT_TILED,
+      |         ^~~~~~~~~~~~
+compositor.h:52:5: note: previous definition of ‘LAYOUT_TILED’ with type ‘enum <anonymous>’
+   52 |     LAYOUT_TILED,
+      |     ^~~~~~~~~~~~
+compositor.h:92:9: error: redeclaration of enumerator ‘LAYOUT_STACKED’
+   92 |         LAYOUT_STACKED,
+      |         ^~~~~~~~~~~~~~
+compositor.h:53:5: note: previous definition of ‘LAYOUT_STACKED’ with type ‘enum <anonymous>’
+   53 |     LAYOUT_STACKED,
+      |     ^~~~~~~~~~~~~~
+output.c: In function ‘output_init’:
+output.c:68:9: warning: implicit declaration of function ‘wlr_output_layout_add’ [-Wimplicit-function-declaration]
+   68 |         wlr_output_layout_add(compositor->output_layout, wlr_output, output->x, 0);
+      |         ^~~~~~~~~~~~~~~~~~~~~
+output.c: In function ‘output_frame_notify’:
+output.c:82:5: error: too few arguments to function ‘wlr_scene_output_commit’
+   82 |     wlr_scene_output_commit(scene_output);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~
+In file included from compositor.h:43:
+/usr/local/include/wlr/types/wlr_scene.h:479:6: note: declared here
+  479 | bool wlr_scene_output_commit(struct wlr_scene_output *scene_output,
+      |      ^~~~~~~~~~~~~~~~~~~~~~~
+output.c:84:35: warning: implicit declaration of function ‘wlr_scene_blur_create’; did you mean ‘wlr_scene_buffer_create’? [-Wimplicit-function-declaration]
+   84 |     struct wlr_scene_blur *blur = wlr_scene_blur_create(
+      |                                   ^~~~~~~~~~~~~~~~~~~~~
+      |                                   wlr_scene_buffer_create
+output.c:84:35: warning: initialization of ‘struct wlr_scene_blur *’ from ‘int’ makes pointer from integer without a cast [-Wint-conversion]
+output.c:89:41: error: invalid use of undefined type ‘struct wlr_scene_blur’
+   89 |     wlr_scene_node_lower_to_bottom(&blur->node);
+      |                                         ^~
+output.c:92:5: warning: implicit declaration of function ‘wlr_scene_output_render’; did you mean ‘wlr_scene_output_create’? [-Wimplicit-function-declaration]
+   92 |     wlr_scene_output_render(scene_output);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~
+      |     wlr_scene_output_create
+output.c:96:62: warning: passing argument 2 of ‘wlr_output_state_set_gamma_lut’ makes integer from pointer without a cast [-Wint-conversion]
+   96 |     wlr_output_state_set_gamma_lut(&state, output->compositor->color_correction_lut);
+      |                                            ~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~
+      |                                                              |
+      |                                                              uint16_t * {aka short unsigned int *}
+In file included from output.h:20:
+/usr/local/include/wlr/types/wlr_output.h:677:16: note: expected ‘size_t’ {aka ‘long unsigned int’} but argument is of type ‘uint16_t *’ {aka ‘short unsigned int *’}
+  677 |         size_t ramp_size, const uint16_t *r, const uint16_t *g, const uint16_t *b);
+      |         ~~~~~~~^~~~~~~~~
+output.c:96:5: error: too few arguments to function ‘wlr_output_state_set_gamma_lut’
+   96 |     wlr_output_state_set_gamma_lut(&state, output->compositor->color_correction_lut);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/usr/local/include/wlr/types/wlr_output.h:676:6: note: declared here
+  676 | bool wlr_output_state_set_gamma_lut(struct wlr_output_state *state,
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+output.c:101:5: warning: implicit declaration of function ‘wlr_scene_blur_destroy’; did you mean ‘wlr_scene_node_destroy’? [-Wimplicit-function-declaration]
+  101 |     wlr_scene_blur_destroy(blur);
+      |     ^~~~~~~~~~~~~~~~~~~~~~
+      |     wlr_scene_node_destroy
+output.c:78:69: warning: unused parameter ‘data’ [-Wunused-parameter]
+   78 | static void output_frame_notify(struct wl_listener *listener, void *data) {
+      |                                                               ~~~~~~^~~~
+animation.c: In function ‘animation_update’:
+animation.c:57:16: error: void value not ignored as it ought to be
+   57 |         return anim->update_callback(anim->user_data,
+      |                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   58 |             anim->start_x + (anim->target_x - anim->start_x) * progress,
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   59 |             anim->start_y + (anim->target_y - anim->start_y) * progress,
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   60 |             anim->start_width + (anim->target_width - anim->start_width) * progress,
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   61 |             anim->start_height + (anim->target_height - anim->start_height) * progress,
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   62 |             &current_matrix);
+      |             ~~~~~~~~~~~~~~~~
+make: *** [Makefile:27：onatu] 错误 1

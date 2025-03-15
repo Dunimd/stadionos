@@ -1,7 +1,7 @@
 /*
  * Copyright © 2024-2025 Wenze Wei
  *
- * This file is part of EpochOS.
+ * This file is part of StadionOS.
  *
  * This Source Code Form is subject to the terms of the GNU General Public License, v. 2.0.
  * You can obtain a copy of the GPL at
@@ -16,7 +16,7 @@
 
 int test_fs() {
     int fd = Sopen("file.txt", DO_WRONLY | DO_CREAT | DO_TRUNC, 0644);
-    const char *data = "Hello,EpochOS!";
+    const char *data = "Hello,StadionOS!";
     Swrite(fd,data,Sstrlen(data));
     Sclose(fd);
 

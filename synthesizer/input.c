@@ -1,7 +1,7 @@
 /*
  * Copyright © 2024-2025 Wenze Wei
  *
- * This file is part of EpochOS.
+ * This file is part of StadionOS.
  *
  * This Source Code Form is subject to the terms of the GNU General Public License, v. 2.0.
  * You can obtain a copy of the GPL at
@@ -14,51 +14,72 @@
 
 #include "compositor.h"
 
-static void keyboard_key_notify(struct wl_listener *listener, void *data);
-static void pointer_button_notify(struct wl_listener *listener, void *data);
-static void pointer_motion_notify(struct wl_listener *listener, void *data);
-static void load_keybindings(struct key_binding **bindings, size_t *count);
-static void handle_scale_gesture(double ratio);
-static void handle_touch_down(struct wl_listener *listener, void *data);
-static void detect_gesture(struct touch_point *points, int count, double last_distance);
- 
+#define MOD_NONE 0
+#define MOD_CTRL (1 << 0)
+#define MOD_ALT (1 << 1)
+#define MOD_SHIFT (1 << 2)
+
+#define RESIZE_NONE 0
+#define RESIZE_LEFT 1
+#define RESIZE_RIGHT 2
+#define RESIZE_TOP 3
+#define RESIZE_BOTTOM 4
+
+static uint32_t modifiers = 0;
+static xkb_keycode_t keycode = 0;
+static struct onatu_compositor *compositor = NULL;
+
+static void handle_keyboard_key(struct wl_listener *listener, void *data) {
+    struct wlr_keyboard_key_event *event = data;
+    keycode = event->keycode;
+    modifiers = wlr_keyboard_get_modifiers(wlr_keyboard_from_input_device(event->device));
+
+    if (modifiers == WLR_MODIFIER_LOGO && keycode == KEY_ENTER) {
+        compositor->current_layout = 
+            (compositor->current_layout == LAYOUT_TILED) ? 
+            LAYOUT_FLOAT : LAYOUT_TILED;
+        arrange_windows(compositor);
+    }
+}
+
+void toggle_tiling(struct onatu_compositor *compositor) {
+    compositor->current_layout = LAYOUT_TILED;
+    arrange_windows(compositor);
+}
+
+void toggle_stacking(struct onatu_compositor *compositor) {
+    compositor->current_layout = LAYOUT_STACKED;
+    arrange_windows(compositor);
+}
+
+void close_window(struct onatu_compositor *compositor) {
+    if (compositor->focused_window) {
+        compositor->close_window(compositor->focused_window);
+    }
+}
+
+void toggle_floating(struct onatu_compositor *compositor) {
+    if (compositor->focused_window) {
+        compositor->focused_window->is_floating = !compositor->focused_window->is_floating;
+    }
+}
+
 static void handle_titlebar_button(struct wl_listener *listener, void *data) {
     struct onatu_compositor *compositor = wl_container_of(listener, compositor, titlebar_button_press);
     if (compositor->focused_window) {
         compositor->close_window(compositor->focused_window);
     }
 }
- 
-void keyboard_add(struct onatu_compositor *compositor, struct wlr_input_device *device) {
-    struct wlr_keyboard *keyboard = wlr_keyboard_from_input_device(device);
-
-    struct xkb_context *context = xkb_context_new(XKB_CONTEXT_NO_FLAGS);
-    struct xkb_keymap *keymap = xkb_keymap_new_from_names(context, NULL, XKB_KEYMAP_COMPILE_NO_FLAGS);
-    wlr_keyboard_set_keymap(keyboard, keymap);
-    xkb_keymap_unref(keymap);
-    xkb_context_unref(context);
-
-    struct wl_listener *listener = calloc(1, sizeof(struct wl_listener));
-    listener->notify = keyboard_key_notify;
-    wl_signal_add(&keyboard->events.key, listener);
-
-    wlr_seat_set_keyboard(compositor->seat, keyboard);
-    wl_list_insert(&compositor->keyboards, &listener->link);
-    printf("New keyboard detected: %s\n", device->name);
-}
 
 void setup_window_decoration(struct onatu_window *window) {
-    window->compositor->titlebar_bg = wlr_scene_rect_create(
-        window->compositor->scene, 400, 30, (float[4]){0.2, 0.2, 0.2, 1.0});
+    window->compositor->titlebar_bg = wlr_scene_rect_create(&window->compositor->scene->tree, 400, 30, (float[4]){0.2, 0.2, 0.2, 1.0});
     wlr_scene_node_set_position(&window->compositor->titlebar_bg->node, window->x, window->y - 30);
 
-    window->compositor->close_btn = wlr_scene_button_create(
-        window->compositor->scene, 30, 30, (float[4]){1.0, 0.0, 0.0, 1.0});
+    window->compositor->close_btn = wlr_scene_button_create(&window->compositor->scene->tree, 30, 30, (float[4]){1.0, 0.0, 0.0, 1.0});
     wlr_scene_node_set_position(&window->compositor->close_btn->node, window->x + 370, window->y - 28);
 
     window->compositor->titlebar_button_press.notify = handle_titlebar_button;
-    wl_signal_add(&window->compositor->close_btn->events.click,
-        &window->compositor->titlebar_button_press);
+    wl_signal_add(&window->compositor->close_btn->events.click, &window->compositor->titlebar_button_press);
 }
 
 void sapi_register_pointer_handler(void (*handler)(int, int, int)) {
@@ -88,12 +109,6 @@ static void sapi_key_handler(struct wl_listener *listener, void *data) {
 }
 
 static void keyboard_key_notify(struct wl_listener *listener, void *data) {
-    if (modifiers == WLR_MODIFIER_LOGO && keycode == KEY_ENTER) {
-        compositor->current_layout = 
-            (compositor->current_layout == LAYOUT_TILED) ? 
-            LAYOUT_FLOAT : LAYOUT_TILED;
-        arrange_windows(compositor);
-    }
     struct wlr_keyboard_key_event *event = data;
     struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_input);
     struct key_binding *active_bindings = NULL;
@@ -294,29 +309,3 @@ static void detect_gesture(struct touch_point *points, int count, double last_di
         }
     }
 }
-case KEY_EVENT:
-    {
-        SynthCommand cmd = {
-            .type = INPUT_EVENT,
-            .input_event = {
-                .type = KEYBOARD_EVENT,
-                .keycode = event->keycode,
-                .state = event->state
-            }
-        };
-        sapi_bridge_liulifx(&cmd);
-    }
-    break;
-case MOUSE_EVENT:
-    {
-        SynthCommand cmd = {
-            .type = INPUT_EVENT,
-            .input_event = {
-                .type = MOUSE_EVENT,
-                .position = event->position,
-                .button_state = event->button_state
-            }
-        };
-        sapi_bridge_liulifx(&cmd);
-    }
-    break;

@@ -1,7 +1,7 @@
 /*
  * Copyright © 2024-2025 Wenze Wei
  *
- * This file is part of EpochOS.
+ * This file is part of StadionOS.
  *
  * This Source Code Form is subject to the terms of the GNU General Public License, v. 2.0.
  * You can obtain a copy of the GPL at
@@ -54,7 +54,6 @@ static char *generate_unique_socket_name(const char *base_name) {
     int index = 0;
     char *prev_path = NULL;
 
-    int index = 0;
     while (1) {
         if (prev_path) {
             free(prev_path);
@@ -149,8 +148,7 @@ void compositor_init(struct onatu_compositor *compositor) {
 
     compositor->xdg_shell = wlr_xdg_shell_create(compositor->display, 3);
     
-    compositor->border_rect = wlr_scene_rect_create(compositor->scene, 8, 8, 
-        (float[4]){0.3, 0.5, 0.8, 0.5});
+    compositor->border_rect = wlr_scene_rect_create(&compositor->scene->tree, 8, 8, (float[4]){0.3, 0.5, 0.8, 0.5});
     wlr_scene_node_set_enabled(&compositor->border_rect->node, false);
     compositor->new_xdg_surface.notify = handle_new_xdg_surface;
     wl_signal_add(&compositor->xdg_shell->events.new_surface, &compositor->new_xdg_surface);
@@ -374,7 +372,7 @@ static void handle_new_output(struct wl_listener *listener, void *data) {
     }
 
     output->scene_output = wlr_scene_output_create(compositor->scene, wlr_output);
-    wlr_scene_output_layout_add_output(compositor->scene_layout, output->scene_output);
+    wlr_scene_output_layout_add_output(compositor->scene_layout, output->scene_output, output->wlr_output);
 
     int next_x = 0;
     struct onatu_output *last_output;
@@ -394,7 +392,7 @@ static void handle_new_output(struct wl_listener *listener, void *data) {
     output->compositor = compositor;
 
     wl_list_insert(&compositor->outputs, &output->link);
-    wlr_scene_output_commit(output->scene_output);
+    wlr_scene_output_commit(output->scene_output, NULL);
 }
 
 static void handle_new_input(struct wl_listener *listener, void *data) {

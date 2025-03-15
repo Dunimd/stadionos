@@ -1,7 +1,7 @@
 /*
  * Copyright © 2024-2025 Wenze Wei
  *
- * This file is part of EpochOS.
+ * This file is part of StadionOS.
  *
  * This Source Code Form is subject to the terms of the GNU General Public License, v. 2.0.
  * You can obtain a copy of the GPL at
@@ -12,8 +12,8 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#ifndef EPOCHOS_SAPI_H
-#define EPOCHOS_SAPI_H
+#ifndef STADIONOS_SAPI_H
+#define STADIONOS_SAPI_H
 
 typedef struct {
     void (*create_window)(int width, int height);
@@ -36,4 +36,4 @@ typedef struct {
 
 void sapi_init(SAPI *api);
 
-#endif // EPOCHOS_SAPI_H
+#endif // STADIONOS_SAPI_H

@@ -1,7 +1,7 @@
 /*
  * Copyright © 2024-2025 Wenze Wei
  *
- * This file is part of EpochOS.
+ * This file is part of StadionOS.
  *
  * This Source Code Form is subject to the terms of the GNU General Public License, v. 2.0.
  * You can obtain a copy of the GPL at
@@ -12,8 +12,8 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#ifndef EPOCHOS_SPACE_H
-#define EPOCHOS_SPACE_H
+#ifndef STADIONOS_SPACE_H
+#define STADIONOS_SPACE_H
 
 #define _GNU_SOURCE
 #include <stdio.h>      // for perror, printf
@@ -28,4 +28,4 @@
 
 #define STACK_SIZE (1024 * 1024)
 
-#endif //EPOCHOS_SPACE_H
+#endif //STADIONOS_SPACE_H

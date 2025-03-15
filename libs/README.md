@@ -1,6 +1,6 @@
-# EpochOS LIBS
+# StadionOS LIBS
 
-适用于EpochOS的 C 库，将减少对 C 标准库的依赖，虽然目前EpochOS项目的整体仍在使用 C 标准库，但我们将在后期完成该库，并应用于EpochOS项目中去。
+适用于StadionOS的 C 库，将减少对 C 标准库的依赖，虽然目前StadionOS项目的整体仍在使用 C 标准库，但我们将在后期完成该库，并应用于StadionOS项目中去。
 
 ### 项目结构
 
@@ -49,7 +49,7 @@ sudo pacman -S make
 sudo pacman -S gcc
 ```
 
-值得注意的是，**EpochOS LIBS** 是**适用于 EpochOS 的 C 库**，正常情况下应该只在 EpochOS 上使用。不过，如果你愿意，你可以将其适配到任何 **Linux 发行版**，并使用它来开发你的应用程序。
+值得注意的是，**StadionOS LIBS** 是**适用于 StadionOS 的 C 库**，正常情况下应该只在 StadionOS 上使用。不过，如果你愿意，你可以将其适配到任何 **Linux 发行版**，并使用它来开发你的应用程序。
 
 默认情况下该**Makefile**应由整个项目的编译工具调用编译，编译后会得到**libsys.a**。
 

@@ -1,7 +1,7 @@
 /*
  * Copyright © 2024-2025 Wenze Wei
  *
- * This file is part of EpochOS.
+ * This file is part of StadionOS.
  *
  * This Source Code Form is subject to the terms of the GNU General Public License, v. 2.0.
  * You can obtain a copy of the GPL at
@@ -12,8 +12,8 @@
  * the specific language governing rights and limitations under the License.
  */
  
-#ifndef EPOCHOS_COMPOSITOR_H
-#define EPOCHOS_COMPOSITOR_H
+#ifndef STADIONOS_COMPOSITOR_H
+#define STADIONOS_COMPOSITOR_H
 
 #include <stdio.h>
 #include <errno.h>
@@ -40,8 +40,11 @@
 #include <wlr/render/wlr_renderer.h>
 #include <linux/input-event-codes.h>
 #include <wlr/types/wlr_input_device.h>
+#include <wlr/types/wlr_scene.h>
+#include <wlr/types/wlr_xdg_decoration_v1.h>
 
 #include "output.h"
+#include "animation.h"
 
 struct onatu_window;
 
@@ -64,13 +67,13 @@ typedef struct onatu_compositor {
     struct wl_listener new_output;
     struct wl_listener new_input;
     struct wl_listener new_xdg_surface;
+    struct wl_listener new_xwayland_surface;
 
     struct wlr_seat *seat;
     struct wl_list keyboards;
     struct wl_list pointers;
 
     struct wl_list outputs;
-
     struct wl_list windows;
     struct wlr_xdg_shell *xdg_shell;
     struct onatu_window *focused_window;
@@ -89,7 +92,20 @@ typedef struct onatu_compositor {
         LAYOUT_STACKED,
         LAYOUT_FLOAT
     } current_layout;
-} onatu_compositor;;
+
+    struct wlr_xwayland *xwayland;
+    struct wlr_xwm *xwm;
+    struct wlr_xdg_decoration_manager_v1 *decoration_manager;
+    struct wl_listener new_decoration;
+    FILE *log_file;
+    struct wl_event_source *log_monitor;
+    bool software_fallback;
+    struct wlr_scene_rect *border_rect;
+    struct wlr_cursor *cursor;
+    int max_height;
+    int total_width;
+    uint16_t *color_correction_lut;
+} onatu_compositor;
 
 struct onatu_window {
     struct wlr_xdg_surface *xdg_surface;
@@ -109,7 +125,9 @@ struct onatu_window {
     struct wl_listener map;
     struct wl_listener commit;
     bool is_floating;
-
+    int x, y;
+    int width, height;
+    char *title;
     struct onatu_compositor *compositor;
 };
 
@@ -128,7 +146,7 @@ struct key_binding {
     xkb_keycode_t keycode;
     uint32_t modifiers;
     void (*handler)(struct onatu_compositor*);
-}
+};
 
 void compositor_init(struct onatu_compositor *compositor);
 int  compositor_run(struct onatu_compositor *compositor);
@@ -142,4 +160,4 @@ void float_window(struct onatu_window *window);
 void maximize_window(struct onatu_compositor *compositor, struct onatu_window *window);
 void unmaximize_window(struct onatu_window *window);
 
-#endif // EPOCHOS_COMPOSITOR_H
+#endif // STADIONOS_COMPOSITOR_H

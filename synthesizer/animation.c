@@ -1,7 +1,7 @@
 /*
  * Copyright © 2024-2025 Wenze Wei
  *
- * This file is part of EpochOS.
+ * This file is part of StadionOS.
  *
  * This Source Code Form is subject to the terms of the GNU General Public License, v. 2.0.
  * You can obtain a copy of the GPL at
@@ -14,10 +14,10 @@
 
 #include "animation.h"
 
-float animation_get_time() {
+uint32_t animation_get_time() {
     struct timespec ts;
     timespec_get(&ts, 0);
-    return (ts.tv_sec * 1000.0f) + (ts.tv_nsec / 1000000.0f);
+    return (ts.tv_sec * 1000) + (ts.tv_nsec / 1000000);
 }
 
 void animation_init(WindowAnimation* anim, float duration_ms, EaseType ease_type) {
@@ -44,7 +44,9 @@ int animation_update(WindowAnimation* anim) {
     progress = animation_calculate_ease(anim->ease_type, progress);
     
     if (anim->update_callback) {
-        Matrix4x4 current_matrix;
+        struct {
+            float m[4][4];
+        } current_matrix;
         for(int i=0; i<4; i++) {
             for(int j=0; j<4; j++) {
                 current_matrix.m[i][j] = anim->transform_matrix.m[i][j] + 

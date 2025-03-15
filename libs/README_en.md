@@ -1,7 +1,7 @@
-# EpochOS LIBS
+# StadionOS LIBS
 
-The C library for EpochOS aims to reduce the reliance on the C standard library. Although the EpochOS project as a whole
-is currently still using the C standard library, we will complete this library in the later stage and apply it to the EpochOS project.
+The C library for StadionOS aims to reduce the reliance on the C standard library. Although the StadionOS project as a whole
+is currently still using the C standard library, we will complete this library in the later stage and apply it to the StadionOS project.
 
 ### Project Structure
 
@@ -50,7 +50,7 @@ sudo pacman -S make
 sudo pacman -S gcc
 ```
 
-It's worth noting that **EpochOS LIBS** is **a C library for EpochOS**and, normally, should only be used on EpochOS. However, if you wish, you can adapt it to any **Linux distribution** and use it to develop your applications.
+It's worth noting that **StadionOS LIBS** is **a C library for StadionOS**and, normally, should only be used on StadionOS. However, if you wish, you can adapt it to any **Linux distribution** and use it to develop your applications.
 
 By default, this **Makefile** should be called and compiled by the compilation tool of the entire project. After compilation, you will get **libsys.a**.
 

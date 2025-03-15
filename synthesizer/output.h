@@ -1,7 +1,7 @@
 /*
  * Copyright © 2024-2025 Wenze Wei
  *
- * This file is part of EpochOS.
+ * This file is part of StadionOS.
  *
  * This Source Code Form is subject to the terms of the GNU General Public License, v. 2.0.
  * You can obtain a copy of the GPL at
@@ -12,8 +12,8 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#ifndef EPOCHOS_OUTPUT_H
-#define EPOCHOS_OUTPUT_H
+#ifndef STADIONOS_OUTPUT_H
+#define STADIONOS_OUTPUT_H
 
 #include <stdio.h>
 #include <wlr/util/log.h>
@@ -33,4 +33,4 @@ void output_init(struct onatu_output *output, struct wlr_output *wlr_output,
                  struct wlr_allocator *allocator, struct wlr_renderer *renderer,
                  struct onatu_compositor *compositor);
 
-#endif // EPOCHOS_OUTPUT_H
+#endif // STADIONOS_OUTPUT_H
