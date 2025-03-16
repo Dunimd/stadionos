@@ -22,11 +22,15 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/un.h>
+#include <drm_fourcc.h>
+#include <wlr/config.h>
 #include <sys/socket.h>
 #include <wlr/backend.h>
+#include <wlr/util/log.h>
 #include <wlr/backend/drm.h>
 #include <wlr/backend/multi.h>
 #include <wlr/types/wlr_seat.h>
+#include <wlr/types/wlr_scene.h>
 #include <wlr/backend/wayland.h>
 #include <wayland-server-core.h>
 #include <wlr/backend/session.h>
@@ -40,21 +44,31 @@
 #include <wlr/render/wlr_renderer.h>
 #include <linux/input-event-codes.h>
 #include <wlr/types/wlr_input_device.h>
-#include <wlr/types/wlr_scene.h>
 #include <wlr/types/wlr_xdg_decoration_v1.h>
 
 #include "output.h"
 #include "animation.h"
 
-struct onatu_window;
+extern struct onatu_compositor global_compositor;
 
-typedef enum {
+enum layout_mode {
     LAYOUT_TILED,
     LAYOUT_STACKED,
+    LAYOUT_FLOAT
+};
+
+typedef enum {
     LAYOUT_FLOATING
 } WindowLayoutType;
 
 typedef struct onatu_compositor {
+    int current_workspace;
+    struct wl_list workspaces;
+    struct {
+        int x_offset;
+        int y_offset;
+        float scale;
+    } multi_monitor_config;
     struct wlr_scene_node *titlebar_node;
     struct wlr_scene_rect *titlebar_bg;
     struct wlr_scene_button *min_btn, *max_btn, *close_btn;
@@ -87,11 +101,7 @@ typedef struct onatu_compositor {
     void (*maximize_window)(struct onatu_window *window);
     void (*close_window)(struct onatu_window *window);
     bool allow_scanout;
-    enum layout_mode {
-        LAYOUT_TILED,
-        LAYOUT_STACKED,
-        LAYOUT_FLOAT
-    } current_layout;
+    enum layout_mode current_layout;
 
     struct wlr_xwayland *xwayland;
     struct wlr_xwm *xwm;
@@ -108,6 +118,7 @@ typedef struct onatu_compositor {
 } onatu_compositor;
 
 struct onatu_window {
+    int z_index;
     struct wlr_xdg_surface *xdg_surface;
     struct wlr_scene_node *scene_node;
     bool is_focused;
@@ -129,6 +140,11 @@ struct onatu_window {
     int width, height;
     char *title;
     struct onatu_compositor *compositor;
+    time_t last_commit_time;
+    struct {
+        int frames_dropped;
+        float average_frametime;
+    } render_stats;
 };
 
 struct touch_point {

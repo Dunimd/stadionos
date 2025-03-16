@@ -13,6 +13,8 @@
  */
 
 #include "animation.h"
+#include <GLES2/gl2.h>
+#include <GLES2/gl2ext.h>
 
 uint32_t animation_get_time() {
     struct timespec ts;
@@ -47,12 +49,9 @@ int animation_update(WindowAnimation* anim) {
         struct {
             float m[4][4];
         } current_matrix;
-        for(int i=0; i<4; i++) {
-            for(int j=0; j<4; j++) {
-                current_matrix.m[i][j] = anim->transform_matrix.m[i][j] + 
-                    (anim->target_transform.m[i][j] - anim->transform_matrix.m[i][j]) * progress;
-            }
-        }
+        glUseProgram(anim->shader_program);
+        glUniformMatrix4fv(anim->matrix_uniform, 1, GL_FALSE, (GLfloat*)&anim->transform_matrix);
+        glUniform1f(anim->progress_uniform, progress);
         
         return anim->update_callback(anim->user_data, 
             anim->start_x + (anim->target_x - anim->start_x) * progress,

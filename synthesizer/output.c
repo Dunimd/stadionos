@@ -79,7 +79,7 @@ static void output_frame_notify(struct wl_listener *listener, void *data) {
     struct onatu_output *output = wl_container_of(listener, output, frame);
     
     struct wlr_scene_output *scene_output = wlr_scene_get_scene_output(output->compositor->scene, output->wlr_output);
-    wlr_scene_output_commit(scene_output);
+    wlr_scene_output_commit(scene_output, NULL);
 
     struct wlr_scene_blur *blur = wlr_scene_blur_create(
         output->compositor->scene,
@@ -93,7 +93,7 @@ static void output_frame_notify(struct wl_listener *listener, void *data) {
     
     struct wlr_output_state state;
     wlr_output_state_init(&state);
-    wlr_output_state_set_gamma_lut(&state, output->compositor->color_correction_lut);
+    wlr_output_state_set_gamma_lut(&state, 256, output->compositor->color_correction_lut, output->compositor->color_correction_lut, output->compositor->color_correction_lut);
     wlr_output_commit_state(output->wlr_output, &state);
     
     wlr_renderer_end(output->compositor->renderer);

@@ -14,15 +14,16 @@
 
 #include "compositor.h"
 #include "output.h"
+#include "animation.h"
 
-static void  handle_new_output(struct wl_listener *listener, void *data);
-static void  handle_new_input(struct wl_listener *listener, void *data);
-static void  handle_new_xdg_surface(struct wl_listener *listener, void *data);
-static void  handle_new_xwayland_surface(struct wl_listener *listener, void *data);
-static void  handle_window_destroy(struct wl_listener *listener, void *data);
-static void  handle_window_map(struct wl_listener *listener, void *data);
-static void  handle_window_commit(struct wl_listener *listener, void *data);
-static bool  socket_exists(const char *path);
+static void handle_new_output(struct wl_listener *listener, void *data);
+static void handle_new_input(struct wl_listener *listener, void *data);
+static void handle_new_xdg_surface(struct wl_listener *listener, void *data);
+static void handle_new_xwayland_surface(struct wl_listener *listener, void *data);
+static void handle_window_destroy(struct wl_listener *listener, void *data);
+static void handle_window_map(struct wl_listener *listener, void *data);
+static void handle_window_commit(struct wl_listener *listener, void *data);
+static bool socket_exists(const char *path);
 static char *generate_unique_socket_name(const char *base_name);
 
 static bool socket_exists(const char *path) {
@@ -83,7 +84,7 @@ void compositor_init(struct onatu_compositor *compositor) {
     compositor->xwayland = wlr_xwayland_create(compositor->display, compositor->xwm, true);
     wl_signal_add(&compositor->xwayland->events.new_surface, &compositor->new_xwayland_surface);
 
-    if (wlr_renderer_get_drm_format(compositor->renderer, DRM_FORMAT_MOD_INVALID) == 0) {
+    if (wlr_renderer_get_drm_format(compositor->renderer, DRM_FORMAT_MOD_LINEAR) == 0) {
         LOG(compositor, "Hardware acceleration unavailable, falling back to software");
         compositor->software_fallback = true;
     }
@@ -111,7 +112,11 @@ void compositor_init(struct onatu_compositor *compositor) {
         exit(1);
     }
 
-    compositor->backend = wlr_backend_autocreate(compositor->display);
+    compositor->backend = wlr_multi_backend_create(compositor->display);
+    struct wlr_backend *libinput = wlr_libinput_backend_create(compositor->display, compositor->session);
+    struct wlr_backend *drm = wlr_drm_backend_create(compositor->display, compositor->session);
+    wlr_multi_backend_add(compositor->backend, libinput);
+    wlr_multi_backend_add(compositor->backend, drm);
     if (!compositor->backend) {
         LOG(compositor, "FATAL: Failed to create backend");
         compositor_destroy(compositor);
@@ -119,7 +124,29 @@ void compositor_init(struct onatu_compositor *compositor) {
     }
 
     compositor->renderer = wlr_backend_get_renderer(compositor->backend);
-    wlr_renderer_init_wl_display(compositor->renderer, compositor->display);
+    
+    EGLint config_attrs[] = {
+        EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
+        EGL_RED_SIZE, 8,
+        EGL_GREEN_SIZE, 8,
+        EGL_BLUE_SIZE, 8,
+        EGL_ALPHA_SIZE, 8,
+        EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT,
+        EGL_NONE
+    };
+
+    EGLConfig config;
+    EGLint num_config;
+    EGLDisplay egl_display = wlr_gles2_renderer_get_egl_display(compositor->renderer);
+    eglChooseConfig(egl_display, config_attrs, &config, 1, &num_config);
+    
+    EGLint ctx_attrs[] = {
+        EGL_CONTEXT_CLIENT_VERSION, 2,
+        EGL_NONE
+    };
+    EGLContext egl_ctx = eglCreateContext(egl_display, config, EGL_NO_CONTEXT, ctx_attrs);
+    
+    wlr_renderer_init_wl_display(compositor->renderer);
 
     compositor->allocator = wlr_allocator_autocreate(compositor->backend,
         compositor->renderer);
@@ -146,7 +173,7 @@ void compositor_init(struct onatu_compositor *compositor) {
     compositor->new_input.notify = handle_new_input;
     wl_signal_add(&compositor->backend->events.new_input, &compositor->new_input);
 
-    compositor->xdg_shell = wlr_xdg_shell_create(compositor->display, 3);
+    compositor->xdg_shell = wlr_xdg_shell_create(compositor->display, XDG_SHELL_VERSION_STABLE);
     
     compositor->border_rect = wlr_scene_rect_create(&compositor->scene->tree, 8, 8, (float[4]){0.3, 0.5, 0.8, 0.5});
     wlr_scene_node_set_enabled(&compositor->border_rect->node, false);
@@ -282,7 +309,9 @@ static void handle_new_xdg_surface(struct wl_listener *listener, void *data) {
     window->is_focused = false;
     window->is_maximized = false;
     window->is_fullscreen = false;
+    window->z_index = 0;
     wl_list_insert(&compositor->windows, &window->link);
+    wlr_scene_node_raise_to_top(window->scene_node);
 
     window->destroy.notify = handle_window_destroy;
     wl_signal_add(&xdg_surface->events.destroy, &window->destroy);
@@ -361,6 +390,14 @@ void render_frame() {
     wl_display_destroy(compositor->display);
 }
 
+static void output_configure(struct wlr_output *output, float scale) {
+    struct wlr_output_state state;
+    wlr_output_state_init(&state);
+    wlr_output_state_set_scale(&state, scale);
+    wlr_output_commit_state(output, &state);
+    wlr_output_state_finish(&state);
+}
+
 static void handle_new_output(struct wl_listener *listener, void *data) {
     struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_output);
     struct wlr_output *wlr_output = data;
@@ -382,11 +419,7 @@ static void handle_new_output(struct wl_listener *listener, void *data) {
 
     struct wlr_output_layout_output *layout_output = wlr_output_layout_add(compositor->scene_layout, wlr_output, next_x, 0);
 
-    struct wlr_output_state state;
-    wlr_output_state_init(&state);
-    wlr_output_state_set_scale(&state, wlr_output->scale);
-    wlr_output_commit_state(wlr_output, &state);
-    wlr_output_state_finish(&state);
+    output_configure(wlr_output, wlr_output->scale);
 
     output_init(output, wlr_output, compositor->allocator, compositor->renderer, compositor);
     output->compositor = compositor;
@@ -486,6 +519,32 @@ void stack_windows(struct onatu_compositor *compositor) {
     }
 }
 
+void sort_windows_by_zindex(struct onatu_compositor *compositor) {
+    struct onatu_window *windows[64];
+    int count = 0;
+
+    struct onatu_window *win;
+    wl_list_for_each(win, &compositor->windows, link) {
+        if (count < 64) windows[count++] = win;
+    }
+
+    for (int i = 0; i < count-1; i++) {
+        for (int j = 0; j < count-i-1; j++) {
+            if (windows[j]->z_index < windows[j+1]->z_index) {
+                struct onatu_window *temp = windows[j];
+                windows[j] = windows[j+1];
+                windows[j+1] = temp;
+            }
+        }
+    }
+
+    wl_list_remove(&compositor->windows);
+    wl_list_init(&compositor->windows);
+    for (int i = 0; i < count; i++) {
+        wl_list_insert(&compositor->windows, &windows[i]->link);
+    }
+}
+
 void float_window(struct onatu_window *window) {
     window->is_floating = true;
 
@@ -500,14 +559,13 @@ void float_window(struct onatu_window *window) {
 }
 
 void maximize_window(struct onatu_compositor *compositor, struct onatu_window *window) {
-    if (window->is_maximized) return;
-
-    struct onatu_output *output = wl_container_of(compositor->outputs.next, output, link);
-    if (output) {
-        struct wlr_xdg_toplevel *toplevel = window->xdg_surface->toplevel;
-        wlr_xdg_toplevel_set_maximized(toplevel, true);
-        window->is_maximized = true;
-    }
+    if (window->animation.active) return;
+    
+    composinator_animate_window(window, 0, 0, compositor->max_width, compositor->max_height);
+    window->is_maximized = true;
+    wlr_xdg_toplevel_set_size(window->xdg_surface->toplevel,
+        compositor->max_width,
+        compositor->max_height);
 }
 
 void unmaximize_window(struct onatu_window *window) {

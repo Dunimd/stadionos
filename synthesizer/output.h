@@ -21,12 +21,22 @@
 #include "compositor.h"
 
 typedef struct onatu_output {
+    struct {
+        int logical_x;
+        int logical_y;
+        float scale_factor;
+        uint32_t refresh_rate;
+        bool primary;
+    } display_config;
+    struct wlr_gl_context_config gl_config;
     struct wlr_output *wlr_output;
     struct wl_listener frame;
     struct wl_list link;
     struct onatu_compositor *compositor;
     struct wlr_scene_output *scene_output;
     int x, y;
+    struct wlr_box effective_area;
+    struct wl_list linked_outputs;
 } onatu_output;
 
 void output_init(struct onatu_output *output, struct wlr_output *wlr_output,
