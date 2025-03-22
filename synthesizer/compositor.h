@@ -22,11 +22,14 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/un.h>
+#include <EGL/egl.h>
+#include <GLES2/gl2.h>
 #include <drm_fourcc.h>
 #include <wlr/config.h>
 #include <sys/socket.h>
 #include <wlr/backend.h>
 #include <wlr/util/log.h>
+#include <wlr/xwayland.h>
 #include <wlr/backend/drm.h>
 #include <wlr/backend/multi.h>
 #include <wlr/types/wlr_seat.h>
@@ -60,6 +63,14 @@ enum layout_mode {
 typedef enum {
     LAYOUT_FLOATING
 } WindowLayoutType;
+
+struct gesture_context {
+    struct onatu_compositor *compositor;
+    struct {
+        bool active;
+        int fingers;
+    } gesture_data;
+};
 
 typedef struct {
     float titlebar_height; 

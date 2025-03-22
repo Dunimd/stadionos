@@ -23,17 +23,15 @@ typedef enum {
     EASE_LINEAR,
     EASE_OUT_QUAD,
     EASE_IN_OUT_CUBIC,
-    EASE_IN_OUT_QUAD
+    EASE_OUT_BACK
 } EaseType;
 
 typedef struct {
     int32_t start_time;
     float duration;
     EaseType ease_type;
-    
     float start_x, start_y, target_x, target_y;
     float start_width, start_height, target_width, target_height;
-    
     struct {
         float m[4][4];
     } transform_matrix;
@@ -42,6 +40,7 @@ typedef struct {
     } target_transform;
     void (*update_callback)(void *user_data, float x, float y, float width, float height, void *matrix);
     void *user_data;
+    GLuint shader_program;
 } WindowAnimation;
 
 uint32_t animation_get_time();

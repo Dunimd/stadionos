@@ -12,6 +12,8 @@
  * the specific language governing rights and limitations under the License.
  */
 
+#include <string.h>
+
 #include "compositor.h"
 #include "output.h"
 #include "animation.h"
@@ -23,6 +25,7 @@ static void handle_new_xwayland_surface(struct wl_listener *listener, void *data
 static void handle_window_destroy(struct wl_listener *listener, void *data);
 static void handle_window_map(struct wl_listener *listener, void *data);
 static void handle_window_commit(struct wl_listener *listener, void *data);
+static void handle_log_event(int fd, uint32_t mask, void *data);
 static bool socket_exists(const char *path);
 static char *generate_unique_socket_name(const char *base_name);
 
@@ -106,7 +109,7 @@ void workspace_switch(struct onatu_compositor *compositor, int workspace_index) 
     struct onatu_workspace *current_workspace = wl_container_of(compositor->workspaces.next, current_workspace, link);
     struct onatu_window *window;
     wl_list_for_each(window, &current_workspace->windows, link) {
-        wlr_scene_node_set_enabled(&window->scene_node->node, false);
+        wlr_scene_node_set_enabled(&window->scene_node, false);
     }
 
     compositor->current_workspace = workspace_index;
@@ -163,7 +166,7 @@ void compositor_init(struct onatu_compositor *compositor) {
 
     compositor->backend = wlr_multi_backend_create(compositor->display);
     struct wlr_backend *libinput = wlr_libinput_backend_create(compositor->display, compositor->session);
-    struct wlr_backend *drm = wlr_drm_backend_create(compositor->display, compositor->session);
+    struct wlr_backend *drm = wlr_drm_backend_create(compositor->display, compositor->session, NULL);
     wlr_multi_backend_add(compositor->backend, libinput);
     wlr_multi_backend_add(compositor->backend, drm);
     if (!compositor->backend) {
@@ -487,6 +490,7 @@ static void handle_window_commit(struct wl_listener *listener, void *data) {
 }
 
 void render_frame() {
+    struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_output);
     CHECK_GL_ERROR(glClear(GL_COLOR_BUFFER_BIT));
     
     if (!validate_shader_programs()) {
@@ -773,4 +777,9 @@ int animation_update(struct animation *anim) {
     anim->y += anim->velocity_y * dt;
 
     return fabsf(dx) > 0.1f || fabsf(dy) > 0.1f;
+}
+
+
+static void handle_log_event(int fd, uint32_t mask, void *data) {
+    // 处理日志事件的代码
 }

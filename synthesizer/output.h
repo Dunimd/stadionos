@@ -17,6 +17,7 @@
 
 #include <stdio.h>
 #include <wlr/util/log.h>
+#include <wlr/render/egl.h>
 #include <wlr/types/wlr_output.h>
 #include "compositor.h"
 

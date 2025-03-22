@@ -1,0 +1,1860 @@
+gcc -std=c11 -Wall -Wextra -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200112L -I/usr/local/include -I/usr/include/libdrm -I/usr/include/pixman-1  -I/usr/include/libdrm -I/usr/include/pixman-1 -o onatu main.c compositor.c input.c output.c animation.c -L/usr/local/lib/x86_64-linux-gnu -lwlroots -lwayland-server -lxkbcommon  -lgbm -ldrm -lGLESv2 -lEGL
+In file included from compositor.h:52,
+                 from main.c:15:
+output.h:38:34: error: field ‘gl_config’ has incomplete type
+   38 |     struct wlr_gl_context_config gl_config;
+      |                                  ^~~~~~~~~
+main.c:17:33: error: conflicting types for ‘global_compositor’; have ‘struct onatu_compositor *’
+   17 | static struct onatu_compositor *global_compositor = NULL;
+      |                                 ^~~~~~~~~~~~~~~~~
+compositor.h:55:32: note: previous declaration of ‘global_compositor’ with type ‘struct onatu_compositor’
+   55 | extern struct onatu_compositor global_compositor;
+      |                                ^~~~~~~~~~~~~~~~~
+main.c: In function ‘main’:
+main.c:30:12: error: variable ‘compositor’ has initializer but incomplete type
+   30 |     struct onatu_compositor compositor = {0};
+      |            ^~~~~~~~~~~~~~~~
+main.c:30:43: warning: excess elements in struct initializer
+   30 |     struct onatu_compositor compositor = {0};
+      |                                           ^
+main.c:30:43: note: (near initialization for ‘compositor’)
+main.c:30:29: error: storage size of ‘compositor’ isn’t known
+   30 |     struct onatu_compositor compositor = {0};
+      |                             ^~~~~~~~~~
+main.c:30:29: warning: unused variable ‘compositor’ [-Wunused-variable]
+main.c: At top level:
+main.c:17:33: warning: ‘global_compositor’ defined but not used [-Wunused-variable]
+   17 | static struct onatu_compositor *global_compositor = NULL;
+      |                                 ^~~~~~~~~~~~~~~~~
+In file included from compositor.h:52,
+                 from compositor.c:17:
+output.h:38:34: error: field ‘gl_config’ has incomplete type
+   38 |     struct wlr_gl_context_config gl_config;
+      |                                  ^~~~~~~~~
+compositor.c: In function ‘generate_unique_socket_name’:
+compositor.c:65:21: warning: implicit declaration of function ‘strdup’; did you mean ‘strcmp’? [-Wimplicit-function-declaration]
+   65 |         prev_path = strdup(socket_path);
+      |                     ^~~~~~
+      |                     strcmp
+compositor.c:65:19: warning: assignment to ‘char *’ from ‘int’ makes pointer from integer without a cast [-Wint-conversion]
+   65 |         prev_path = strdup(socket_path);
+      |                   ^
+compositor.c: In function ‘workspace_init’:
+compositor.c:87:29: error: invalid use of undefined type ‘struct onatu_compositor’
+   87 |     wl_list_init(&compositor->workspaces);
+      |                             ^~
+compositor.c:97:35: error: invalid use of undefined type ‘struct onatu_compositor’
+   97 |         wl_list_insert(&compositor->workspaces, &workspace->link);
+      |                                   ^~
+compositor.c:100:15: error: invalid use of undefined type ‘struct onatu_compositor’
+  100 |     compositor->current_workspace = 0;
+      |               ^~
+In file included from /usr/include/wayland-server-core.h:32,
+                 from /usr/local/include/wlr/backend.h:12,
+                 from compositor.h:30:
+compositor.c: In function ‘workspace_switch’:
+compositor.c:109:75: error: invalid use of undefined type ‘struct onatu_compositor’
+  109 |     struct onatu_workspace *current_workspace = wl_container_of(compositor->workspaces.next, current_workspace, link);
+      |                                                                           ^~
+compositor.c:112:36: warning: passing argument 1 of ‘wlr_scene_node_set_enabled’ from incompatible pointer type [-Wincompatible-pointer-types]
+  112 |         wlr_scene_node_set_enabled(&window->scene_node, false);
+      |                                    ^~~~~~~~~~~~~~~~~~~
+      |                                    |
+      |                                    struct wlr_scene_node **
+In file included from compositor.h:36:
+/usr/local/include/wlr/types/wlr_scene.h:247:56: note: expected ‘struct wlr_scene_node *’ but argument is of type ‘struct wlr_scene_node **’
+  247 | void wlr_scene_node_set_enabled(struct wlr_scene_node *node, bool enabled);
+      |                                 ~~~~~~~~~~~~~~~~~~~~~~~^~~~
+compositor.c:115:15: error: invalid use of undefined type ‘struct onatu_compositor’
+  115 |     compositor->current_workspace = workspace_index;
+      |               ^~
+compositor.c:116:71: error: invalid use of undefined type ‘struct onatu_compositor’
+  116 |     struct onatu_workspace *new_workspace = wl_container_of(compositor->workspaces.next, new_workspace, link);
+      |                                                                       ^~
+compositor.c:122:55: error: ‘struct wlr_scene_node’ has no member named ‘node’
+  122 |         wlr_scene_node_set_enabled(&window->scene_node->node, true);
+      |                                                       ^~
+compositor.c: In function ‘workspace_remove_window’:
+compositor.c:130:54: warning: unused parameter ‘workspace’ [-Wunused-parameter]
+  130 | void workspace_remove_window(struct onatu_workspace *workspace, struct onatu_window *window) {
+      |                              ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~
+compositor.c: In function ‘compositor_init’:
+compositor.c:136:15: error: invalid use of undefined type ‘struct onatu_compositor’
+  136 |     compositor->xwayland = wlr_xwayland_create(compositor->display, compositor->xwm, true);
+      |               ^~
+compositor.c:136:58: error: invalid use of undefined type ‘struct onatu_compositor’
+  136 |     compositor->xwayland = wlr_xwayland_create(compositor->display, compositor->xwm, true);
+      |                                                          ^~
+compositor.c:136:79: error: invalid use of undefined type ‘struct onatu_compositor’
+  136 |     compositor->xwayland = wlr_xwayland_create(compositor->display, compositor->xwm, true);
+      |                                                                               ^~
+compositor.c:137:30: error: invalid use of undefined type ‘struct onatu_compositor’
+  137 |     wl_signal_add(&compositor->xwayland->events.new_surface, &compositor->new_xwayland_surface);
+      |                              ^~
+compositor.c:137:73: error: invalid use of undefined type ‘struct onatu_compositor’
+  137 |     wl_signal_add(&compositor->xwayland->events.new_surface, &compositor->new_xwayland_surface);
+      |                                                                         ^~
+compositor.c:139:9: warning: implicit declaration of function ‘wlr_renderer_get_drm_format’; did you mean ‘wlr_renderer_get_drm_fd’? [-Wimplicit-function-declaration]
+  139 |     if (wlr_renderer_get_drm_format(compositor->renderer, DRM_FORMAT_MOD_LINEAR) == 0) {
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |         wlr_renderer_get_drm_fd
+compositor.c:139:47: error: invalid use of undefined type ‘struct onatu_compositor’
+  139 |     if (wlr_renderer_get_drm_format(compositor->renderer, DRM_FORMAT_MOD_LINEAR) == 0) {
+      |                                               ^~
+compositor.c:140:9: warning: implicit declaration of function ‘LOG’ [-Wimplicit-function-declaration]
+  140 |         LOG(compositor, "Hardware acceleration unavailable, falling back to software");
+      |         ^~~
+compositor.c:141:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  141 |         compositor->software_fallback = true;
+      |                   ^~
+compositor.c:144:15: error: invalid use of undefined type ‘struct onatu_compositor’
+  144 |     compositor->log_monitor = wl_event_loop_add_fd(wl_display_get_event_loop(compositor->display),
+      |               ^~
+compositor.c:144:88: error: invalid use of undefined type ‘struct onatu_compositor’
+  144 |     compositor->log_monitor = wl_event_loop_add_fd(wl_display_get_event_loop(compositor->display),
+      |                                                                                        ^~
+compositor.c:145:26: error: invalid use of undefined type ‘struct onatu_compositor’
+  145 |         fileno(compositor->log_file), WL_EVENT_READABLE, handle_log_event, compositor);
+      |                          ^~
+compositor.c:145:58: warning: passing argument 4 of ‘wl_event_loop_add_fd’ from incompatible pointer type [-Wincompatible-pointer-types]
+  145 |         fileno(compositor->log_file), WL_EVENT_READABLE, handle_log_event, compositor);
+      |                                                          ^~~~~~~~~~~~~~~~
+      |                                                          |
+      |                                                          void (*)(int,  uint32_t,  void *) {aka void (*)(int,  unsigned int,  void *)}
+/usr/include/wayland-server-core.h:137:46: note: expected ‘wl_event_loop_fd_func_t’ {aka ‘int (*)(int,  unsigned int,  void *)’} but argument is of type ‘void (*)(int,  uint32_t,  void *)’ {aka ‘void (*)(int,  unsigned int,  void *)’}
+  137 |                      wl_event_loop_fd_func_t func,
+      |                      ~~~~~~~~~~~~~~~~~~~~~~~~^~~~
+compositor.c:148:56: error: invalid use of undefined type ‘struct onatu_compositor’
+  148 |         wlr_xdg_decoration_manager_v1_create(compositor->display);
+      |                                                        ^~
+compositor.c:151:20: error: invalid use of undefined type ‘struct onatu_compositor’
+  151 |         &compositor->new_decoration);
+      |                    ^~
+compositor.c:152:15: error: invalid use of undefined type ‘struct onatu_compositor’
+  152 |     compositor->log_file = fopen("/var/log/onatu.log", "a");
+      |               ^~
+compositor.c:153:20: error: invalid use of undefined type ‘struct onatu_compositor’
+  153 |     if (!compositor->log_file) {
+      |                    ^~
+compositor.c:158:15: error: invalid use of undefined type ‘struct onatu_compositor’
+  158 |     compositor->scene = wlr_scene_create();
+      |               ^~
+compositor.c:159:15: error: invalid use of undefined type ‘struct onatu_compositor’
+  159 |     compositor->scene_layout = wlr_scene_output_layout_create(compositor->scene);
+      |               ^~
+compositor.c:159:32: warning: implicit declaration of function ‘wlr_scene_output_layout_create’; did you mean ‘wlr_scene_output_create’? [-Wimplicit-function-declaration]
+  159 |     compositor->scene_layout = wlr_scene_output_layout_create(compositor->scene);
+      |                                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                wlr_scene_output_create
+compositor.c:159:73: error: invalid use of undefined type ‘struct onatu_compositor’
+  159 |     compositor->scene_layout = wlr_scene_output_layout_create(compositor->scene);
+      |                                                                         ^~
+compositor.c:161:15: error: invalid use of undefined type ‘struct onatu_compositor’
+  161 |     compositor->display = wl_display_create();
+      |               ^~
+compositor.c:162:20: error: invalid use of undefined type ‘struct onatu_compositor’
+  162 |     if (!compositor->display) {
+      |                    ^~
+compositor.c:167:15: error: invalid use of undefined type ‘struct onatu_compositor’
+  167 |     compositor->backend = wlr_multi_backend_create(compositor->display);
+      |               ^~
+compositor.c:167:62: error: invalid use of undefined type ‘struct onatu_compositor’
+  167 |     compositor->backend = wlr_multi_backend_create(compositor->display);
+      |                                                              ^~
+compositor.c:168:36: warning: implicit declaration of function ‘wlr_libinput_backend_create’; did you mean ‘wlr_wl_backend_create’? [-Wimplicit-function-declaration]
+  168 |     struct wlr_backend *libinput = wlr_libinput_backend_create(compositor->display, compositor->session);
+      |                                    ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                    wlr_wl_backend_create
+compositor.c:168:74: error: invalid use of undefined type ‘struct onatu_compositor’
+  168 |     struct wlr_backend *libinput = wlr_libinput_backend_create(compositor->display, compositor->session);
+      |                                                                          ^~
+compositor.c:168:95: error: invalid use of undefined type ‘struct onatu_compositor’
+  168 |     struct wlr_backend *libinput = wlr_libinput_backend_create(compositor->display, compositor->session);
+      |                                                                                               ^~
+compositor.c:169:64: error: invalid use of undefined type ‘struct onatu_compositor’
+  169 |     struct wlr_backend *drm = wlr_drm_backend_create(compositor->display, compositor->session, NULL);
+      |                                                                ^~
+compositor.c:169:85: error: invalid use of undefined type ‘struct onatu_compositor’
+  169 |     struct wlr_backend *drm = wlr_drm_backend_create(compositor->display, compositor->session, NULL);
+      |                                                                                     ^~
+compositor.c:169:31: error: too few arguments to function ‘wlr_drm_backend_create’
+  169 |     struct wlr_backend *drm = wlr_drm_backend_create(compositor->display, compositor->session, NULL);
+      |                               ^~~~~~~~~~~~~~~~~~~~~~
+In file included from compositor.h:33:
+/usr/local/include/wlr/backend/drm.h:39:21: note: declared here
+   39 | struct wlr_backend *wlr_drm_backend_create(struct wl_display *display,
+      |                     ^~~~~~~~~~~~~~~~~~~~~~
+compositor.c:170:37: error: invalid use of undefined type ‘struct onatu_compositor’
+  170 |     wlr_multi_backend_add(compositor->backend, libinput);
+      |                                     ^~
+compositor.c:171:37: error: invalid use of undefined type ‘struct onatu_compositor’
+  171 |     wlr_multi_backend_add(compositor->backend, drm);
+      |                                     ^~
+compositor.c:172:20: error: invalid use of undefined type ‘struct onatu_compositor’
+  172 |     if (!compositor->backend) {
+      |                    ^~
+compositor.c:178:15: error: invalid use of undefined type ‘struct onatu_compositor’
+  178 |     compositor->renderer = wlr_backend_get_renderer(compositor->backend);
+      |               ^~
+compositor.c:178:28: warning: implicit declaration of function ‘wlr_backend_get_renderer’; did you mean ‘wlr_backend_get_drm_fd’? [-Wimplicit-function-declaration]
+  178 |     compositor->renderer = wlr_backend_get_renderer(compositor->backend);
+      |                            ^~~~~~~~~~~~~~~~~~~~~~~~
+      |                            wlr_backend_get_drm_fd
+compositor.c:178:63: error: invalid use of undefined type ‘struct onatu_compositor’
+  178 |     compositor->renderer = wlr_backend_get_renderer(compositor->backend);
+      |                                                               ^~
+compositor.c:192:30: warning: implicit declaration of function ‘wlr_gles2_renderer_get_egl_display’; did you mean ‘wlr_renderer_init_wl_display’? [-Wimplicit-function-declaration]
+  192 |     EGLDisplay egl_display = wlr_gles2_renderer_get_egl_display(compositor->renderer);
+      |                              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                              wlr_renderer_init_wl_display
+compositor.c:192:75: error: invalid use of undefined type ‘struct onatu_compositor’
+  192 |     EGLDisplay egl_display = wlr_gles2_renderer_get_egl_display(compositor->renderer);
+      |                                                                           ^~
+compositor.c:201:44: error: invalid use of undefined type ‘struct onatu_compositor’
+  201 |     wlr_renderer_init_wl_display(compositor->renderer);
+      |                                            ^~
+compositor.c:201:5: error: too few arguments to function ‘wlr_renderer_init_wl_display’
+  201 |     wlr_renderer_init_wl_display(compositor->renderer);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /usr/local/include/wlr/types/wlr_output.h:17,
+                 from /usr/local/include/wlr/backend/drm.h:15:
+/usr/local/include/wlr/render/wlr_renderer.h:137:6: note: declared here
+  137 | bool wlr_renderer_init_wl_display(struct wlr_renderer *r,
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+compositor.c:203:15: error: invalid use of undefined type ‘struct onatu_compositor’
+  203 |     compositor->allocator = wlr_allocator_autocreate(compositor->backend,
+      |               ^~
+compositor.c:203:64: error: invalid use of undefined type ‘struct onatu_compositor’
+  203 |     compositor->allocator = wlr_allocator_autocreate(compositor->backend,
+      |                                                                ^~
+compositor.c:204:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  204 |         compositor->renderer);
+      |                   ^~
+compositor.c:206:20: error: invalid use of undefined type ‘struct onatu_compositor’
+  206 |     if (!compositor->renderer || !compositor->allocator) {
+      |                    ^~
+compositor.c:206:45: error: invalid use of undefined type ‘struct onatu_compositor’
+  206 |     if (!compositor->renderer || !compositor->allocator) {
+      |                                             ^~
+compositor.c:212:49: error: invalid use of undefined type ‘struct onatu_compositor’
+  212 |     if (!wlr_renderer_init_wl_display(compositor->renderer, compositor->display)) {
+      |                                                 ^~
+compositor.c:212:71: error: invalid use of undefined type ‘struct onatu_compositor’
+  212 |     if (!wlr_renderer_init_wl_display(compositor->renderer, compositor->display)) {
+      |                                                                       ^~
+compositor.c:217:29: error: invalid use of undefined type ‘struct onatu_compositor’
+  217 |     wl_list_init(&compositor->keyboards);
+      |                             ^~
+compositor.c:218:29: error: invalid use of undefined type ‘struct onatu_compositor’
+  218 |     wl_list_init(&compositor->pointers);
+      |                             ^~
+compositor.c:219:29: error: invalid use of undefined type ‘struct onatu_compositor’
+  219 |     wl_list_init(&compositor->outputs);
+      |                             ^~
+compositor.c:220:29: error: invalid use of undefined type ‘struct onatu_compositor’
+  220 |     wl_list_init(&compositor->windows);
+      |                             ^~
+compositor.c:222:15: error: invalid use of undefined type ‘struct onatu_compositor’
+  222 |     compositor->new_output.notify = handle_new_output;
+      |               ^~
+compositor.c:223:30: error: invalid use of undefined type ‘struct onatu_compositor’
+  223 |     wl_signal_add(&compositor->backend->events.new_output, &compositor->new_output);
+      |                              ^~
+compositor.c:223:71: error: invalid use of undefined type ‘struct onatu_compositor’
+  223 |     wl_signal_add(&compositor->backend->events.new_output, &compositor->new_output);
+      |                                                                       ^~
+compositor.c:225:15: error: invalid use of undefined type ‘struct onatu_compositor’
+  225 |     compositor->new_input.notify = handle_new_input;
+      |               ^~
+compositor.c:226:30: error: invalid use of undefined type ‘struct onatu_compositor’
+  226 |     wl_signal_add(&compositor->backend->events.new_input, &compositor->new_input);
+      |                              ^~
+compositor.c:226:70: error: invalid use of undefined type ‘struct onatu_compositor’
+  226 |     wl_signal_add(&compositor->backend->events.new_input, &compositor->new_input);
+      |                                                                      ^~
+compositor.c:228:15: error: invalid use of undefined type ‘struct onatu_compositor’
+  228 |     compositor->xdg_shell = wlr_xdg_shell_create(compositor->display, XDG_SHELL_VERSION_STABLE);
+      |               ^~
+compositor.c:228:60: error: invalid use of undefined type ‘struct onatu_compositor’
+  228 |     compositor->xdg_shell = wlr_xdg_shell_create(compositor->display, XDG_SHELL_VERSION_STABLE);
+      |                                                            ^~
+compositor.c:228:71: error: ‘XDG_SHELL_VERSION_STABLE’ undeclared (first use in this function)
+  228 |     compositor->xdg_shell = wlr_xdg_shell_create(compositor->display, XDG_SHELL_VERSION_STABLE);
+      |                                                                       ^~~~~~~~~~~~~~~~~~~~~~~~
+compositor.c:228:71: note: each undeclared identifier is reported only once for each function it appears in
+compositor.c:230:15: error: invalid use of undefined type ‘struct onatu_compositor’
+  230 |     compositor->border_rect = wlr_scene_rect_create(&compositor->scene->tree, 8, 8, (float[4]){0.3, 0.5, 0.8, 0.5});
+      |               ^~
+compositor.c:230:64: error: invalid use of undefined type ‘struct onatu_compositor’
+  230 |     compositor->border_rect = wlr_scene_rect_create(&compositor->scene->tree, 8, 8, (float[4]){0.3, 0.5, 0.8, 0.5});
+      |                                                                ^~
+compositor.c:231:43: error: invalid use of undefined type ‘struct onatu_compositor’
+  231 |     wlr_scene_node_set_enabled(&compositor->border_rect->node, false);
+      |                                           ^~
+compositor.c:232:15: error: invalid use of undefined type ‘struct onatu_compositor’
+  232 |     compositor->new_xdg_surface.notify = handle_new_xdg_surface;
+      |               ^~
+compositor.c:233:30: error: invalid use of undefined type ‘struct onatu_compositor’
+  233 |     wl_signal_add(&compositor->xdg_shell->events.new_surface, &compositor->new_xdg_surface);
+      |                              ^~
+compositor.c:233:74: error: invalid use of undefined type ‘struct onatu_compositor’
+  233 |     wl_signal_add(&compositor->xdg_shell->events.new_surface, &compositor->new_xdg_surface);
+      |                                                                          ^~
+compositor.c:235:15: error: invalid use of undefined type ‘struct onatu_compositor’
+  235 |     compositor->seat = wlr_seat_create(compositor->display, "seat0");
+      |               ^~
+compositor.c:235:50: error: invalid use of undefined type ‘struct onatu_compositor’
+  235 |     compositor->seat = wlr_seat_create(compositor->display, "seat0");
+      |                                                  ^~
+compositor.c:199:16: warning: unused variable ‘egl_ctx’ [-Wunused-variable]
+  199 |     EGLContext egl_ctx = eglCreateContext(egl_display, config, EGL_NO_CONTEXT, ctx_attrs);
+      |                ^~~~~~~
+compositor.c: In function ‘compositor_run’:
+compositor.c:239:38: error: invalid use of undefined type ‘struct onatu_compositor’
+  239 |     if (!wlr_backend_start(compositor->backend)) {
+      |                                      ^~
+compositor.c:285:44: error: invalid use of undefined type ‘struct onatu_compositor’
+  285 |     if (wl_display_add_socket_fd(compositor->display, sockfd) < 0) {
+      |                                            ^~
+compositor.c:293:30: error: invalid use of undefined type ‘struct onatu_compositor’
+  293 |     wl_display_run(compositor->display);
+      |                              ^~
+compositor.c: In function ‘compositor_destroy’:
+compositor.c:301:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  301 |     if (compositor->backend) {
+      |                   ^~
+compositor.c:302:39: error: invalid use of undefined type ‘struct onatu_compositor’
+  302 |         wlr_backend_destroy(compositor->backend);
+      |                                       ^~
+compositor.c:304:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  304 |     if (compositor->renderer) {
+      |                   ^~
+compositor.c:305:40: error: invalid use of undefined type ‘struct onatu_compositor’
+  305 |         wlr_renderer_destroy(compositor->renderer);
+      |                                        ^~
+compositor.c:307:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  307 |     if (compositor->allocator) {
+      |                   ^~
+compositor.c:308:41: error: invalid use of undefined type ‘struct onatu_compositor’
+  308 |         wlr_allocator_destroy(compositor->allocator);
+      |                                         ^~
+compositor.c:310:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  310 |     if (compositor->scene) {
+      |                   ^~
+compositor.c:311:9: warning: implicit declaration of function ‘wlr_scene_destroy’; did you mean ‘wlr_seat_destroy’? [-Wimplicit-function-declaration]
+  311 |         wlr_scene_destroy(compositor->scene);
+      |         ^~~~~~~~~~~~~~~~~
+      |         wlr_seat_destroy
+compositor.c:311:37: error: invalid use of undefined type ‘struct onatu_compositor’
+  311 |         wlr_scene_destroy(compositor->scene);
+      |                                     ^~
+compositor.c:313:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  313 |     if (compositor->log_file) {
+      |                   ^~
+compositor.c:314:26: error: invalid use of undefined type ‘struct onatu_compositor’
+  314 |         fclose(compositor->log_file);
+      |                          ^~
+compositor.c:315:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  315 |         compositor->log_file = NULL;
+      |                   ^~
+compositor.c:318:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  318 |     if (compositor->scene_layout) {
+      |                   ^~
+compositor.c:319:9: warning: implicit declaration of function ‘wlr_scene_output_layout_destroy’; did you mean ‘wlr_scene_output_destroy’? [-Wimplicit-function-declaration]
+  319 |         wlr_scene_output_layout_destroy(compositor->scene_layout);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |         wlr_scene_output_destroy
+compositor.c:319:51: error: invalid use of undefined type ‘struct onatu_compositor’
+  319 |         wlr_scene_output_layout_destroy(compositor->scene_layout);
+      |                                                   ^~
+compositor.c:322:53: error: invalid use of undefined type ‘struct onatu_compositor’
+  322 |     wl_list_for_each_safe(listener, tmp, &compositor->keyboards, link) {
+      |                                                     ^~
+compositor.c:322:53: error: invalid use of undefined type ‘struct onatu_compositor’
+  322 |     wl_list_for_each_safe(listener, tmp, &compositor->keyboards, link) {
+      |                                                     ^~
+compositor.c:326:53: error: invalid use of undefined type ‘struct onatu_compositor’
+  326 |     wl_list_for_each_safe(listener, tmp, &compositor->pointers, link) {
+      |                                                     ^~
+compositor.c:326:53: error: invalid use of undefined type ‘struct onatu_compositor’
+  326 |     wl_list_for_each_safe(listener, tmp, &compositor->pointers, link) {
+      |                                                     ^~
+compositor.c: In function ‘load_app_icon’:
+compositor.c:364:35: warning: implicit declaration of function ‘wlr_scene_image_create’; did you mean ‘wlr_scene_tree_create’? [-Wimplicit-function-declaration]
+  364 |     window->decoration.app_icon = wlr_scene_image_create(&window->compositor->scene->tree, icon_path);
+      |                                   ^~~~~~~~~~~~~~~~~~~~~~
+      |                                   wlr_scene_tree_create
+compositor.c:364:77: error: invalid use of undefined type ‘struct onatu_compositor’
+  364 |     window->decoration.app_icon = wlr_scene_image_create(&window->compositor->scene->tree, icon_path);
+      |                                                                             ^~
+compositor.c:365:61: error: invalid use of undefined type ‘struct wlr_scene_image’
+  365 |     wlr_scene_node_set_position(&window->decoration.app_icon->node, window->x + 10, window->y - 25);
+      |                                                             ^~
+compositor.c: In function ‘setup_window_decoration’:
+compositor.c:373:76: error: invalid use of undefined type ‘struct onatu_compositor’
+  373 |     window->decoration.titlebar = wlr_scene_rect_create(&window->compositor->scene->tree, window->width, theme.titlebar_height, theme.titlebar_color);
+      |                                                                            ^~
+compositor.c:376:74: error: invalid use of undefined type ‘struct onatu_compositor’
+  376 |     window->decoration.border = wlr_scene_rect_create(&window->compositor->scene->tree, window->width + 2 * theme.border_width, window->height + 2 * theme.border_width, theme.border_color);
+      |                                                                          ^~
+compositor.c:379:74: error: invalid use of undefined type ‘struct onatu_compositor’
+  379 |     window->decoration.shadow = wlr_scene_rect_create(&window->compositor->scene->tree, window->width + 2 * theme.shadow_radius, window->height + 2 * theme.shadow_radius, theme.shadow_color);
+      |                                                                          ^~
+compositor.c:387:34: warning: implicit declaration of function ‘wlr_scene_button_create’; did you mean ‘wlr_scene_output_create’? [-Wimplicit-function-declaration]
+  387 |     window->decoration.min_btn = wlr_scene_button_create(&window->compositor->scene->tree, 30, 30, (float[4]){0.0, 1.0, 0.0, 1.0});
+      |                                  ^~~~~~~~~~~~~~~~~~~~~~~
+      |                                  wlr_scene_output_create
+compositor.c:387:77: error: invalid use of undefined type ‘struct onatu_compositor’
+  387 |     window->decoration.min_btn = wlr_scene_button_create(&window->compositor->scene->tree, 30, 30, (float[4]){0.0, 1.0, 0.0, 1.0});
+      |                                                                             ^~
+compositor.c:388:60: error: invalid use of undefined type ‘struct wlr_scene_button’
+  388 |     wlr_scene_node_set_position(&window->decoration.min_btn->node, window->x + window->width - 90, window->y - 28);
+      |                                                            ^~
+compositor.c:390:77: error: invalid use of undefined type ‘struct onatu_compositor’
+  390 |     window->decoration.max_btn = wlr_scene_button_create(&window->compositor->scene->tree, 30, 30, (float[4]){0.0, 0.0, 1.0, 1.0});
+      |                                                                             ^~
+compositor.c:391:60: error: invalid use of undefined type ‘struct wlr_scene_button’
+  391 |     wlr_scene_node_set_position(&window->decoration.max_btn->node, window->x + window->width - 50, window->y - 28);
+      |                                                            ^~
+compositor.c:393:79: error: invalid use of undefined type ‘struct onatu_compositor’
+  393 |     window->decoration.close_btn = wlr_scene_button_create(&window->compositor->scene->tree, 30, 30, (float[4]){1.0, 0.0, 0.0, 1.0});
+      |                                                                               ^~
+compositor.c:394:62: error: invalid use of undefined type ‘struct wlr_scene_button’
+  394 |     wlr_scene_node_set_position(&window->decoration.close_btn->node, window->x + window->width - 10, window->y - 28);
+      |                                                              ^~
+In file included from /usr/include/sched.h:29,
+                 from /usr/include/pthread.h:22,
+                 from /usr/include/xcb/xcb.h:43,
+                 from /usr/local/include/wlr/xwayland/xwayland.h:14,
+                 from /usr/local/include/wlr/xwayland.h:2,
+                 from compositor.h:32:
+compositor.c: In function ‘handle_new_xdg_surface’:
+compositor.c:399:43: error: invalid use of undefined type ‘struct onatu_compositor’
+  399 |     struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_xdg_surface);
+      |                                           ^~~~~~~~~~~~~~~
+compositor.c:408:20: error: invalid use of undefined type ‘struct onatu_compositor’
+  408 |         &compositor->scene->tree,
+      |                    ^~
+compositor.c:418:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  418 |         compositor->scene,
+      |                   ^~
+compositor.c:419:17: warning: passing argument 4 of ‘wlr_scene_rect_create’ makes pointer from integer without a cast [-Wint-conversion]
+  419 |         10, 10, 0x404040FF);
+      |                 ^~~~~~~~~~
+      |                 |
+      |                 int
+/usr/local/include/wlr/types/wlr_scene.h:368:52: note: expected ‘const float *’ but argument is of type ‘int’
+  368 |                 int width, int height, const float color[static 4]);
+      |                                        ~~~~~~~~~~~~^~~~~~~~~~~~~~~
+compositor.c:424:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  424 |         compositor->outputs.next ? 0 : 200,
+      |                   ^~
+compositor.c:425:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  425 |         compositor->outputs.next ? 0 : 200
+      |                   ^~
+compositor.c:431:31: error: invalid use of undefined type ‘struct onatu_compositor’
+  431 |     wl_list_insert(&compositor->windows, &window->link);
+      |                               ^~
+compositor.c: In function ‘handle_window_destroy’:
+compositor.c:459:16: error: incompatible type for argument 1 of ‘free’
+  459 |     free(window->animation);
+      |          ~~~~~~^~~~~~~~~~~
+      |                |
+      |                struct <anonymous>
+In file included from compositor.h:21:
+/usr/include/stdlib.h:687:25: note: expected ‘void *’ but argument is of type ‘struct <anonymous>’
+  687 | extern void free (void *__ptr) __THROW;
+      |                   ~~~~~~^~~~~
+compositor.c: In function ‘handle_window_map’:
+compositor.c:467:20: warning: passing argument 1 of ‘animation_init’ from incompatible pointer type [-Wincompatible-pointer-types]
+  467 |     animation_init(&window->animation, 200.0f, EASE_LINEAR);
+      |                    ^~~~~~~~~~~~~~~~~~
+      |                    |
+      |                    struct <anonymous> *
+In file included from compositor.h:53:
+animation.h:47:42: note: expected ‘WindowAnimation *’ but argument is of type ‘struct <anonymous> *’
+   47 | void     animation_init(WindowAnimation* anim, float duration_ms, EaseType ease_type);
+      |                         ~~~~~~~~~~~~~~~~~^~~~
+compositor.c:472:22: error: ‘struct <anonymous>’ has no member named ‘update_callback’
+  472 |     window->animation.update_callback = update_window_position;
+      |                      ^
+compositor.c:472:41: error: ‘update_window_position’ undeclared (first use in this function)
+  472 |     window->animation.update_callback = update_window_position;
+      |                                         ^~~~~~~~~~~~~~~~~~~~~~
+compositor.c:473:22: error: ‘struct <anonymous>’ has no member named ‘user_data’
+  473 |     window->animation.user_data = window;
+      |                      ^
+compositor.c: In function ‘handle_window_commit’:
+compositor.c:482:26: warning: passing argument 1 of ‘animation_update’ from incompatible pointer type [-Wincompatible-pointer-types]
+  482 |     if (animation_update(&window->animation) == 1) {
+      |                          ^~~~~~~~~~~~~~~~~~
+      |                          |
+      |                          struct <anonymous> *
+animation.h:48:44: note: expected ‘WindowAnimation *’ but argument is of type ‘struct <anonymous> *’
+   48 | int      animation_update(WindowAnimation* anim);
+      |                           ~~~~~~~~~~~~~~~~~^~~~
+compositor.c:483:56: error: ‘struct wlr_scene_node’ has no member named ‘node’
+  483 |         wlr_scene_node_set_position(&window->scene_node->node,
+      |                                                        ^~
+compositor.c:485:9: warning: implicit declaration of function ‘wlr_scene_subsurface_tree_set_size’; did you mean ‘wlr_scene_subsurface_tree_set_clip’? [-Wimplicit-function-declaration]
+  485 |         wlr_scene_subsurface_tree_set_size(window->xdg_surface->surface,
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |         wlr_scene_subsurface_tree_set_clip
+compositor.c: In function ‘render_frame’:
+compositor.c:493:59: error: ‘listener’ undeclared (first use in this function); did you mean ‘listen’?
+  493 |     struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_output);
+      |                                                           ^~~~~~~~
+compositor.c:493:43: error: invalid use of undefined type ‘struct onatu_compositor’
+  493 |     struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_output);
+      |                                           ^~~~~~~~~~~~~~~
+compositor.c:494:5: warning: implicit declaration of function ‘CHECK_GL_ERROR’ [-Wimplicit-function-declaration]
+  494 |     CHECK_GL_ERROR(glClear(GL_COLOR_BUFFER_BIT));
+      |     ^~~~~~~~~~~~~~
+compositor.c:494:20: error: invalid use of void expression
+  494 |     CHECK_GL_ERROR(glClear(GL_COLOR_BUFFER_BIT));
+      |                    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+compositor.c:496:10: warning: implicit declaration of function ‘validate_shader_programs’ [-Wimplicit-function-declaration]
+  496 |     if (!validate_shader_programs()) {
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~
+compositor.c:497:9: warning: implicit declaration of function ‘log_error’ [-Wimplicit-function-declaration]
+  497 |         log_error("Shader program validation failed");
+      |         ^~~~~~~~~
+compositor.c:498:9: warning: implicit declaration of function ‘fallback_to_software_rendering’ [-Wimplicit-function-declaration]
+  498 |         fallback_to_software_rendering();
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+compositor.c:503:58: error: invalid use of undefined type ‘struct onatu_compositor’
+  503 |     wl_list_for_each_safe(output, tmp_output, &compositor->outputs, link) {
+      |                                                          ^~
+compositor.c:503:58: error: invalid use of undefined type ‘struct onatu_compositor’
+  503 |     wl_list_for_each_safe(output, tmp_output, &compositor->outputs, link) {
+      |                                                          ^~
+compositor.c:508:35: error: invalid use of undefined type ‘struct onatu_compositor’
+  508 |     wlr_backend_destroy(compositor->backend);
+      |                                   ^~
+compositor.c:509:34: error: invalid use of undefined type ‘struct onatu_compositor’
+  509 |     wl_display_destroy(compositor->display);
+      |                                  ^~
+compositor.c: In function ‘handle_new_output’:
+compositor.c:521:43: error: invalid use of undefined type ‘struct onatu_compositor’
+  521 |     struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_output);
+      |                                           ^~~~~~~~~~~~~~~
+compositor.c:535:34: error: invalid use of undefined type ‘struct onatu_compositor’
+  535 |     if (wl_list_empty(&compositor->outputs)) {
+      |                                  ^~
+compositor.c:541:47: error: invalid use of undefined type ‘struct onatu_compositor’
+  541 |     output_init(output, wlr_output, compositor->allocator, compositor->renderer, compositor);
+      |                                               ^~
+compositor.c:541:70: error: invalid use of undefined type ‘struct onatu_compositor’
+  541 |     output_init(output, wlr_output, compositor->allocator, compositor->renderer, compositor);
+      |                                                                      ^~
+compositor.c:542:31: error: invalid use of undefined type ‘struct onatu_compositor’
+  542 |     wl_list_insert(&compositor->outputs, &output->link);
+      |                               ^~
+compositor.c:544:5: warning: implicit declaration of function ‘output_set_layout_mode’ [-Wimplicit-function-declaration]
+  544 |     output_set_layout_mode(output, output->layout_mode);
+      |     ^~~~~~~~~~~~~~~~~~~~~~
+compositor.c: In function ‘handle_output_removed’:
+compositor.c:548:43: error: invalid use of undefined type ‘struct onatu_compositor’
+  548 |     struct onatu_compositor *compositor = wl_container_of(listener, compositor, output_removed);
+      |                                           ^~~~~~~~~~~~~~~
+compositor.c:552:51: error: invalid use of undefined type ‘struct onatu_compositor’
+  552 |     wl_list_for_each_safe(output, tmp, &compositor->outputs, link) {
+      |                                                   ^~
+compositor.c:552:51: error: invalid use of undefined type ‘struct onatu_compositor’
+  552 |     wl_list_for_each_safe(output, tmp, &compositor->outputs, link) {
+      |                                                   ^~
+compositor.c:560:34: error: invalid use of undefined type ‘struct onatu_compositor’
+  560 |     if (wl_list_empty(&compositor->outputs)) {
+      |                                  ^~
+compositor.c:563:73: error: invalid use of undefined type ‘struct onatu_compositor’
+  563 |         struct onatu_output *primary_output = wl_container_of(compositor->outputs.next, primary_output, link);
+      |                                                                         ^~
+compositor.c: In function ‘handle_new_input’:
+compositor.c:569:43: error: invalid use of undefined type ‘struct onatu_compositor’
+  569 |     struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_input);
+      |                                           ^~~~~~~~~~~~~~~
+compositor.c: In function ‘focus_window’:
+compositor.c:585:43: warning: implicit declaration of function ‘wlr_surface_is_xdg_surface’; did you mean ‘wlr_surface_for_each_surface’? [-Wimplicit-function-declaration]
+  585 |     if (window && window->xdg_surface && !wlr_surface_is_xdg_surface(window->xdg_surface->surface)) return;
+      |                                           ^~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                           wlr_surface_for_each_surface
+compositor.c:586:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  586 |     if (compositor->focused_window == window) return;
+      |                   ^~
+compositor.c:588:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  588 |     if (compositor->focused_window) {
+      |                   ^~
+compositor.c:589:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  589 |         compositor->focused_window->is_focused = false;
+      |                   ^~
+compositor.c:592:15: error: invalid use of undefined type ‘struct onatu_compositor’
+  592 |     compositor->focused_window = window;
+      |               ^~
+compositor.c:595:69: error: invalid use of undefined type ‘struct onatu_compositor’
+  595 |     struct wlr_keyboard *keyboard = wlr_seat_get_keyboard(compositor->seat);
+      |                                                                     ^~
+compositor.c:597:50: error: invalid use of undefined type ‘struct onatu_compositor’
+  597 |         wlr_seat_keyboard_notify_enter(compositor->seat, window->xdg_surface->surface,
+      |                                                  ^~
+compositor.c: In function ‘compositor_move_window’:
+compositor.c:605:52: error: ‘struct wlr_scene_node’ has no member named ‘node’
+  605 |     wlr_scene_node_set_position(&window->scene_node->node, x, y);
+      |                                                    ^~
+compositor.c: In function ‘compositor_set_title’:
+compositor.c:609:5: warning: implicit declaration of function ‘wlr_xdg_toplevel_set_title’; did you mean ‘wlr_xdg_toplevel_set_tiled’? [-Wimplicit-function-declaration]
+  609 |     wlr_xdg_toplevel_set_title(window->xdg_surface->toplevel, title);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~
+      |     wlr_xdg_toplevel_set_tiled
+compositor.c:611:19: warning: assignment to ‘char *’ from ‘int’ makes pointer from integer without a cast [-Wint-conversion]
+  611 |     window->title = strdup(title);
+      |                   ^
+compositor.c: In function ‘tile_windows’:
+compositor.c:615:34: error: invalid use of undefined type ‘struct onatu_compositor’
+  615 |     if (wl_list_empty(&compositor->windows)) return;
+      |                                  ^~
+compositor.c:618:41: error: invalid use of undefined type ‘struct onatu_compositor’
+  618 |     wl_list_for_each(output, &compositor->outputs, link) {
+      |                                         ^~
+compositor.c:618:41: error: invalid use of undefined type ‘struct onatu_compositor’
+  618 |     wl_list_for_each(output, &compositor->outputs, link) {
+      |                                         ^~
+compositor.c:624:40: error: invalid use of undefined type ‘struct onatu_compositor’
+  624 |         wl_list_for_each(w, &compositor->windows, link) window_count++;
+      |                                        ^~
+compositor.c:624:40: error: invalid use of undefined type ‘struct onatu_compositor’
+  624 |         wl_list_for_each(w, &compositor->windows, link) window_count++;
+      |                                        ^~
+compositor.c:633:40: error: invalid use of undefined type ‘struct onatu_compositor’
+  633 |         wl_list_for_each(w, &compositor->windows, link) {
+      |                                        ^~
+compositor.c:633:40: error: invalid use of undefined type ‘struct onatu_compositor’
+  633 |         wl_list_for_each(w, &compositor->windows, link) {
+      |                                        ^~
+compositor.c:639:40: warning: passing argument 1 of ‘wlr_xdg_toplevel_set_size’ from incompatible pointer type [-Wincompatible-pointer-types]
+  639 |             wlr_xdg_toplevel_set_size(w->xdg_surface,
+      |                                       ~^~~~~~~~~~~~~
+      |                                        |
+      |                                        struct wlr_xdg_surface *
+In file included from compositor.h:46:
+/usr/local/include/wlr/types/wlr_xdg_shell.h:348:61: note: expected ‘struct wlr_xdg_toplevel *’ but argument is of type ‘struct wlr_xdg_surface *’
+  348 | uint32_t wlr_xdg_toplevel_set_size(struct wlr_xdg_toplevel *toplevel,
+      |                                    ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+compositor.c: In function ‘stack_windows’:
+compositor.c:651:36: error: invalid use of undefined type ‘struct onatu_compositor’
+  651 |     wl_list_for_each(w, &compositor->windows, link) {
+      |                                    ^~
+compositor.c:651:36: error: invalid use of undefined type ‘struct onatu_compositor’
+  651 |     wl_list_for_each(w, &compositor->windows, link) {
+      |                                    ^~
+compositor.c:654:36: warning: passing argument 1 of ‘wlr_xdg_toplevel_set_size’ from incompatible pointer type [-Wincompatible-pointer-types]
+  654 |         wlr_xdg_toplevel_set_size(w->xdg_surface, 600, 400);
+      |                                   ~^~~~~~~~~~~~~
+      |                                    |
+      |                                    struct wlr_xdg_surface *
+/usr/local/include/wlr/types/wlr_xdg_shell.h:348:61: note: expected ‘struct wlr_xdg_toplevel *’ but argument is of type ‘struct wlr_xdg_surface *’
+  348 | uint32_t wlr_xdg_toplevel_set_size(struct wlr_xdg_toplevel *toplevel,
+      |                                    ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+compositor.c: In function ‘sort_windows_by_zindex’:
+compositor.c:664:38: error: invalid use of undefined type ‘struct onatu_compositor’
+  664 |     wl_list_for_each(win, &compositor->windows, link) {
+      |                                      ^~
+compositor.c:664:38: error: invalid use of undefined type ‘struct onatu_compositor’
+  664 |     wl_list_for_each(win, &compositor->windows, link) {
+      |                                      ^~
+compositor.c:678:31: error: invalid use of undefined type ‘struct onatu_compositor’
+  678 |     wl_list_remove(&compositor->windows);
+      |                               ^~
+compositor.c:679:29: error: invalid use of undefined type ‘struct onatu_compositor’
+  679 |     wl_list_init(&compositor->windows);
+      |                             ^~
+compositor.c:681:35: error: invalid use of undefined type ‘struct onatu_compositor’
+  681 |         wl_list_insert(&compositor->windows, &windows[i]->link);
+      |                                   ^~
+compositor.c: In function ‘maximize_window’:
+compositor.c:701:5: warning: implicit declaration of function ‘composinator_animate_window’; did you mean ‘compositor_move_window’? [-Wimplicit-function-declaration]
+  701 |     composinator_animate_window(window, 0, 0, compositor->max_width, compositor->max_height);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |     compositor_move_window
+compositor.c:701:57: error: invalid use of undefined type ‘struct onatu_compositor’
+  701 |     composinator_animate_window(window, 0, 0, compositor->max_width, compositor->max_height);
+      |                                                         ^~
+compositor.c:701:80: error: invalid use of undefined type ‘struct onatu_compositor’
+  701 |     composinator_animate_window(window, 0, 0, compositor->max_width, compositor->max_height);
+      |                                                                                ^~
+compositor.c:704:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  704 |         compositor->max_width,
+      |                   ^~
+compositor.c:705:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  705 |         compositor->max_height);
+      |                   ^~
+compositor.c: At top level:
+compositor.c:716:6: warning: conflicting types for ‘LOG’; have ‘void(struct onatu_compositor *, const char *, ...)’
+  716 | void LOG(struct onatu_compositor *comp, const char *fmt, ...) {
+      |      ^~~
+compositor.c:140:9: note: previous implicit declaration of ‘LOG’ with type ‘void(struct onatu_compositor *, const char *, ...)’
+  140 |         LOG(compositor, "Hardware acceleration unavailable, falling back to software");
+      |         ^~~
+compositor.c: In function ‘LOG’:
+compositor.c:719:18: error: invalid use of undefined type ‘struct onatu_compositor’
+  719 |     vfprintf(comp->log_file, fmt, args);
+      |                  ^~
+compositor.c:720:17: error: invalid use of undefined type ‘struct onatu_compositor’
+  720 |     fprintf(comp->log_file, "\n");
+      |                 ^~
+compositor.c: In function ‘keyboard_add’:
+compositor.c:728:28: error: ‘handle_keyboard_key’ undeclared (first use in this function); did you mean ‘keyboard_key’?
+  728 |     keyboard_key->notify = handle_keyboard_key;
+      |                            ^~~~~~~~~~~~~~~~~~~
+      |                            keyboard_key
+compositor.c:733:5: warning: implicit declaration of function ‘wlr_keyboard_set_user_data’; did you mean ‘wl_keyboard_set_user_data’? [-Wimplicit-function-declaration]
+  733 |     wlr_keyboard_set_user_data(keyboard, ctx);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~
+      |     wl_keyboard_set_user_data
+compositor.c: In function ‘handle_pointer_swipe_begin’:
+compositor.c:737:35: error: ‘struct gesture_context’ has no member named ‘swipe_begin’
+  737 |     struct gesture_context *ctx = wl_container_of(listener, ctx, swipe_begin);
+      |                                   ^~~~~~~~~~~~~~~
+compositor.c:738:22: error: ‘struct <anonymous>’ has no member named ‘swipe’
+  738 |     ctx->gesture_data.swipe.active = true;
+      |                      ^
+compositor.c:739:22: error: ‘struct <anonymous>’ has no member named ‘swipe’
+  739 |     ctx->gesture_data.swipe.fingers = ((struct wlr_pointer_swipe_begin_event*)data)->fingers;
+      |                      ^
+compositor.c: In function ‘handle_pointer_pinch_update’:
+compositor.c:743:35: warning: implicit declaration of function ‘wlr_container_of’; did you mean ‘wl_container_of’? [-Wimplicit-function-declaration]
+  743 |     struct gesture_context *ctx = wlr_container_of(listener, ctx, pinch_update);
+      |                                   ^~~~~~~~~~~~~~~~
+      |                                   wl_container_of
+compositor.c:743:67: error: ‘pinch_update’ undeclared (first use in this function)
+  743 |     struct gesture_context *ctx = wlr_container_of(listener, ctx, pinch_update);
+      |                                                                   ^~~~~~~~~~~~
+compositor.c:746:25: error: ‘struct <anonymous>’ has no member named ‘pinch’
+  746 |     if(ctx->gesture_data.pinch.scale != event->scale) {
+      |                         ^
+compositor.c:747:9: warning: implicit declaration of function ‘handle_zoom_gesture’ [-Wimplicit-function-declaration]
+  747 |         handle_zoom_gesture(ctx->compositor, event->scale);
+      |         ^~~~~~~~~~~~~~~~~~~
+compositor.c: At top level:
+compositor.c:751:34: warning: ‘enum animation_ease’ declared inside parameter list will not be visible outside of this definition or declaration
+  751 | float animation_interpolate(enum animation_ease ease, float t) {
+      |                                  ^~~~~~~~~~~~~~
+compositor.c:751:49: error: parameter 1 (‘ease’) has incomplete type
+  751 | float animation_interpolate(enum animation_ease ease, float t) {
+      |                             ~~~~~~~~~~~~~~~~~~~~^~~~
+compositor.c: In function ‘animation_interpolate’:
+compositor.c:751:49: warning: unused parameter ‘ease’ [-Wunused-parameter]
+compositor.c: At top level:
+compositor.c:764:29: warning: ‘struct animation’ declared inside parameter list will not be visible outside of this definition or declaration
+  764 | int animation_update(struct animation *anim) {
+      |                             ^~~~~~~~~
+compositor.c:764:5: error: conflicting types for ‘animation_update’; have ‘int(struct animation *)’
+  764 | int animation_update(struct animation *anim) {
+      |     ^~~~~~~~~~~~~~~~
+animation.h:48:10: note: previous declaration of ‘animation_update’ with type ‘int(WindowAnimation *)’
+   48 | int      animation_update(WindowAnimation* anim);
+      |          ^~~~~~~~~~~~~~~~
+compositor.c: In function ‘animation_update’:
+compositor.c:769:20: error: invalid use of undefined type ‘struct animation’
+  769 |     float dx = anim->target_x - anim->x;
+      |                    ^~
+compositor.c:769:37: error: invalid use of undefined type ‘struct animation’
+  769 |     float dx = anim->target_x - anim->x;
+      |                                     ^~
+compositor.c:770:47: error: invalid use of undefined type ‘struct animation’
+  770 |     float ax = stiffness * dx - damping * anim->velocity_x;
+      |                                               ^~
+compositor.c:771:9: error: invalid use of undefined type ‘struct animation’
+  771 |     anim->velocity_x += ax * dt;
+      |         ^~
+compositor.c:772:9: error: invalid use of undefined type ‘struct animation’
+  772 |     anim->x += anim->velocity_x * dt;
+      |         ^~
+compositor.c:772:20: error: invalid use of undefined type ‘struct animation’
+  772 |     anim->x += anim->velocity_x * dt;
+      |                    ^~
+compositor.c:774:20: error: invalid use of undefined type ‘struct animation’
+  774 |     float dy = anim->target_y - anim->y;
+      |                    ^~
+compositor.c:774:37: error: invalid use of undefined type ‘struct animation’
+  774 |     float dy = anim->target_y - anim->y;
+      |                                     ^~
+compositor.c:775:47: error: invalid use of undefined type ‘struct animation’
+  775 |     float ay = stiffness * dy - damping * anim->velocity_y;
+      |                                               ^~
+compositor.c:776:9: error: invalid use of undefined type ‘struct animation’
+  776 |     anim->velocity_y += ay * dt;
+      |         ^~
+compositor.c:777:9: error: invalid use of undefined type ‘struct animation’
+  777 |     anim->y += anim->velocity_y * dt;
+      |         ^~
+compositor.c:777:20: error: invalid use of undefined type ‘struct animation’
+  777 |     anim->y += anim->velocity_y * dt;
+      |                    ^~
+compositor.c: In function ‘handle_log_event’:
+compositor.c:783:34: warning: unused parameter ‘fd’ [-Wunused-parameter]
+  783 | static void handle_log_event(int fd, uint32_t mask, void *data) {
+      |                              ~~~~^~
+compositor.c:783:47: warning: unused parameter ‘mask’ [-Wunused-parameter]
+  783 | static void handle_log_event(int fd, uint32_t mask, void *data) {
+      |                                      ~~~~~~~~~^~~~
+compositor.c:783:59: warning: unused parameter ‘data’ [-Wunused-parameter]
+  783 | static void handle_log_event(int fd, uint32_t mask, void *data) {
+      |                                                     ~~~~~~^~~~
+compositor.c: At top level:
+compositor.c:24:13: warning: ‘handle_new_xwayland_surface’ declared ‘static’ but never defined [-Wunused-function]
+   24 | static void handle_new_xwayland_surface(struct wl_listener *listener, void *data);
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+compositor.c: In function ‘animation_interpolate’:
+compositor.c:762:1: warning: control reaches end of non-void function [-Wreturn-type]
+  762 | }
+      | ^
+compositor.c: At top level:
+compositor.c:742:13: warning: ‘handle_pointer_pinch_update’ defined but not used [-Wunused-function]
+  742 | static void handle_pointer_pinch_update(struct wl_listener *listener, void *data) {
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+compositor.c:736:13: warning: ‘handle_pointer_swipe_begin’ defined but not used [-Wunused-function]
+  736 | static void handle_pointer_swipe_begin(struct wl_listener *listener, void *data) {
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~
+compositor.c:547:13: warning: ‘handle_output_removed’ defined but not used [-Wunused-function]
+  547 | static void handle_output_removed(struct wl_listener *listener, void *data) {
+      |             ^~~~~~~~~~~~~~~~~~~~~
+compositor.c:512:13: warning: ‘output_configure’ defined but not used [-Wunused-function]
+  512 | static void output_configure(struct wlr_output *output, float scale) {
+      |             ^~~~~~~~~~~~~~~~
+In file included from compositor.h:52,
+                 from input.c:15:
+output.h:38:34: error: field ‘gl_config’ has incomplete type
+   38 |     struct wlr_gl_context_config gl_config;
+      |                                  ^~~~~~~~~
+input.c: In function ‘workspace_switch_handler’:
+input.c:33:39: error: invalid use of undefined type ‘struct onatu_compositor’
+   33 |     xkb_keycode_t keycode = compositor->last_keycode;
+      |                                       ^~
+input.c: In function ‘handle_keyboard_key’:
+input.c:42:80: error: ‘struct wlr_keyboard_key_event’ has no member named ‘device’
+   42 |     modifiers = wlr_keyboard_get_modifiers(wlr_keyboard_from_input_device(event->device));
+      |                                                                                ^~
+input.c:45:19: error: invalid use of undefined type ‘struct onatu_compositor’
+   45 |         compositor->current_layout =
+      |                   ^~
+input.c:46:24: error: invalid use of undefined type ‘struct onatu_compositor’
+   46 |             (compositor->current_layout == LAYOUT_TILED) ?
+      |                        ^~
+In file included from /usr/include/wayland-server-core.h:32,
+                 from /usr/local/include/wlr/backend.h:12,
+                 from compositor.h:30:
+input.c:53:45: error: invalid use of undefined type ‘struct onatu_compositor’
+   53 |         wl_list_for_each(output, &compositor->outputs, link) {
+      |                                             ^~
+input.c:53:45: error: invalid use of undefined type ‘struct onatu_compositor’
+   53 |         wl_list_for_each(output, &compositor->outputs, link) {
+      |                                             ^~
+input.c:56:17: warning: implicit declaration of function ‘output_set_layout_mode’ [-Wimplicit-function-declaration]
+   56 |                 output_set_layout_mode(output, new_mode);
+      |                 ^~~~~~~~~~~~~~~~~~~~~~
+input.c:39:53: warning: unused parameter ‘listener’ [-Wunused-parameter]
+   39 | static void handle_keyboard_key(struct wl_listener *listener, void *data) {
+      |                                 ~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+input.c: In function ‘toggle_tiling’:
+input.c:64:15: error: invalid use of undefined type ‘struct onatu_compositor’
+   64 |     compositor->current_layout = LAYOUT_TILED;
+      |               ^~
+input.c: In function ‘toggle_stacking’:
+input.c:69:15: error: invalid use of undefined type ‘struct onatu_compositor’
+   69 |     compositor->current_layout = LAYOUT_STACKED;
+      |               ^~
+input.c: In function ‘close_window’:
+input.c:74:19: error: invalid use of undefined type ‘struct onatu_compositor’
+   74 |     if (compositor->focused_window) {
+      |                   ^~
+input.c:75:19: error: invalid use of undefined type ‘struct onatu_compositor’
+   75 |         compositor->close_window(compositor->focused_window);
+      |                   ^~
+input.c:75:44: error: invalid use of undefined type ‘struct onatu_compositor’
+   75 |         compositor->close_window(compositor->focused_window);
+      |                                            ^~
+input.c: In function ‘toggle_floating’:
+input.c:80:19: error: invalid use of undefined type ‘struct onatu_compositor’
+   80 |     if (compositor->focused_window) {
+      |                   ^~
+input.c:81:19: error: invalid use of undefined type ‘struct onatu_compositor’
+   81 |         compositor->focused_window->is_floating = !compositor->focused_window->is_floating;
+      |                   ^~
+input.c:81:62: error: invalid use of undefined type ‘struct onatu_compositor’
+   81 |         compositor->focused_window->is_floating = !compositor->focused_window->is_floating;
+      |                                                              ^~
+In file included from /usr/include/sched.h:29,
+                 from /usr/include/pthread.h:22,
+                 from /usr/include/xcb/xcb.h:43,
+                 from /usr/local/include/wlr/xwayland/xwayland.h:14,
+                 from /usr/local/include/wlr/xwayland.h:2,
+                 from compositor.h:32:
+input.c: In function ‘handle_titlebar_button’:
+input.c:86:43: error: invalid use of undefined type ‘struct onatu_compositor’
+   86 |     struct onatu_compositor *compositor = wl_container_of(listener, compositor, titlebar_button_press);
+      |                                           ^~~~~~~~~~~~~~~
+input.c:87:19: error: invalid use of undefined type ‘struct onatu_compositor’
+   87 |     if (compositor->focused_window) {
+      |                   ^~
+input.c:88:19: error: invalid use of undefined type ‘struct onatu_compositor’
+   88 |         compositor->close_window(compositor->focused_window);
+      |                   ^~
+input.c:88:44: error: invalid use of undefined type ‘struct onatu_compositor’
+   88 |         compositor->close_window(compositor->focused_window);
+      |                                            ^~
+input.c:85:72: warning: unused parameter ‘data’ [-Wunused-parameter]
+   85 | static void handle_titlebar_button(struct wl_listener *listener, void *data) {
+      |                                                                  ~~~~~~^~~~
+input.c: In function ‘setup_window_decoration’:
+input.c:93:23: error: invalid use of undefined type ‘struct onatu_compositor’
+   93 |     window->compositor->titlebar_bg = wlr_scene_rect_create(&window->compositor->scene->tree, 400, 30, (float[4]){0.2, 0.2, 0.2, 1.0});
+      |                       ^~
+input.c:93:80: error: invalid use of undefined type ‘struct onatu_compositor’
+   93 |     window->compositor->titlebar_bg = wlr_scene_rect_create(&window->compositor->scene->tree, 400, 30, (float[4]){0.2, 0.2, 0.2, 1.0});
+      |                                                                                ^~
+input.c:94:52: error: invalid use of undefined type ‘struct onatu_compositor’
+   94 |     wlr_scene_node_set_position(&window->compositor->titlebar_bg->node, window->x, window->y - 30);
+      |                                                    ^~
+input.c:96:23: error: invalid use of undefined type ‘struct onatu_compositor’
+   96 |     window->compositor->close_btn = wlr_scene_button_create(&window->compositor->scene->tree, 30, 30, (float[4]){1.0, 0.0, 0.0, 1.0});
+      |                       ^~
+input.c:96:37: warning: implicit declaration of function ‘wlr_scene_button_create’; did you mean ‘wlr_scene_output_create’? [-Wimplicit-function-declaration]
+   96 |     window->compositor->close_btn = wlr_scene_button_create(&window->compositor->scene->tree, 30, 30, (float[4]){1.0, 0.0, 0.0, 1.0});
+      |                                     ^~~~~~~~~~~~~~~~~~~~~~~
+      |                                     wlr_scene_output_create
+input.c:96:80: error: invalid use of undefined type ‘struct onatu_compositor’
+   96 |     window->compositor->close_btn = wlr_scene_button_create(&window->compositor->scene->tree, 30, 30, (float[4]){1.0, 0.0, 0.0, 1.0});
+      |                                                                                ^~
+input.c:97:52: error: invalid use of undefined type ‘struct onatu_compositor’
+   97 |     wlr_scene_node_set_position(&window->compositor->close_btn->node, window->x + 370, window->y - 28);
+      |                                                    ^~
+input.c:99:23: error: invalid use of undefined type ‘struct onatu_compositor’
+   99 |     window->compositor->titlebar_button_press.notify = handle_titlebar_button;
+      |                       ^~
+input.c:100:38: error: invalid use of undefined type ‘struct onatu_compositor’
+  100 |     wl_signal_add(&window->compositor->close_btn->events.click, &window->compositor->titlebar_button_press);
+      |                                      ^~
+input.c:100:84: error: invalid use of undefined type ‘struct onatu_compositor’
+  100 |     wl_signal_add(&window->compositor->close_btn->events.click, &window->compositor->titlebar_button_press);
+      |                                                                                    ^~
+input.c: In function ‘sapi_register_pointer_handler’:
+input.c:104:15: error: invalid use of undefined type ‘struct onatu_compositor’
+  104 |     compositor->pointer_handler = handler;
+      |               ^~
+input.c: In function ‘move_window_to_output’:
+input.c:110:52: error: ‘struct wlr_scene_node’ has no member named ‘node’
+  110 |     wlr_scene_node_set_position(&window->scene_node->node, window->x, window->y);
+      |                                                    ^~
+input.c: In function ‘pointer_add’:
+input.c:117:24: error: ‘pointer_motion_notify’ undeclared (first use in this function)
+  117 |     listener->notify = pointer_motion_notify;
+      |                        ^~~~~~~~~~~~~~~~~~~~~
+input.c:117:24: note: each undeclared identifier is reported only once for each function it appears in
+input.c:120:31: error: invalid use of undefined type ‘struct onatu_compositor’
+  120 |     wl_list_insert(&compositor->pointers, &listener->link);
+      |                               ^~
+input.c:122:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  122 |     if (compositor->focused_window) {
+      |                   ^~
+input.c:123:43: error: invalid use of undefined type ‘struct onatu_compositor’
+  123 |         setup_window_decoration(compositor->focused_window);
+      |                                           ^~
+input.c: In function ‘sapi_key_handler’:
+input.c:130:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  130 |     if (compositor->key_handler) {
+      |                   ^~
+input.c:131:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  131 |         compositor->key_handler(event->keycode, wlr_keyboard_get_modifiers(compositor->keyboard));
+      |                   ^~
+input.c:131:86: error: invalid use of undefined type ‘struct onatu_compositor’
+  131 |         compositor->key_handler(event->keycode, wlr_keyboard_get_modifiers(compositor->keyboard));
+      |                                                                                      ^~
+input.c:128:50: warning: unused parameter ‘listener’ [-Wunused-parameter]
+  128 | static void sapi_key_handler(struct wl_listener *listener, void *data) {
+      |                              ~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+input.c: In function ‘keyboard_key_notify’:
+input.c:137:43: error: invalid use of undefined type ‘struct onatu_compositor’
+  137 |     struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_input);
+      |                                           ^~~~~~~~~~~~~~~
+input.c:140:5: warning: implicit declaration of function ‘load_keybindings’ [-Wimplicit-function-declaration]
+  140 |     load_keybindings(&active_bindings, &binding_count);
+      |     ^~~~~~~~~~~~~~~~
+input.c:143:46: error: invalid use of undefined type ‘struct key_binding’
+  143 |         if (event->keycode == active_bindings[i].keycode &&
+      |                                              ^
+input.c:143:49: error: invalid use of undefined type ‘struct key_binding’
+  143 |         if (event->keycode == active_bindings[i].keycode &&
+      |                                                 ^
+input.c:144:78: error: invalid use of undefined type ‘struct key_binding’
+  144 |             (modifiers & (MOD_CTRL | MOD_ALT | MOD_SHIFT)) == active_bindings[i].modifiers) {
+      |                                                                              ^
+input.c:144:81: error: invalid use of undefined type ‘struct key_binding’
+  144 |             (modifiers & (MOD_CTRL | MOD_ALT | MOD_SHIFT)) == active_bindings[i].modifiers) {
+      |                                                                                 ^
+input.c:145:28: error: invalid use of undefined type ‘struct key_binding’
+  145 |             active_bindings[i].handler(compositor);
+      |                            ^
+input.c:145:31: error: invalid use of undefined type ‘struct key_binding’
+  145 |             active_bindings[i].handler(compositor);
+      |                               ^
+input.c: In function ‘pointer_button_notify’:
+input.c:153:43: error: invalid use of undefined type ‘struct onatu_compositor’
+  153 |     struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_input);
+      |                                           ^~~~~~~~~~~~~~~
+input.c:156:47: warning: implicit declaration of function ‘get_window_at’ [-Wimplicit-function-declaration]
+  156 |         struct onatu_window *clicked_window = get_window_at(compositor, event->x, event->y);
+      |                                               ^~~~~~~~~~~~~
+input.c:156:78: error: ‘struct wlr_pointer_button_event’ has no member named ‘x’
+  156 |         struct onatu_window *clicked_window = get_window_at(compositor, event->x, event->y);
+      |                                                                              ^~
+input.c:156:88: error: ‘struct wlr_pointer_button_event’ has no member named ‘y’
+  156 |         struct onatu_window *clicked_window = get_window_at(compositor, event->x, event->y);
+      |                                                                                        ^~
+input.c:158:51: error: invalid use of undefined type ‘struct onatu_compositor’
+  158 |             clicked_window->z_index = ++compositor->max_z_index;
+      |                                                   ^~
+input.c:159:13: warning: implicit declaration of function ‘sort_windows_by_zindex’ [-Wimplicit-function-declaration]
+  159 |             sort_windows_by_zindex(compositor);
+      |             ^~~~~~~~~~~~~~~~~~~~~~
+input.c:164:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  164 |     if (compositor->grabbed_window) {
+      |                   ^~
+input.c:166:38: error: invalid use of undefined type ‘struct onatu_compositor’
+  166 |         int window_right = compositor->grabbed_window->x + compositor->grabbed_window->width;
+      |                                      ^~
+input.c:166:70: error: invalid use of undefined type ‘struct onatu_compositor’
+  166 |         int window_right = compositor->grabbed_window->x + compositor->grabbed_window->width;
+      |                                                                      ^~
+input.c:167:39: error: invalid use of undefined type ‘struct onatu_compositor’
+  167 |         int window_bottom = compositor->grabbed_window->y + compositor->grabbed_window->height;
+      |                                       ^~
+input.c:167:71: error: invalid use of undefined type ‘struct onatu_compositor’
+  167 |         int window_bottom = compositor->grabbed_window->y + compositor->grabbed_window->height;
+      |                                                                       ^~
+input.c:169:18: error: ‘struct wlr_pointer_button_event’ has no member named ‘x’
+  169 |         if (event->x >= window_right - border_margin) {
+      |                  ^~
+input.c:170:23: error: invalid use of undefined type ‘struct onatu_compositor’
+  170 |             compositor->grabbed_window->resize_edge = RESIZE_RIGHT;
+      |                       ^~
+input.c:171:25: error: ‘struct wlr_pointer_button_event’ has no member named ‘x’
+  171 |         } else if (event->x <= compositor->grabbed_window->x + border_margin) {
+      |                         ^~
+input.c:171:42: error: invalid use of undefined type ‘struct onatu_compositor’
+  171 |         } else if (event->x <= compositor->grabbed_window->x + border_margin) {
+      |                                          ^~
+input.c:172:23: error: invalid use of undefined type ‘struct onatu_compositor’
+  172 |             compositor->grabbed_window->resize_edge = RESIZE_LEFT;
+      |                       ^~
+input.c:173:25: error: ‘struct wlr_pointer_button_event’ has no member named ‘y’
+  173 |         } else if (event->y >= window_bottom - border_margin) {
+      |                         ^~
+input.c:174:23: error: invalid use of undefined type ‘struct onatu_compositor’
+  174 |             compositor->grabbed_window->resize_edge = RESIZE_BOTTOM;
+      |                       ^~
+input.c:175:25: error: ‘struct wlr_pointer_button_event’ has no member named ‘y’
+  175 |         } else if (event->y <= compositor->grabbed_window->y + border_margin) {
+      |                         ^~
+input.c:175:42: error: invalid use of undefined type ‘struct onatu_compositor’
+  175 |         } else if (event->y <= compositor->grabbed_window->y + border_margin) {
+      |                                          ^~
+input.c:176:23: error: invalid use of undefined type ‘struct onatu_compositor’
+  176 |             compositor->grabbed_window->resize_edge = RESIZE_TOP;
+      |                       ^~
+input.c:178:23: error: invalid use of undefined type ‘struct onatu_compositor’
+  178 |             compositor->grabbed_window->resize_edge = RESIZE_NONE;
+      |                       ^~
+input.c:181:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  181 |         compositor->grabbed_window->resizing =
+      |                   ^~
+input.c:182:24: error: invalid use of undefined type ‘struct onatu_compositor’
+  182 |             (compositor->grabbed_window->resize_edge != RESIZE_NONE);
+      |                        ^~
+input.c:185:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  185 |     if (compositor->grabbed_window &&
+      |                   ^~
+input.c:186:14: error: ‘struct wlr_pointer_button_event’ has no member named ‘x’
+  186 |         event->x >= compositor->grabbed_window->x &&
+      |              ^~
+input.c:186:31: error: invalid use of undefined type ‘struct onatu_compositor’
+  186 |         event->x >= compositor->grabbed_window->x &&
+      |                               ^~
+input.c:187:14: error: ‘struct wlr_pointer_button_event’ has no member named ‘x’
+  187 |         event->x <= compositor->grabbed_window->x + compositor->grabbed_window->width &&
+      |              ^~
+input.c:187:31: error: invalid use of undefined type ‘struct onatu_compositor’
+  187 |         event->x <= compositor->grabbed_window->x + compositor->grabbed_window->width &&
+      |                               ^~
+input.c:187:63: error: invalid use of undefined type ‘struct onatu_compositor’
+  187 |         event->x <= compositor->grabbed_window->x + compositor->grabbed_window->width &&
+      |                                                               ^~
+input.c:188:14: error: ‘struct wlr_pointer_button_event’ has no member named ‘y’
+  188 |         event->y >= compositor->grabbed_window->y - 30 &&
+      |              ^~
+input.c:188:31: error: invalid use of undefined type ‘struct onatu_compositor’
+  188 |         event->y >= compositor->grabbed_window->y - 30 &&
+      |                               ^~
+input.c:189:14: error: ‘struct wlr_pointer_button_event’ has no member named ‘y’
+  189 |         event->y <= compositor->grabbed_window->y) {
+      |              ^~
+input.c:189:31: error: invalid use of undefined type ‘struct onatu_compositor’
+  189 |         event->y <= compositor->grabbed_window->y) {
+      |                               ^~
+input.c:190:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  190 |         compositor->grabbed_window->is_dragging = true;
+      |                   ^~
+input.c:191:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  191 |         compositor->grabbed_window->resizing = false;
+      |                   ^~
+input.c: At top level:
+input.c:193:7: error: expected identifier or ‘(’ before ‘else’
+  193 |     } else {
+      |       ^~~~
+input.c:238:1: error: expected identifier or ‘(’ before ‘}’ token
+  238 | }
+      | ^
+input.c: In function ‘sapi_pointer_handler’:
+input.c:242:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  242 |     if (compositor->pointer_handler) {
+      |                   ^~
+input.c:243:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  243 |         compositor->pointer_handler(event->delta_x, event->delta_y, 0);
+      |                   ^~
+input.c:240:54: warning: unused parameter ‘listener’ [-Wunused-parameter]
+  240 | static void sapi_pointer_handler(struct wl_listener *listener, void *data) {
+      |                                  ~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+input.c: In function ‘pointer_motion_notify’:
+input.c:248:43: error: invalid use of undefined type ‘struct onatu_compositor’
+  248 |     struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_input);
+      |                                           ^~~~~~~~~~~~~~~
+input.c:252:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  252 |     if (compositor->grabbed_window && compositor->grabbed_window->resizing) {
+      |                   ^~
+input.c:252:49: error: invalid use of undefined type ‘struct onatu_compositor’
+  252 |     if (compositor->grabbed_window && compositor->grabbed_window->resizing) {
+      |                                                 ^~
+input.c:256:27: error: invalid use of undefined type ‘struct onatu_compositor’
+  256 |         switch (compositor->grabbed_window->resize_edge) {
+      |                           ^~
+input.c:258:27: error: invalid use of undefined type ‘struct onatu_compositor’
+  258 |                 compositor->grabbed_window->x += dx;
+      |                           ^~
+input.c:259:27: error: invalid use of undefined type ‘struct onatu_compositor’
+  259 |                 compositor->grabbed_window->width -= dx;
+      |                           ^~
+input.c:262:27: error: invalid use of undefined type ‘struct onatu_compositor’
+  262 |                 compositor->grabbed_window->width += dx;
+      |                           ^~
+input.c:265:27: error: invalid use of undefined type ‘struct onatu_compositor’
+  265 |                 compositor->grabbed_window->y += dy;
+      |                           ^~
+input.c:266:27: error: invalid use of undefined type ‘struct onatu_compositor’
+  266 |                 compositor->grabbed_window->height -= dy;
+      |                           ^~
+input.c:269:27: error: invalid use of undefined type ‘struct onatu_compositor’
+  269 |                 compositor->grabbed_window->height += dy;
+      |                           ^~
+input.c:274:45: error: invalid use of undefined type ‘struct onatu_compositor’
+  274 |         wlr_xdg_toplevel_set_size(compositor->grabbed_window->xdg_surface->toplevel,
+      |                                             ^~
+input.c:275:23: error: invalid use of undefined type ‘struct onatu_compositor’
+  275 |             compositor->grabbed_window->width,
+      |                       ^~
+input.c:276:23: error: invalid use of undefined type ‘struct onatu_compositor’
+  276 |             compositor->grabbed_window->height);
+      |                       ^~
+input.c:278:48: error: invalid use of undefined type ‘struct onatu_compositor’
+  278 |         wlr_scene_node_set_position(&compositor->grabbed_window->titlebar_bg->node,
+      |                                                ^~
+input.c:279:23: error: invalid use of undefined type ‘struct onatu_compositor’
+  279 |             compositor->grabbed_window->x, compositor->grabbed_window->y - 30);
+      |                       ^~
+input.c:279:54: error: invalid use of undefined type ‘struct onatu_compositor’
+  279 |             compositor->grabbed_window->x, compositor->grabbed_window->y - 30);
+      |                                                      ^~
+input.c:280:26: error: invalid use of undefined type ‘struct onatu_compositor’
+  280 |     } else if (compositor->grabbed_window) {
+      |                          ^~
+input.c:281:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  281 |         compositor->grabbed_window->xdg_surface->surface->current.committed |= WLR_SURFACE_STATE_BUFFER;
+      |                   ^~
+input.c:282:9: warning: implicit declaration of function ‘wlr_xdg_toplevel_set_position’; did you mean ‘wlr_xdg_toplevel_set_resizing’? [-Wimplicit-function-declaration]
+  282 |         wlr_xdg_toplevel_set_position(compositor->grabbed_window->xdg_surface,
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |         wlr_xdg_toplevel_set_resizing
+input.c:282:49: error: invalid use of undefined type ‘struct onatu_compositor’
+  282 |         wlr_xdg_toplevel_set_position(compositor->grabbed_window->xdg_surface,
+      |                                                 ^~
+input.c:283:40: error: invalid use of undefined type ‘struct onatu_compositor’
+  283 |             event->delta_x + compositor->grabbed_window->x,
+      |                                        ^~
+input.c:284:40: error: invalid use of undefined type ‘struct onatu_compositor’
+  284 |             event->delta_y + compositor->grabbed_window->y);
+      |                                        ^~
+input.c:286:5: warning: implicit declaration of function ‘wlr_cursor_move’; did you mean ‘wlr_output_cursor_move’? [-Wimplicit-function-declaration]
+  286 |     wlr_cursor_move(compositor->cursor, &event->pointer->base,
+      |     ^~~~~~~~~~~~~~~
+      |     wlr_output_cursor_move
+input.c:286:31: error: invalid use of undefined type ‘struct onatu_compositor’
+  286 |     wlr_cursor_move(compositor->cursor, &event->pointer->base,
+      |                               ^~
+input.c:289:46: error: invalid use of undefined type ‘struct onatu_compositor’
+  289 |     wlr_seat_pointer_notify_motion(compositor->seat, event->time_msec,
+      |                                              ^~
+input.c:290:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  290 |         compositor->cursor->x, compositor->cursor->y);
+      |                   ^~
+input.c:290:42: error: invalid use of undefined type ‘struct onatu_compositor’
+  290 |         compositor->cursor->x, compositor->cursor->y);
+      |                                          ^~
+input.c:293:49: error: invalid use of undefined type ‘struct onatu_compositor’
+  293 |     wl_list_for_each_reverse(window, &compositor->windows, link) {
+      |                                                 ^~
+input.c:293:49: error: invalid use of undefined type ‘struct onatu_compositor’
+  293 |     wl_list_for_each_reverse(window, &compositor->windows, link) {
+      |                                                 ^~
+input.c:294:13: warning: implicit declaration of function ‘wlr_surface_accepts_input’; did you mean ‘wlr_surface_accepts_touch’? [-Wimplicit-function-declaration]
+  294 |         if (wlr_surface_accepts_input(window->xdg_surface->surface)) {
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~
+      |             wlr_surface_accepts_touch
+input.c:297:31: error: invalid use of undefined type ‘struct onatu_compositor’
+  297 |                     compositor->cursor->x - window->x,
+      |                               ^~
+input.c:298:31: error: invalid use of undefined type ‘struct onatu_compositor’
+  298 |                     compositor->cursor->y - window->y,
+      |                               ^~
+input.c:296:17: error: too many arguments to function ‘wlr_surface_point_accepts_input’
+  296 |             if (wlr_surface_point_accepts_input(window->xdg_surface->surface,
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /usr/local/include/wlr/types/wlr_xdg_shell.h:13,
+                 from compositor.h:46:
+/usr/local/include/wlr/types/wlr_compositor.h:300:6: note: declared here
+  300 | bool wlr_surface_point_accepts_input(struct wlr_surface *surface,
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+input.c:301:57: error: invalid use of undefined type ‘struct onatu_compositor’
+  301 |                 wlr_seat_pointer_notify_enter(compositor->seat, window->xdg_surface->surface, sx, sy);
+      |                                                         ^~
+input.c:306:51: error: invalid use of undefined type ‘struct onatu_compositor’
+  306 |     wlr_seat_pointer_notify_clear_focus(compositor->seat);
+      |                                                   ^~
+input.c:308:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  308 |     if (compositor->focused_window) {
+      |                   ^~
+input.c:309:49: error: invalid use of undefined type ‘struct onatu_compositor’
+  309 |         struct wlr_surface *surface = compositor->focused_window->xdg_surface->surface;
+      |                                                 ^~
+input.c:310:49: error: invalid use of undefined type ‘struct onatu_compositor’
+  310 |         wlr_seat_pointer_notify_enter(compositor->seat, surface,
+      |                                                 ^~
+input.c:311:23: error: invalid use of undefined type ‘struct onatu_compositor’
+  311 |             compositor->cursor->x, compositor->cursor->y);
+      |                       ^~
+input.c:311:46: error: invalid use of undefined type ‘struct onatu_compositor’
+  311 |             compositor->cursor->x, compositor->cursor->y);
+      |                                              ^~
+input.c: In function ‘adjust_window_zindex’:
+input.c:316:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  316 |     if (compositor->focused_window) {
+      |                   ^~
+input.c:317:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  317 |         compositor->focused_window->z_index += direction;
+      |                   ^~
+input.c:318:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  318 |         compositor->max_z_index = MAX(compositor->max_z_index, compositor->focused_window->z_index);
+      |                   ^~
+input.c:318:35: warning: implicit declaration of function ‘MAX’ [-Wimplicit-function-declaration]
+  318 |         compositor->max_z_index = MAX(compositor->max_z_index, compositor->focused_window->z_index);
+      |                                   ^~~
+input.c:318:49: error: invalid use of undefined type ‘struct onatu_compositor’
+  318 |         compositor->max_z_index = MAX(compositor->max_z_index, compositor->focused_window->z_index);
+      |                                                 ^~
+input.c:318:74: error: invalid use of undefined type ‘struct onatu_compositor’
+  318 |         compositor->max_z_index = MAX(compositor->max_z_index, compositor->focused_window->z_index);
+      |                                                                          ^~
+input.c:320:47: error: invalid use of undefined type ‘struct onatu_compositor’
+  320 |         wlr_scene_node_raise_to_top(compositor->focused_window->scene_node);
+      |                                               ^~
+input.c: At top level:
+input.c:332:37: warning: ‘struct key_binding’ declared inside parameter list will not be visible outside of this definition or declaration
+  332 | static void load_keybindings(struct key_binding **bindings, size_t *count) {
+      |                                     ^~~~~~~~~~~
+input.c:332:13: warning: conflicting types for ‘load_keybindings’; have ‘void(struct key_binding **, size_t *)’ {aka ‘void(struct key_binding **, long unsigned int *)’}
+  332 | static void load_keybindings(struct key_binding **bindings, size_t *count) {
+      |             ^~~~~~~~~~~~~~~~
+input.c:332:13: error: static declaration of ‘load_keybindings’ follows non-static declaration
+input.c:140:5: note: previous implicit declaration of ‘load_keybindings’ with type ‘void(struct key_binding **, size_t *)’ {aka ‘void(struct key_binding **, long unsigned int *)’}
+  140 |     load_keybindings(&active_bindings, &binding_count);
+      |     ^~~~~~~~~~~~~~~~
+input.c: In function ‘load_keybindings’:
+input.c:333:31: error: array type has incomplete element type ‘struct key_binding’
+  333 |     static struct key_binding defaults[] = {
+      |                               ^~~~~~~~
+input.c:338:32: error: ‘cycle_focus_handler’ undeclared (first use in this function)
+  338 |         {XKB_KEY_Tab, MOD_ALT, cycle_focus_handler},
+      |                                ^~~~~~~~~~~~~~~~~~~
+input.c:333:31: warning: unused variable ‘defaults’ [-Wunused-variable]
+  333 |     static struct key_binding defaults[] = {
+      |                               ^~~~~~~~
+input.c: In function ‘handle_scale_gesture’:
+input.c:353:41: warning: unused parameter ‘ratio’ [-Wunused-parameter]
+  353 | static void handle_scale_gesture(double ratio) {
+      |                                  ~~~~~~~^~~~~
+input.c: In function ‘handle_touch_down’:
+input.c:360:49: error: invalid application of ‘sizeof’ to incomplete type ‘struct touch_point’
+  360 |     struct touch_point *point = calloc(1, sizeof(*point));
+      |                                                 ^
+input.c:366:10: error: invalid use of undefined type ‘struct touch_point’
+  366 |     point->id = event->touch_id;
+      |          ^~
+input.c:366:22: error: invalid use of undefined type ‘struct wlr_touch_down_event’
+  366 |     point->id = event->touch_id;
+      |                      ^~
+input.c:367:10: error: invalid use of undefined type ‘struct touch_point’
+  367 |     point->start_x = event->x;
+      |          ^~
+input.c:367:27: error: invalid use of undefined type ‘struct wlr_touch_down_event’
+  367 |     point->start_x = event->x;
+      |                           ^~
+input.c:368:10: error: invalid use of undefined type ‘struct touch_point’
+  368 |     point->start_y = event->y;
+      |          ^~
+input.c:368:27: error: invalid use of undefined type ‘struct wlr_touch_down_event’
+  368 |     point->start_y = event->y;
+      |                           ^~
+input.c:369:10: error: invalid use of undefined type ‘struct touch_point’
+  369 |     point->current_x = event->x;
+      |          ^~
+input.c:369:29: error: invalid use of undefined type ‘struct wlr_touch_down_event’
+  369 |     point->current_x = event->x;
+      |                             ^~
+input.c:370:10: error: invalid use of undefined type ‘struct touch_point’
+  370 |     point->current_y = event->y;
+      |          ^~
+input.c:370:29: error: invalid use of undefined type ‘struct wlr_touch_down_event’
+  370 |     point->current_y = event->y;
+      |                             ^~
+input.c:371:42: error: invalid use of undefined type ‘struct touch_point’
+  371 |     clock_gettime(CLOCK_MONOTONIC, &point->start_time);
+      |                                          ^~
+input.c:372:10: error: invalid use of undefined type ‘struct touch_point’
+  372 |     point->last_update = point->start_time;
+      |          ^~
+input.c:372:31: error: invalid use of undefined type ‘struct touch_point’
+  372 |     point->last_update = point->start_time;
+      |                               ^~
+input.c:357:51: warning: unused parameter ‘listener’ [-Wunused-parameter]
+  357 | static void handle_touch_down(struct wl_listener *listener, void *data) {
+      |                               ~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+input.c: At top level:
+input.c:377:48: warning: ‘struct touch_point’ declared inside parameter list will not be visible outside of this definition or declaration
+  377 | static enum GESTURE_TYPE detect_gesture(struct touch_point *points, int count) {
+      |                                                ^~~~~~~~~~~
+input.c: In function ‘detect_gesture’:
+input.c:380:29: error: invalid use of undefined type ‘struct touch_point’
+  380 |     if (count == 1 && points[0].state == TOUCH_STATE_END) {
+      |                             ^
+input.c:380:32: error: invalid use of undefined type ‘struct touch_point’
+  380 |     if (count == 1 && points[0].state == TOUCH_STATE_END) {
+      |                                ^
+input.c:380:42: error: ‘TOUCH_STATE_END’ undeclared (first use in this function)
+  380 |     if (count == 1 && points[0].state == TOUCH_STATE_END) {
+      |                                          ^~~~~~~~~~~~~~~
+input.c:381:37: error: invalid use of undefined type ‘struct touch_point’
+  381 |         struct timespec now = points[0].timestamp;
+      |                                     ^
+input.c:381:40: error: invalid use of undefined type ‘struct touch_point’
+  381 |         struct timespec now = points[0].timestamp;
+      |                                        ^
+input.c:391:29: error: invalid use of undefined type ‘struct touch_point’
+  391 |     if (count == 2 && points[0].state == TOUCH_STATE_UPDATE) {
+      |                             ^
+input.c:391:32: error: invalid use of undefined type ‘struct touch_point’
+  391 |     if (count == 2 && points[0].state == TOUCH_STATE_UPDATE) {
+      |                                ^
+input.c:391:42: error: ‘TOUCH_STATE_UPDATE’ undeclared (first use in this function)
+  391 |     if (count == 2 && points[0].state == TOUCH_STATE_UPDATE) {
+      |                                          ^~~~~~~~~~~~~~~~~~
+input.c:392:27: error: invalid use of undefined type ‘struct touch_point’
+  392 |         double dx = points[0].current_x - points[0].start_x;
+      |                           ^
+input.c:392:30: error: invalid use of undefined type ‘struct touch_point’
+  392 |         double dx = points[0].current_x - points[0].start_x;
+      |                              ^
+input.c:392:49: error: invalid use of undefined type ‘struct touch_point’
+  392 |         double dx = points[0].current_x - points[0].start_x;
+      |                                                 ^
+input.c:392:52: error: invalid use of undefined type ‘struct touch_point’
+  392 |         double dx = points[0].current_x - points[0].start_x;
+      |                                                    ^
+input.c:393:27: error: invalid use of undefined type ‘struct touch_point’
+  393 |         double dy = points[0].current_y - points[0].start_y;
+      |                           ^
+input.c:393:30: error: invalid use of undefined type ‘struct touch_point’
+  393 |         double dy = points[0].current_y - points[0].start_y;
+      |                              ^
+input.c:393:49: error: invalid use of undefined type ‘struct touch_point’
+  393 |         double dy = points[0].current_y - points[0].start_y;
+      |                                                 ^
+input.c:393:52: error: invalid use of undefined type ‘struct touch_point’
+  393 |         double dy = points[0].current_y - points[0].start_y;
+      |                                                    ^
+input.c:399:13: error: invalid storage class for function ‘handle_minimize_button’
+  399 | static void handle_minimize_button(struct wl_listener *listener, void *data) {
+      |             ^~~~~~~~~~~~~~~~~~~~~~
+input.c: In function ‘handle_minimize_button’:
+input.c:400:87: error: invalid use of undefined type ‘struct wlr_scene_button’
+  400 |     struct onatu_window *window = wl_container_of(listener, window, decoration.min_btn->events.click);
+      |                                                                                       ^~
+input.c:400:87: error: invalid use of undefined type ‘struct wlr_scene_button’
+input.c:401:5: warning: implicit declaration of function ‘minimize_window’; did you mean ‘maximize_window’? [-Wimplicit-function-declaration]
+  401 |     minimize_window(window->compositor, window);
+      |     ^~~~~~~~~~~~~~~
+      |     maximize_window
+input.c:399:72: warning: unused parameter ‘data’ [-Wunused-parameter]
+  399 | static void handle_minimize_button(struct wl_listener *listener, void *data) {
+      |                                                                  ~~~~~~^~~~
+input.c: In function ‘detect_gesture’:
+input.c:404:13: error: invalid storage class for function ‘handle_maximize_button’
+  404 | static void handle_maximize_button(struct wl_listener *listener, void *data) {
+      |             ^~~~~~~~~~~~~~~~~~~~~~
+input.c: In function ‘handle_maximize_button’:
+input.c:405:87: error: invalid use of undefined type ‘struct wlr_scene_button’
+  405 |     struct onatu_window *window = wl_container_of(listener, window, decoration.max_btn->events.click);
+      |                                                                                       ^~
+input.c:405:87: error: invalid use of undefined type ‘struct wlr_scene_button’
+input.c:404:72: warning: unused parameter ‘data’ [-Wunused-parameter]
+  404 | static void handle_maximize_button(struct wl_listener *listener, void *data) {
+      |                                                                  ~~~~~~^~~~
+input.c: In function ‘detect_gesture’:
+input.c:409:13: error: invalid storage class for function ‘handle_close_button’
+  409 | static void handle_close_button(struct wl_listener *listener, void *data) {
+      |             ^~~~~~~~~~~~~~~~~~~
+input.c: In function ‘handle_close_button’:
+input.c:410:89: error: invalid use of undefined type ‘struct wlr_scene_button’
+  410 |     struct onatu_window *window = wl_container_of(listener, window, decoration.close_btn->events.click);
+      |                                                                                         ^~
+input.c:410:89: error: invalid use of undefined type ‘struct wlr_scene_button’
+input.c:409:69: warning: unused parameter ‘data’ [-Wunused-parameter]
+  409 | static void handle_close_button(struct wl_listener *listener, void *data) {
+      |                                                               ~~~~~~^~~~
+input.c: In function ‘setup_window_decoration’:
+input.c:415:31: error: invalid use of undefined type ‘struct wlr_scene_button’
+  415 |     window->decoration.min_btn->events.click.notify = handle_minimize_button;
+      |                               ^~
+input.c:416:46: error: invalid use of undefined type ‘struct wlr_scene_button’
+  416 |     wl_signal_add(&window->decoration.min_btn->events.click, &window->decoration.min_btn->events.click);
+      |                                              ^~
+input.c:416:89: error: invalid use of undefined type ‘struct wlr_scene_button’
+  416 |     wl_signal_add(&window->decoration.min_btn->events.click, &window->decoration.min_btn->events.click);
+      |                                                                                         ^~
+input.c:418:31: error: invalid use of undefined type ‘struct wlr_scene_button’
+  418 |     window->decoration.max_btn->events.click.notify = handle_maximize_button;
+      |                               ^~
+input.c:419:46: error: invalid use of undefined type ‘struct wlr_scene_button’
+  419 |     wl_signal_add(&window->decoration.max_btn->events.click, &window->decoration.max_btn->events.click);
+      |                                              ^~
+input.c:419:89: error: invalid use of undefined type ‘struct wlr_scene_button’
+  419 |     wl_signal_add(&window->decoration.max_btn->events.click, &window->decoration.max_btn->events.click);
+      |                                                                                         ^~
+input.c:421:33: error: invalid use of undefined type ‘struct wlr_scene_button’
+  421 |     window->decoration.close_btn->events.click.notify = handle_close_button;
+      |                                 ^~
+input.c:422:48: error: invalid use of undefined type ‘struct wlr_scene_button’
+  422 |     wl_signal_add(&window->decoration.close_btn->events.click, &window->decoration.close_btn->events.click);
+      |                                                ^~
+input.c:422:93: error: invalid use of undefined type ‘struct wlr_scene_button’
+  422 |     wl_signal_add(&window->decoration.close_btn->events.click, &window->decoration.close_btn->events.click);
+      |                                                                                             ^~
+input.c: In function ‘detect_gesture’:
+input.c:425:13: error: invalid storage class for function ‘handle_pointer_button’
+  425 | static void handle_pointer_button(struct wl_listener *listener, void *data) {
+      |             ^~~~~~~~~~~~~~~~~~~~~
+input.c: In function ‘handle_pointer_button’:
+input.c:427:43: error: invalid use of undefined type ‘struct onatu_compositor’
+  427 |     struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_input);
+      |                                           ^~~~~~~~~~~~~~~
+input.c:430:78: error: ‘struct wlr_pointer_button_event’ has no member named ‘x’
+  430 |         struct onatu_window *clicked_window = get_window_at(compositor, event->x, event->y);
+      |                                                                              ^~
+input.c:430:88: error: ‘struct wlr_pointer_button_event’ has no member named ‘y’
+  430 |         struct onatu_window *clicked_window = get_window_at(compositor, event->x, event->y);
+      |                                                                                        ^~
+input.c:433:22: error: ‘struct wlr_pointer_button_event’ has no member named ‘x’
+  433 |             if (event->x >= clicked_window->x + clicked_window->width - border_margin) {
+      |                      ^~
+input.c:434:31: error: ‘struct onatu_window’ has no member named ‘resize_edge’
+  434 |                 clicked_window->resize_edge = RESIZE_RIGHT;
+      |                               ^~
+input.c:435:29: error: ‘struct wlr_pointer_button_event’ has no member named ‘x’
+  435 |             } else if (event->x <= clicked_window->x + border_margin) {
+      |                             ^~
+input.c:436:31: error: ‘struct onatu_window’ has no member named ‘resize_edge’
+  436 |                 clicked_window->resize_edge = RESIZE_LEFT;
+      |                               ^~
+input.c:437:29: error: ‘struct wlr_pointer_button_event’ has no member named ‘y’
+  437 |             } else if (event->y >= clicked_window->y + clicked_window->height - border_margin) {
+      |                             ^~
+input.c:438:31: error: ‘struct onatu_window’ has no member named ‘resize_edge’
+  438 |                 clicked_window->resize_edge = RESIZE_BOTTOM;
+      |                               ^~
+input.c:439:29: error: ‘struct wlr_pointer_button_event’ has no member named ‘y’
+  439 |             } else if (event->y <= clicked_window->y + border_margin) {
+      |                             ^~
+input.c:440:31: error: ‘struct onatu_window’ has no member named ‘resize_edge’
+  440 |                 clicked_window->resize_edge = RESIZE_TOP;
+      |                               ^~
+input.c:442:31: error: ‘struct onatu_window’ has no member named ‘resize_edge’
+  442 |                 clicked_window->resize_edge = RESIZE_NONE;
+      |                               ^~
+input.c:445:31: error: ‘struct onatu_window’ has no member named ‘resize_edge’
+  445 |             if (clicked_window->resize_edge != RESIZE_NONE) {
+      |                               ^~
+input.c:446:27: error: invalid use of undefined type ‘struct onatu_compositor’
+  446 |                 compositor->grabbed_window = clicked_window;
+      |                           ^~
+input.c:447:27: error: invalid use of undefined type ‘struct onatu_compositor’
+  447 |                 compositor->grabbed_window->resizing = true;
+      |                           ^~
+input.c:451:23: error: invalid use of undefined type ‘struct onatu_compositor’
+  451 |         if (compositor->grabbed_window) {
+      |                       ^~
+input.c:452:23: error: invalid use of undefined type ‘struct onatu_compositor’
+  452 |             compositor->grabbed_window->resizing = false;
+      |                       ^~
+input.c:453:23: error: invalid use of undefined type ‘struct onatu_compositor’
+  453 |             compositor->grabbed_window = NULL;
+      |                       ^~
+input.c: In function ‘detect_gesture’:
+input.c:458:13: error: invalid storage class for function ‘handle_pointer_motion’
+  458 | static void handle_pointer_motion(struct wl_listener *listener, void *data) {
+      |             ^~~~~~~~~~~~~~~~~~~~~
+input.c: In function ‘handle_pointer_motion’:
+input.c:460:43: error: invalid use of undefined type ‘struct onatu_compositor’
+  460 |     struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_input);
+      |                                           ^~~~~~~~~~~~~~~
+input.c:462:31: error: invalid use of undefined type ‘struct onatu_compositor’
+  462 |     wlr_cursor_move(compositor->cursor, &event->pointer->base, event->delta_x, event->delta_y);
+      |                               ^~
+input.c:464:46: error: invalid use of undefined type ‘struct onatu_compositor’
+  464 |     wlr_seat_pointer_notify_motion(compositor->seat, event->time_msec, compositor->cursor->x, compositor->cursor->y);
+      |                                              ^~
+input.c:464:82: error: invalid use of undefined type ‘struct onatu_compositor’
+  464 |     wlr_seat_pointer_notify_motion(compositor->seat, event->time_msec, compositor->cursor->x, compositor->cursor->y);
+      |                                                                                  ^~
+input.c:464:105: error: invalid use of undefined type ‘struct onatu_compositor’
+  464 |     wlr_seat_pointer_notify_motion(compositor->seat, event->time_msec, compositor->cursor->x, compositor->cursor->y);
+      |                                                                                                         ^~
+input.c:466:19: error: invalid use of undefined type ‘struct onatu_compositor’
+  466 |     if (compositor->grabbed_window) {
+      |                   ^~
+input.c:467:23: error: invalid use of undefined type ‘struct onatu_compositor’
+  467 |         if (compositor->grabbed_window->resizing) {
+      |                       ^~
+input.c:471:31: error: invalid use of undefined type ‘struct onatu_compositor’
+  471 |             switch (compositor->grabbed_window->resize_edge) {
+      |                               ^~
+input.c:473:31: error: invalid use of undefined type ‘struct onatu_compositor’
+  473 |                     compositor->grabbed_window->x += dx;
+      |                               ^~
+input.c:474:31: error: invalid use of undefined type ‘struct onatu_compositor’
+  474 |                     compositor->grabbed_window->width -= dx;
+      |                               ^~
+input.c:477:31: error: invalid use of undefined type ‘struct onatu_compositor’
+  477 |                     compositor->grabbed_window->width += dx;
+      |                               ^~
+input.c:480:31: error: invalid use of undefined type ‘struct onatu_compositor’
+  480 |                     compositor->grabbed_window->y += dy;
+      |                               ^~
+input.c:481:31: error: invalid use of undefined type ‘struct onatu_compositor’
+  481 |                     compositor->grabbed_window->height -= dy;
+      |                               ^~
+input.c:484:31: error: invalid use of undefined type ‘struct onatu_compositor’
+  484 |                     compositor->grabbed_window->height += dy;
+      |                               ^~
+input.c:490:49: error: invalid use of undefined type ‘struct onatu_compositor’
+  490 |             wlr_xdg_toplevel_set_size(compositor->grabbed_window->xdg_surface->toplevel,
+      |                                                 ^~
+input.c:491:49: error: invalid use of undefined type ‘struct onatu_compositor’
+  491 |                                       compositor->grabbed_window->width,
+      |                                                 ^~
+input.c:492:49: error: invalid use of undefined type ‘struct onatu_compositor’
+  492 |                                       compositor->grabbed_window->height);
+      |                                                 ^~
+input.c:494:52: error: invalid use of undefined type ‘struct onatu_compositor’
+  494 |             wlr_scene_node_set_position(&compositor->grabbed_window->decoration.titlebar->node,
+      |                                                    ^~
+input.c:495:50: error: invalid use of undefined type ‘struct onatu_compositor’
+  495 |                                        compositor->grabbed_window->x,
+      |                                                  ^~
+input.c:496:50: error: invalid use of undefined type ‘struct onatu_compositor’
+  496 |                                        compositor->grabbed_window->y - compositor->grabbed_window->theme.titlebar_height);
+      |                                                  ^~
+input.c:496:82: error: invalid use of undefined type ‘struct onatu_compositor’
+  496 |                                        compositor->grabbed_window->y - compositor->grabbed_window->theme.titlebar_height);
+      |                                                                                  ^~
+input.c:498:35: error: invalid use of undefined type ‘struct onatu_compositor’
+  498 |             int new_x = compositor->grabbed_window->x + event->delta_x;
+      |                                   ^~
+input.c:499:35: error: invalid use of undefined type ‘struct onatu_compositor’
+  499 |             int new_y = compositor->grabbed_window->y + event->delta_y;
+      |                                   ^~
+input.c:502:49: error: invalid use of undefined type ‘struct onatu_compositor’
+  502 |             wl_list_for_each(output, &compositor->outputs, link) {
+      |                                                 ^~
+input.c:502:49: error: invalid use of undefined type ‘struct onatu_compositor’
+  502 |             wl_list_for_each(output, &compositor->outputs, link) {
+      |                                                 ^~
+input.c:505:21: warning: implicit declaration of function ‘compositor_move_window’ [-Wimplicit-function-declaration]
+  505 |                     compositor_move_window(compositor->grabbed_window, new_x, new_y);
+      |                     ^~~~~~~~~~~~~~~~~~~~~~
+input.c:505:54: error: invalid use of undefined type ‘struct onatu_compositor’
+  505 |                     compositor_move_window(compositor->grabbed_window, new_x, new_y);
+      |                                                      ^~
+input.c:513:49: error: invalid use of undefined type ‘struct onatu_compositor’
+  513 |     wl_list_for_each_reverse(window, &compositor->windows, link) {
+      |                                                 ^~
+input.c:513:49: error: invalid use of undefined type ‘struct onatu_compositor’
+  513 |     wl_list_for_each_reverse(window, &compositor->windows, link) {
+      |                                                 ^~
+input.c:517:31: error: invalid use of undefined type ‘struct onatu_compositor’
+  517 |                     compositor->cursor->x - window->x,
+      |                               ^~
+input.c:518:31: error: invalid use of undefined type ‘struct onatu_compositor’
+  518 |                     compositor->cursor->y - window->y,
+      |                               ^~
+input.c:516:17: error: too many arguments to function ‘wlr_surface_point_accepts_input’
+  516 |             if (wlr_surface_point_accepts_input(window->xdg_surface->surface,
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/usr/local/include/wlr/types/wlr_compositor.h:300:6: note: declared here
+  300 | bool wlr_surface_point_accepts_input(struct wlr_surface *surface,
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+input.c:521:57: error: invalid use of undefined type ‘struct onatu_compositor’
+  521 |                 wlr_seat_pointer_notify_enter(compositor->seat, window->xdg_surface->surface, sx, sy);
+      |                                                         ^~
+input.c:527:51: error: invalid use of undefined type ‘struct onatu_compositor’
+  527 |     wlr_seat_pointer_notify_clear_focus(compositor->seat);
+      |                                                   ^~
+input.c: In function ‘detect_gesture’:
+input.c:528:1: error: expected declaration or statement at end of input
+  528 | }
+      | ^
+input.c:529: warning: control reaches end of non-void function [-Wreturn-type]
+input.c: At top level:
+input.c:458:13: warning: ‘handle_pointer_motion’ defined but not used [-Wunused-function]
+  458 | static void handle_pointer_motion(struct wl_listener *listener, void *data) {
+      |             ^~~~~~~~~~~~~~~~~~~~~
+input.c:425:13: warning: ‘handle_pointer_button’ defined but not used [-Wunused-function]
+  425 | static void handle_pointer_button(struct wl_listener *listener, void *data) {
+      |             ^~~~~~~~~~~~~~~~~~~~~
+input.c:414:6: warning: ‘setup_window_decoration’ defined but not used [-Wunused-function]
+  414 | void setup_window_decoration(struct onatu_window *window) {
+      |      ^~~~~~~~~~~~~~~~~~~~~~~
+input.c:377:26: warning: ‘detect_gesture’ defined but not used [-Wunused-function]
+  377 | static enum GESTURE_TYPE detect_gesture(struct touch_point *points, int count) {
+      |                          ^~~~~~~~~~~~~~
+input.c:357:13: warning: ‘handle_touch_down’ defined but not used [-Wunused-function]
+  357 | static void handle_touch_down(struct wl_listener *listener, void *data) {
+      |             ^~~~~~~~~~~~~~~~~
+input.c:353:13: warning: ‘handle_scale_gesture’ defined but not used [-Wunused-function]
+  353 | static void handle_scale_gesture(double ratio) {
+      |             ^~~~~~~~~~~~~~~~~~~~
+input.c:332:13: warning: ‘load_keybindings’ defined but not used [-Wunused-function]
+  332 | static void load_keybindings(struct key_binding **bindings, size_t *count) {
+      |             ^~~~~~~~~~~~~~~~
+input.c:247:13: warning: ‘pointer_motion_notify’ defined but not used [-Wunused-function]
+  247 | static void pointer_motion_notify(struct wl_listener *listener, void *data) {
+      |             ^~~~~~~~~~~~~~~~~~~~~
+input.c:240:13: warning: ‘sapi_pointer_handler’ defined but not used [-Wunused-function]
+  240 | static void sapi_pointer_handler(struct wl_listener *listener, void *data) {
+      |             ^~~~~~~~~~~~~~~~~~~~
+input.c:151:13: warning: ‘pointer_button_notify’ defined but not used [-Wunused-function]
+  151 | static void pointer_button_notify(struct wl_listener *listener, void *data) {
+      |             ^~~~~~~~~~~~~~~~~~~~~
+input.c:135:13: warning: ‘keyboard_key_notify’ defined but not used [-Wunused-function]
+  135 | static void keyboard_key_notify(struct wl_listener *listener, void *data) {
+      |             ^~~~~~~~~~~~~~~~~~~
+input.c:128:13: warning: ‘sapi_key_handler’ defined but not used [-Wunused-function]
+  128 | static void sapi_key_handler(struct wl_listener *listener, void *data) {
+      |             ^~~~~~~~~~~~~~~~
+input.c:39:13: warning: ‘handle_keyboard_key’ defined but not used [-Wunused-function]
+   39 | static void handle_keyboard_key(struct wl_listener *listener, void *data) {
+      |             ^~~~~~~~~~~~~~~~~~~
+In file included from output.c:15:
+output.h:38:34: error: field ‘gl_config’ has incomplete type
+   38 |     struct wlr_gl_context_config gl_config;
+      |                                  ^~~~~~~~~
+In file included from /usr/include/wayland-server-core.h:32,
+                 from /usr/local/include/wlr/render/egl.h:25,
+                 from output.h:20:
+output.c: In function ‘output_init’:
+output.c:39:43: error: invalid use of undefined type ‘struct onatu_compositor’
+   39 |         wl_list_for_each(iter, &compositor->outputs, link) {
+      |                                           ^~
+output.c:39:43: error: invalid use of undefined type ‘struct onatu_compositor’
+   39 |         wl_list_for_each(iter, &compositor->outputs, link) {
+      |                                           ^~
+output.c:46:43: error: invalid use of undefined type ‘struct onatu_compositor’
+   46 |         wl_list_for_each(iter, &compositor->outputs, link) {
+      |                                           ^~
+output.c:46:43: error: invalid use of undefined type ‘struct onatu_compositor’
+   46 |         wl_list_for_each(iter, &compositor->outputs, link) {
+      |                                           ^~
+output.c:50:19: error: invalid use of undefined type ‘struct onatu_compositor’
+   50 |         compositor->max_height = 0;
+      |                   ^~
+output.c:51:19: error: invalid use of undefined type ‘struct onatu_compositor’
+   51 |         compositor->total_width = 0;
+      |                   ^~
+output.c:53:43: error: invalid use of undefined type ‘struct onatu_compositor’
+   53 |         wl_list_for_each(iter, &compositor->outputs, link) {
+      |                                           ^~
+output.c:53:43: error: invalid use of undefined type ‘struct onatu_compositor’
+   53 |         wl_list_for_each(iter, &compositor->outputs, link) {
+      |                                           ^~
+output.c:54:23: error: invalid use of undefined type ‘struct onatu_compositor’
+   54 |             compositor->max_height = fmaxf(compositor->max_height, iter->wlr_output->height);
+      |                       ^~
+output.c:54:54: error: invalid use of undefined type ‘struct onatu_compositor’
+   54 |             compositor->max_height = fmaxf(compositor->max_height, iter->wlr_output->height);
+      |                                                      ^~
+output.c:55:23: error: invalid use of undefined type ‘struct onatu_compositor’
+   55 |             compositor->total_width += iter->wlr_output->width * (iter->wlr_output->scale / max_density);
+      |                       ^~
+output.c:58:44: error: invalid use of undefined type ‘struct onatu_compositor’
+   58 |         if (wlr_output->height > compositor->max_height) {
+      |                                            ^~
+output.c:59:35: error: invalid use of undefined type ‘struct onatu_compositor’
+   59 |             output->y = compositor->max_height;
+      |                                   ^~
+output.c:61:23: error: invalid use of undefined type ‘struct onatu_compositor’
+   61 |             compositor->max_height = wlr_output->height;
+      |                       ^~
+output.c:63:35: error: invalid use of undefined type ‘struct onatu_compositor’
+   63 |             output->x = compositor->total_width;
+      |                                   ^~
+output.c:65:23: error: invalid use of undefined type ‘struct onatu_compositor’
+   65 |             compositor->total_width += wlr_output->width * (wlr_output->scale / max_density);
+      |                       ^~
+output.c:68:9: warning: implicit declaration of function ‘wlr_output_layout_add’ [-Wimplicit-function-declaration]
+   68 |         wlr_output_layout_add(compositor->output_layout, wlr_output, output->x, 0);
+      |         ^~~~~~~~~~~~~~~~~~~~~
+output.c:68:41: error: invalid use of undefined type ‘struct onatu_compositor’
+   68 |         wlr_output_layout_add(compositor->output_layout, wlr_output, output->x, 0);
+      |                                         ^~
+output.c: In function ‘output_frame_notify’:
+output.c:81:90: error: invalid use of undefined type ‘struct onatu_compositor’
+   81 |     struct wlr_scene_output *scene_output = wlr_scene_get_scene_output(output->compositor->scene, output->wlr_output);
+      |                                                                                          ^~
+output.c:84:35: warning: implicit declaration of function ‘wlr_scene_blur_create’; did you mean ‘wlr_scene_buffer_create’? [-Wimplicit-function-declaration]
+   84 |     struct wlr_scene_blur *blur = wlr_scene_blur_create(
+      |                                   ^~~~~~~~~~~~~~~~~~~~~
+      |                                   wlr_scene_buffer_create
+output.c:85:27: error: invalid use of undefined type ‘struct onatu_compositor’
+   85 |         output->compositor->scene,
+      |                           ^~
+output.c:89:41: error: invalid use of undefined type ‘struct wlr_scene_blur’
+   89 |     wlr_scene_node_lower_to_bottom(&blur->node);
+      |                                         ^~
+output.c:91:42: error: invalid use of undefined type ‘struct onatu_compositor’
+   91 |     wlr_renderer_begin(output->compositor->renderer, output->wlr_output->width, output->wlr_output->height);
+      |                                          ^~
+output.c:92:5: warning: implicit declaration of function ‘wlr_scene_output_render’; did you mean ‘wlr_scene_output_create’? [-Wimplicit-function-declaration]
+   92 |     wlr_scene_output_render(scene_output);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~
+      |     wlr_scene_output_create
+output.c:96:67: error: invalid use of undefined type ‘struct onatu_compositor’
+   96 |     wlr_output_state_set_gamma_lut(&state, 256, output->compositor->color_correction_lut, output->compositor->color_correction_lut, output->compositor->color_correction_lut);
+      |                                                                   ^~
+output.c:96:109: error: invalid use of undefined type ‘struct onatu_compositor’
+   96 |     wlr_output_state_set_gamma_lut(&state, 256, output->compositor->color_correction_lut, output->compositor->color_correction_lut, output->compositor->color_correction_lut);
+      |                                                                                                             ^~
+output.c:96:151: error: invalid use of undefined type ‘struct onatu_compositor’
+   96 |     wlr_output_state_set_gamma_lut(&state, 256, output->compositor->color_correction_lut, output->compositor->color_correction_lut, output->compositor->color_correction_lut);
+      |                                                                                                                                                       ^~
+output.c:99:40: error: invalid use of undefined type ‘struct onatu_compositor’
+   99 |     wlr_renderer_end(output->compositor->renderer);
+      |                                        ^~
+output.c:101:5: warning: implicit declaration of function ‘wlr_scene_blur_destroy’; did you mean ‘wlr_scene_node_destroy’? [-Wimplicit-function-declaration]
+  101 |     wlr_scene_blur_destroy(blur);
+      |     ^~~~~~~~~~~~~~~~~~~~~~
+      |     wlr_scene_node_destroy
+output.c:78:69: warning: unused parameter ‘data’ [-Wunused-parameter]
+   78 | static void output_frame_notify(struct wl_listener *listener, void *data) {
+      |                                                               ~~~~~~^~~~
+output.c: In function ‘output_set_layout_mode’:
+output.c:114:47: error: invalid use of undefined type ‘struct onatu_compositor’
+  114 |             wl_list_for_each(iter, &compositor->outputs, link) {
+      |                                               ^~
+output.c:114:47: error: invalid use of undefined type ‘struct onatu_compositor’
+  114 |             wl_list_for_each(iter, &compositor->outputs, link) {
+      |                                               ^~
+output.c:115:17: warning: implicit declaration of function ‘wlr_output_layout_add_output’; did you mean ‘wlr_scene_output_layout_add_output’? [-Wimplicit-function-declaration]
+  115 |                 wlr_output_layout_add_output(compositor->scene_layout, iter->wlr_output, iter->x, iter->y);
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                 wlr_scene_output_layout_add_output
+output.c:115:56: error: invalid use of undefined type ‘struct onatu_compositor’
+  115 |                 wlr_output_layout_add_output(compositor->scene_layout, iter->wlr_output, iter->x, iter->y);
+      |                                                        ^~
+output.c:120:47: error: invalid use of undefined type ‘struct onatu_compositor’
+  120 |             wl_list_for_each(iter, &compositor->outputs, link) {
+      |                                               ^~
+output.c:120:47: error: invalid use of undefined type ‘struct onatu_compositor’
+  120 |             wl_list_for_each(iter, &compositor->outputs, link) {
+      |                                               ^~
+output.c:121:56: error: invalid use of undefined type ‘struct onatu_compositor’
+  121 |                 wlr_output_layout_add_output(compositor->scene_layout, iter->wlr_output, 0, 0);
+      |                                                        ^~
+output.c:126:47: error: invalid use of undefined type ‘struct onatu_compositor’
+  126 |             wl_list_for_each(iter, &compositor->outputs, link) {
+      |                                               ^~
+output.c:126:47: error: invalid use of undefined type ‘struct onatu_compositor’
+  126 |             wl_list_for_each(iter, &compositor->outputs, link) {
+      |                                               ^~
+output.c:128:60: error: invalid use of undefined type ‘struct onatu_compositor’
+  128 |                     wlr_output_layout_add_output(compositor->scene_layout, iter->wlr_output, 0, 0);
+      |                                                            ^~
+output.c:130:21: warning: implicit declaration of function ‘wlr_output_layout_remove_output’; did you mean ‘wlr_scene_output_layout_add_output’? [-Wimplicit-function-declaration]
+  130 |                     wlr_output_layout_remove_output(compositor->scene_layout, iter->wlr_output);
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                     wlr_scene_output_layout_add_output
+output.c:130:63: error: invalid use of undefined type ‘struct onatu_compositor’
+  130 |                     wlr_output_layout_remove_output(compositor->scene_layout, iter->wlr_output);
+      |                                                               ^~
+output.c:136:5: warning: implicit declaration of function ‘wlr_scene_output_layout_update’; did you mean ‘wlr_scene_output_layout_add_output’? [-Wimplicit-function-declaration]
+  136 |     wlr_scene_output_layout_update(compositor->scene_layout);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |     wlr_scene_output_layout_add_output
+output.c:136:46: error: invalid use of undefined type ‘struct onatu_compositor’
+  136 |     wlr_scene_output_layout_update(compositor->scene_layout);
+      |                                              ^~
+In file included from animation.c:15:
+animation.h:43:5: error: unknown type name ‘GLuint’
+   43 |     GLuint shader_program;
+      |     ^~~~~~
+animation.c: In function ‘animation_init’:
+animation.c:30:48: error: ‘EASE_IN_OUT_QUAD’ undeclared (first use in this function); did you mean ‘EASE_OUT_QUAD’?
+   30 |     if (ease_type < EASE_LINEAR || ease_type > EASE_IN_OUT_QUAD) {
+      |                                                ^~~~~~~~~~~~~~~~
+      |                                                EASE_OUT_QUAD
+animation.c:30:48: note: each undeclared identifier is reported only once for each function it appears in
+animation.c: In function ‘animation_update’:
+animation.c:53:32: error: ‘WindowAnimation’ has no member named ‘matrix_uniform’
+   53 |         glUniformMatrix4fv(anim->matrix_uniform, 1, GL_FALSE, (GLfloat*)&anim->transform_matrix);
+      |                                ^~
+animation.c:54:25: error: ‘WindowAnimation’ has no member named ‘progress_uniform’
+   54 |         glUniform1f(anim->progress_uniform, progress);
+      |                         ^~
+animation.c:56:16: error: void value not ignored as it ought to be
+   56 |         return anim->update_callback(anim->user_data,
+      |                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   57 |             anim->start_x + (anim->target_x - anim->start_x) * progress,
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   58 |             anim->start_y + (anim->target_y - anim->start_y) * progress,
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   59 |             anim->start_width + (anim->target_width - anim->start_width) * progress,
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   60 |             anim->start_height + (anim->target_height - anim->start_height) * progress,
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+   61 |             &current_matrix);
+      |             ~~~~~~~~~~~~~~~~
+make: *** [Makefile:27：onatu] 错误 1
