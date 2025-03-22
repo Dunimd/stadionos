@@ -11,7 +11,7 @@
  * WITHOUT WARRANTY OF ANY KIND, either express or implied. See the License for
  * the specific language governing rights and limitations under the License.
  */
- 
+
 #ifndef STADIONOS_COMPOSITOR_H
 #define STADIONOS_COMPOSITOR_H
 
@@ -61,63 +61,36 @@ typedef enum {
     LAYOUT_FLOATING
 } WindowLayoutType;
 
-typedef struct onatu_compositor {
-    int current_workspace;
-    struct wl_list workspaces;
-    struct {
-        int x_offset;
-        int y_offset;
-        float scale;
-    } multi_monitor_config;
-    struct wlr_scene_node *titlebar_node;
-    struct wlr_scene_rect *titlebar_bg;
-    struct wlr_scene_button *min_btn, *max_btn, *close_btn;
-    struct wl_listener titlebar_button_press;
-    struct wl_display *display;
-    struct wlr_backend *backend;
-    struct wlr_renderer *renderer;
-    struct wlr_allocator *allocator;
+typedef struct {
+    float titlebar_height; 
+    float border_width;
+    float corner_radius;
+    float shadow_radius;
+    float shadow_opacity;
+    float titlebar_color[4];
+    float border_color[4];
+    float shadow_color[4];
+    bool blur_enabled;
+    float blur_radius;
+} WindowTheme;
 
-    struct wl_listener new_output;
-    struct wl_listener new_input;
-    struct wl_listener new_xdg_surface;
-    struct wl_listener new_xwayland_surface;
+typedef struct {
+    struct wlr_scene_rect *titlebar;
+    struct wlr_scene_rect *border;
+    struct wlr_scene_rect *shadow;
+    struct wlr_scene_button *min_btn;
+    struct wlr_scene_button *max_btn;
+    struct wlr_scene_button *close_btn;
+    struct wlr_scene_image *app_icon;
+} WindowDecoration;
 
-    struct wlr_seat *seat;
-    struct wl_list keyboards;
-    struct wl_list pointers;
-
-    struct wl_list outputs;
+typedef struct onatu_workspace {
     struct wl_list windows;
-    struct wlr_xdg_shell *xdg_shell;
-    struct onatu_window *focused_window;
-    WindowLayoutType layout_type;
+    int index; 
+    struct wl_list link;
+} onatu_workspace;
 
-    struct wlr_scene *scene;
-    struct wlr_scene_output_layout *scene_layout;
-    struct wlr_output_layout *output_layout;
-    void (*toggle_tiling)(struct onatu_compositor *);
-    void (*minimize_window)(struct onatu_window *window);
-    void (*maximize_window)(struct onatu_window *window);
-    void (*close_window)(struct onatu_window *window);
-    bool allow_scanout;
-    enum layout_mode current_layout;
-
-    struct wlr_xwayland *xwayland;
-    struct wlr_xwm *xwm;
-    struct wlr_xdg_decoration_manager_v1 *decoration_manager;
-    struct wl_listener new_decoration;
-    FILE *log_file;
-    struct wl_event_source *log_monitor;
-    bool software_fallback;
-    struct wlr_scene_rect *border_rect;
-    struct wlr_cursor *cursor;
-    int max_height;
-    int total_width;
-    uint16_t *color_correction_lut;
-} onatu_compositor;
-
-struct onatu_window {
+typedef struct onatu_window {
     int z_index;
     struct wlr_xdg_surface *xdg_surface;
     struct wlr_scene_node *scene_node;
@@ -145,24 +118,10 @@ struct onatu_window {
         int frames_dropped;
         float average_frametime;
     } render_stats;
-};
-
-struct touch_point {
-    int32_t id;
-    double start_x, start_y;
-    double current_x, current_y;
-    struct timespec timestamp;
-    enum { TOUCH_STATE_BEGIN, TOUCH_STATE_UPDATE, TOUCH_STATE_END } state;
-    struct wlr_surface *target_surface;
-    struct timespec start_time;
-};
-
-typedef void (*key_handler)(struct onatu_compositor*);
-struct key_binding {
-    xkb_keycode_t keycode;
-    uint32_t modifiers;
-    void (*handler)(struct onatu_compositor*);
-};
+    WindowDecoration decoration;
+    WindowTheme theme;
+    char *app_id;
+} onatu_window;
 
 void compositor_init(struct onatu_compositor *compositor);
 int  compositor_run(struct onatu_compositor *compositor);
@@ -175,5 +134,16 @@ void stack_windows(struct onatu_compositor *compositor);
 void float_window(struct onatu_window *window);
 void maximize_window(struct onatu_compositor *compositor, struct onatu_window *window);
 void unmaximize_window(struct onatu_window *window);
+void workspace_init(struct onatu_compositor *compositor);
+void workspace_switch(struct onatu_compositor *compositor, int workspace_index);
+void workspace_add_window(struct onatu_workspace *workspace, struct onatu_window *window);
+void workspace_remove_window(struct onatu_workspace *workspace, struct onatu_window *window);
+void setup_window_decoration(struct onatu_window *window);
+void apply_window_theme(struct onatu_window *window, WindowTheme *theme);
+void load_default_theme(WindowTheme *theme);
+void load_theme_from_file(WindowTheme *theme, const char *file_path);
+void draw_rounded_rect(struct wlr_renderer *renderer, int x, int y, int width, int height, float radius);
+void apply_blur_effect(struct wlr_renderer *renderer, int x, int y, int width, int height, float radius);
+void load_app_icon(struct onatu_window *window, const char *app_id);
 
 #endif // STADIONOS_COMPOSITOR_H

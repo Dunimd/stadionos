@@ -100,3 +100,38 @@ static void output_frame_notify(struct wl_listener *listener, void *data) {
     wlr_output_commit(output->wlr_output);
     wlr_scene_blur_destroy(blur);
 }
+
+void output_set_layout_mode(struct onatu_output *output, OutputLayoutMode mode) {
+    if (output->layout_mode == mode) return;
+
+    output->layout_mode = mode;
+
+    struct onatu_compositor *compositor = output->compositor;
+    struct onatu_output *iter;
+
+    switch (mode) {
+        case OUTPUT_LAYOUT_EXTEND:
+            wl_list_for_each(iter, &compositor->outputs, link) {
+                wlr_output_layout_add_output(compositor->scene_layout, iter->wlr_output, iter->x, iter->y);
+            }
+            break;
+
+        case OUTPUT_LAYOUT_MIRROR:
+            wl_list_for_each(iter, &compositor->outputs, link) {
+                wlr_output_layout_add_output(compositor->scene_layout, iter->wlr_output, 0, 0);
+            }
+            break;
+
+        case OUTPUT_LAYOUT_SINGLE:
+            wl_list_for_each(iter, &compositor->outputs, link) {
+                if (iter->display_config.primary) {
+                    wlr_output_layout_add_output(compositor->scene_layout, iter->wlr_output, 0, 0);
+                } else {
+                    wlr_output_layout_remove_output(compositor->scene_layout, iter->wlr_output);
+                }
+            }
+            break;
+    }
+
+    wlr_scene_output_layout_update(compositor->scene_layout);
+}

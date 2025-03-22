@@ -20,6 +20,12 @@
 #include <wlr/types/wlr_output.h>
 #include "compositor.h"
 
+typedef enum {
+    OUTPUT_LAYOUT_EXTEND,
+    OUTPUT_LAYOUT_MIRROR,
+    OUTPUT_LAYOUT_SINGLE
+} OutputLayoutMode;
+
 typedef struct onatu_output {
     struct {
         int logical_x;
@@ -37,6 +43,7 @@ typedef struct onatu_output {
     int x, y;
     struct wlr_box effective_area;
     struct wl_list linked_outputs;
+    OutputLayoutMode layout_mode;
 } onatu_output;
 
 void output_init(struct onatu_output *output, struct wlr_output *wlr_output,

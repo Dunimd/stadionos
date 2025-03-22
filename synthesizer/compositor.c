@@ -80,7 +80,56 @@ struct onatu_compositor *compositor_get_instance() {
     return &global_compositor;
 }
 
+void workspace_init(struct onatu_compositor *compositor) {
+    wl_list_init(&compositor->workspaces);
+
+    for (int i = 0; i < 4; i++) {
+        struct onatu_workspace *workspace = calloc(1, sizeof(struct onatu_workspace));
+        if (!workspace) {
+            fprintf(stderr, "Failed to allocate workspace\n");
+            return;
+        }
+        workspace->index = i;
+        wl_list_init(&workspace->windows);
+        wl_list_insert(&compositor->workspaces, &workspace->link);
+    }
+
+    compositor->current_workspace = 0;
+}
+
+void workspace_switch(struct onatu_compositor *compositor, int workspace_index) {
+    if (workspace_index < 0 || workspace_index >= 4) {
+        fprintf(stderr, "Invalid workspace index\n");
+        return;
+    }
+
+    struct onatu_workspace *current_workspace = wl_container_of(compositor->workspaces.next, current_workspace, link);
+    struct onatu_window *window;
+    wl_list_for_each(window, &current_workspace->windows, link) {
+        wlr_scene_node_set_enabled(&window->scene_node->node, false);
+    }
+
+    compositor->current_workspace = workspace_index;
+    struct onatu_workspace *new_workspace = wl_container_of(compositor->workspaces.next, new_workspace, link);
+    for (int i = 0; i < workspace_index; i++) {
+        new_workspace = wl_container_of(new_workspace->link.next, new_workspace, link);
+    }
+
+    wl_list_for_each(window, &new_workspace->windows, link) {
+        wlr_scene_node_set_enabled(&window->scene_node->node, true);
+    }
+}
+
+void workspace_add_window(struct onatu_workspace *workspace, struct onatu_window *window) {
+    wl_list_insert(&workspace->windows, &window->link);
+}
+
+void workspace_remove_window(struct onatu_workspace *workspace, struct onatu_window *window) {
+    wl_list_remove(&window->link);
+}
+
 void compositor_init(struct onatu_compositor *compositor) {
+    workspace_init(compositor);
     compositor->xwayland = wlr_xwayland_create(compositor->display, compositor->xwm, true);
     wl_signal_add(&compositor->xwayland->events.new_surface, &compositor->new_xwayland_surface);
 
@@ -277,6 +326,72 @@ void compositor_destroy(struct onatu_compositor *compositor) {
     }
 }
 
+void load_default_theme(WindowTheme *theme) {
+    theme->titlebar_height = 30.0f;
+    theme->border_width = 2.0f;
+    theme->corner_radius = 8.0f;
+    theme->shadow_radius = 10.0f;
+    theme->shadow_opacity = 0.7f;
+    theme->titlebar_color[0] = 0.2f;
+    theme->titlebar_color[1] = 0.2f;
+    theme->titlebar_color[2] = 0.2f;
+    theme->titlebar_color[3] = 1.0f;
+    theme->border_color[0] = 0.3f;
+    theme->border_color[1] = 0.5f;
+    theme->border_color[2] = 0.8f;
+    theme->border_color[3] = 0.5f;
+    theme->shadow_color[0] = 0.0f;
+    theme->shadow_color[1] = 0.0f;
+    theme->shadow_color[2] = 0.0f;
+    theme->shadow_color[3] = 0.5f;
+    theme->blur_enabled = true;
+    theme->blur_radius = 5.0f;
+}
+
+void load_app_icon(struct onatu_window *window, const char *app_id) {
+    const char *icon_path = NULL;
+    if (strcmp(app_id, "org.example.app1") == 0) {
+        icon_path = "/usr/share/icons/app1.png";
+    } else if (strcmp(app_id, "org.example.app2") == 0) {
+        icon_path = "/usr/share/icons/app2.png";
+    } else {
+        icon_path = "/usr/share/icons/default.png";
+    }
+
+    window->decoration.app_icon = wlr_scene_image_create(&window->compositor->scene->tree, icon_path);
+    wlr_scene_node_set_position(&window->decoration.app_icon->node, window->x + 10, window->y - 25);
+}
+
+void setup_window_decoration(struct onatu_window *window) {
+    WindowTheme theme;
+    load_default_theme(&theme);
+    window->theme = theme;
+
+    window->decoration.titlebar = wlr_scene_rect_create(&window->compositor->scene->tree, window->width, theme.titlebar_height, theme.titlebar_color);
+    wlr_scene_node_set_position(&window->decoration.titlebar->node, window->x, window->y - theme.titlebar_height);
+
+    window->decoration.border = wlr_scene_rect_create(&window->compositor->scene->tree, window->width + 2 * theme.border_width, window->height + 2 * theme.border_width, theme.border_color);
+    wlr_scene_node_set_position(&window->decoration.border->node, window->x - theme.border_width, window->y - theme.border_width);
+
+    window->decoration.shadow = wlr_scene_rect_create(&window->compositor->scene->tree, window->width + 2 * theme.shadow_radius, window->height + 2 * theme.shadow_radius, theme.shadow_color);
+    wlr_scene_node_set_position(&window->decoration.shadow->node, window->x - theme.shadow_radius, window->y - theme.shadow_radius);
+    wlr_scene_node_lower_to_bottom(&window->decoration.shadow->node);
+
+    if (window->app_id) {
+        load_app_icon(window, window->app_id);
+    }
+
+    window->decoration.min_btn = wlr_scene_button_create(&window->compositor->scene->tree, 30, 30, (float[4]){0.0, 1.0, 0.0, 1.0});
+    wlr_scene_node_set_position(&window->decoration.min_btn->node, window->x + window->width - 90, window->y - 28);
+
+    window->decoration.max_btn = wlr_scene_button_create(&window->compositor->scene->tree, 30, 30, (float[4]){0.0, 0.0, 1.0, 1.0});
+    wlr_scene_node_set_position(&window->decoration.max_btn->node, window->x + window->width - 50, window->y - 28);
+
+    window->decoration.close_btn = wlr_scene_button_create(&window->compositor->scene->tree, 30, 30, (float[4]){1.0, 0.0, 0.0, 1.0});
+    wlr_scene_node_set_position(&window->decoration.close_btn->node, window->x + window->width - 10, window->y - 28);
+}
+
+
 static void handle_new_xdg_surface(struct wl_listener *listener, void *data) {
     struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_xdg_surface);
     struct wlr_xdg_surface *xdg_surface = data;
@@ -408,24 +523,42 @@ static void handle_new_output(struct wl_listener *listener, void *data) {
         return;
     }
 
-    output->scene_output = wlr_scene_output_create(compositor->scene, wlr_output);
-    wlr_scene_output_layout_add_output(compositor->scene_layout, output->scene_output, output->wlr_output);
-
-    int next_x = 0;
-    struct onatu_output *last_output;
-    wl_list_for_each(last_output, &compositor->outputs, link) {
-        next_x += last_output->wlr_output->width;
-    }
-
-    struct wlr_output_layout_output *layout_output = wlr_output_layout_add(compositor->scene_layout, wlr_output, next_x, 0);
-
-    output_configure(wlr_output, wlr_output->scale);
-
-    output_init(output, wlr_output, compositor->allocator, compositor->renderer, compositor);
+    output->wlr_output = wlr_output;
     output->compositor = compositor;
 
+    output->layout_mode = OUTPUT_LAYOUT_EXTEND;
+
+    if (wl_list_empty(&compositor->outputs)) {
+        output->display_config.primary = true;
+    } else {
+        output->display_config.primary = false;
+    }
+
+    output_init(output, wlr_output, compositor->allocator, compositor->renderer, compositor);
     wl_list_insert(&compositor->outputs, &output->link);
-    wlr_scene_output_commit(output->scene_output, NULL);
+
+    output_set_layout_mode(output, output->layout_mode);
+}
+
+static void handle_output_removed(struct wl_listener *listener, void *data) {
+    struct onatu_compositor *compositor = wl_container_of(listener, compositor, output_removed);
+    struct wlr_output *wlr_output = data;
+
+    struct onatu_output *output, *tmp;
+    wl_list_for_each_safe(output, tmp, &compositor->outputs, link) {
+        if (output->wlr_output == wlr_output) {
+            wl_list_remove(&output->link);
+            free(output);
+            break;
+        }
+    }
+
+    if (wl_list_empty(&compositor->outputs)) {
+        fprintf(stderr, "No outputs connected\n");
+    } else {
+        struct onatu_output *primary_output = wl_container_of(compositor->outputs.next, primary_output, link);
+        primary_output->display_config.primary = true;
+    }
 }
 
 static void handle_new_input(struct wl_listener *listener, void *data) {

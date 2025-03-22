@@ -29,6 +29,13 @@ static uint32_t modifiers = 0;
 static xkb_keycode_t keycode = 0;
 static struct onatu_compositor *compositor = NULL;
 
+static void workspace_switch_handler(struct onatu_compositor *compositor) {
+    xkb_keycode_t keycode = compositor->last_keycode;
+    int workspace_index = keycode - XKB_KEY_1;
+    workspace_switch(compositor, workspace_index);
+}
+
+
 static void handle_keyboard_key(struct wl_listener *listener, void *data) {
     struct wlr_keyboard_key_event *event = data;
     keycode = event->keycode;
@@ -39,6 +46,17 @@ static void handle_keyboard_key(struct wl_listener *listener, void *data) {
             (compositor->current_layout == LAYOUT_TILED) ? 
             LAYOUT_FLOAT : LAYOUT_TILED;
         tile_windows(compositor);
+    }
+
+    if (modifiers == WLR_MODIFIER_LOGO && keycode == XKB_KEY_M) {
+        struct onatu_output *output;
+        wl_list_for_each(output, &compositor->outputs, link) {
+            if (output->display_config.primary) {
+                OutputLayoutMode new_mode = (output->layout_mode + 1) % 3;
+                output_set_layout_mode(output, new_mode);
+                break;
+            }
+        }
     }
 }
 
@@ -137,7 +155,6 @@ static void pointer_button_notify(struct wl_listener *listener, void *data) {
     if (event->state == WLR_BUTTON_PRESSED) {
         struct onatu_window *clicked_window = get_window_at(compositor, event->x, event->y);
         if (clicked_window) {
-            // 提升被点击窗口的层级
             clicked_window->z_index = ++compositor->max_z_index;
             sort_windows_by_zindex(compositor);
             wlr_scene_node_raise_to_top(clicked_window->scene_node);
@@ -323,7 +340,11 @@ static void load_keybindings(struct key_binding **bindings, size_t *count) {
         {XKB_KEY_Up, MOD_ALT | MOD_SHIFT, raise_window_zindex},
         {XKB_KEY_Down, MOD_ALT | MOD_SHIFT, lower_window_zindex},
         {XKB_KEY_Left, MOD_ALT | MOD_SHIFT, lower_window_zindex},
-        {XKB_KEY_Right, MOD_ALT | MOD_SHIFT, raise_window_zindex
+        {XKB_KEY_Right, MOD_ALT | MOD_SHIFT, raise_window_zindex},
+        {XKB_KEY_1, MOD_CTRL, workspace_switch_handler},
+        {XKB_KEY_2, MOD_CTRL, workspace_switch_handler},
+        {XKB_KEY_3, MOD_CTRL, workspace_switch_handler},
+        {XKB_KEY_4, MOD_CTRL, workspace_switch_handler},
     };
     *bindings = defaults;
     *count = sizeof(defaults) / sizeof(defaults[0]);
@@ -374,3 +395,134 @@ static enum GESTURE_TYPE detect_gesture(struct touch_point *points, int count) {
             return GESTURE_SWIPE;
         }
     }
+
+static void handle_minimize_button(struct wl_listener *listener, void *data) {
+    struct onatu_window *window = wl_container_of(listener, window, decoration.min_btn->events.click);
+    minimize_window(window->compositor, window);
+}
+
+static void handle_maximize_button(struct wl_listener *listener, void *data) {
+    struct onatu_window *window = wl_container_of(listener, window, decoration.max_btn->events.click);
+    maximize_window(window->compositor, window);
+}
+
+static void handle_close_button(struct wl_listener *listener, void *data) {
+    struct onatu_window *window = wl_container_of(listener, window, decoration.close_btn->events.click);
+    close_window(window->compositor);
+}
+
+void setup_window_decoration(struct onatu_window *window) {
+    window->decoration.min_btn->events.click.notify = handle_minimize_button;
+    wl_signal_add(&window->decoration.min_btn->events.click, &window->decoration.min_btn->events.click);
+
+    window->decoration.max_btn->events.click.notify = handle_maximize_button;
+    wl_signal_add(&window->decoration.max_btn->events.click, &window->decoration.max_btn->events.click);
+
+    window->decoration.close_btn->events.click.notify = handle_close_button;
+    wl_signal_add(&window->decoration.close_btn->events.click, &window->decoration.close_btn->events.click);
+}
+
+static void handle_pointer_button(struct wl_listener *listener, void *data) {
+    struct wlr_pointer_button_event *event = data;
+    struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_input);
+
+    if (event->state == WLR_BUTTON_PRESSED) {
+        struct onatu_window *clicked_window = get_window_at(compositor, event->x, event->y);
+        if (clicked_window) {
+            int border_margin = 5;
+            if (event->x >= clicked_window->x + clicked_window->width - border_margin) {
+                clicked_window->resize_edge = RESIZE_RIGHT;
+            } else if (event->x <= clicked_window->x + border_margin) {
+                clicked_window->resize_edge = RESIZE_LEFT;
+            } else if (event->y >= clicked_window->y + clicked_window->height - border_margin) {
+                clicked_window->resize_edge = RESIZE_BOTTOM;
+            } else if (event->y <= clicked_window->y + border_margin) {
+                clicked_window->resize_edge = RESIZE_TOP;
+            } else {
+                clicked_window->resize_edge = RESIZE_NONE;
+            }
+
+            if (clicked_window->resize_edge != RESIZE_NONE) {
+                compositor->grabbed_window = clicked_window;
+                compositor->grabbed_window->resizing = true;
+            }
+        }
+    } else if (event->state == WLR_BUTTON_RELEASED) {
+        if (compositor->grabbed_window) {
+            compositor->grabbed_window->resizing = false;
+            compositor->grabbed_window = NULL;
+        }
+    }
+}
+
+static void handle_pointer_motion(struct wl_listener *listener, void *data) {
+    struct wlr_pointer_motion_event *event = data;
+    struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_input);
+
+    wlr_cursor_move(compositor->cursor, &event->pointer->base, event->delta_x, event->delta_y);
+
+    wlr_seat_pointer_notify_motion(compositor->seat, event->time_msec, compositor->cursor->x, compositor->cursor->y);
+
+    if (compositor->grabbed_window) {
+        if (compositor->grabbed_window->resizing) {
+            int dx = event->delta_x;
+            int dy = event->delta_y;
+
+            switch (compositor->grabbed_window->resize_edge) {
+                case RESIZE_LEFT:
+                    compositor->grabbed_window->x += dx;
+                    compositor->grabbed_window->width -= dx;
+                    break;
+                case RESIZE_RIGHT:
+                    compositor->grabbed_window->width += dx;
+                    break;
+                case RESIZE_TOP:
+                    compositor->grabbed_window->y += dy;
+                    compositor->grabbed_window->height -= dy;
+                    break;
+                case RESIZE_BOTTOM:
+                    compositor->grabbed_window->height += dy;
+                    break;
+                default:
+                    break;
+            }
+
+            wlr_xdg_toplevel_set_size(compositor->grabbed_window->xdg_surface->toplevel,
+                                      compositor->grabbed_window->width,
+                                      compositor->grabbed_window->height);
+
+            wlr_scene_node_set_position(&compositor->grabbed_window->decoration.titlebar->node,
+                                       compositor->grabbed_window->x,
+                                       compositor->grabbed_window->y - compositor->grabbed_window->theme.titlebar_height);
+        } else {
+            int new_x = compositor->grabbed_window->x + event->delta_x;
+            int new_y = compositor->grabbed_window->y + event->delta_y;
+
+            struct onatu_output *output;
+            wl_list_for_each(output, &compositor->outputs, link) {
+                if (new_x >= output->x && new_x < output->x + output->wlr_output->width &&
+                    new_y >= output->y && new_y < output->y + output->wlr_output->height) {
+                    compositor_move_window(compositor->grabbed_window, new_x, new_y);
+                    break;
+                }
+            }
+        }
+    }
+
+    struct onatu_window *window;
+    wl_list_for_each_reverse(window, &compositor->windows, link) {
+        if (wlr_surface_accepts_input(window->xdg_surface->surface)) {
+            double sx, sy;
+            if (wlr_surface_point_accepts_input(window->xdg_surface->surface,
+                    compositor->cursor->x - window->x,
+                    compositor->cursor->y - window->y,
+                    &sx, &sy)) {
+                focus_window(compositor, window);
+                wlr_seat_pointer_notify_enter(compositor->seat, window->xdg_surface->surface, sx, sy);
+                return;
+            }
+        }
+    }
+
+    wlr_seat_pointer_notify_clear_focus(compositor->seat);
+}
