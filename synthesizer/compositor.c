@@ -1244,7 +1244,36 @@ int animation_update(struct animation *anim) {
     return fabsf(dx) > 0.1f || fabsf(dy) > 0.1f;
 }
 
-
 static void handle_log_event(int fd, uint32_t mask, void *data) {
-    // 处理日志事件的代码
+    struct onatu_compositor *compositor = (struct onatu_compositor *)data;
+
+    if (mask & WL_EVENT_ERROR) {
+        fprintf(stderr, "Error occurred while monitoring log file\n");
+        return;
+    }
+
+    if (mask & WL_EVENT_HANGUP) {
+        fprintf(stderr, "Log file monitoring disconnected\n");
+        return;
+    }
+
+    char buffer[1024];
+    ssize_t bytes_read = read(fd, buffer, sizeof(buffer) - 1);
+    if (bytes_read <= 0) {
+        if (bytes_read == 0) {
+            fprintf(stderr, "Log file monitoring ended\n");
+        } else {
+            fprintf(stderr, "Failed to read from log file: %s\n", strerror(errno));
+        }
+        return;
+    }
+
+    buffer[bytes_read] = '\0';
+
+    printf("Log: %s\n", buffer);
+
+    if (compositor->log_file) {
+        fprintf(compositor->log_file, "%s", buffer);
+        fflush(compositor->log_file);
+    }
 }
