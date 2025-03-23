@@ -14,6 +14,8 @@
 
 #include "animation.h"
 
+#include <math.h> 
+
 /**
  * @brief Gets the current time in milliseconds
  * @return Current time in milliseconds since an unspecified starting point

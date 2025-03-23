@@ -13,10 +13,11 @@
 CC = gcc
 CFLAGS = -std=c11 -Wall -Wextra -DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200112L \
          $(shell pkg-config --cflags wlroots wayland-server xkbcommon) \
-         -I/usr/include/libdrm -I/usr/include/pixman-1
+         -I/usr/include/libdrm -I/usr/include/pixman-1 \
+         -I/usr/local/include
 
 LDFLAGS = $(shell pkg-config --libs wlroots wayland-server xkbcommon) \
-          -lgbm -ldrm -lGLESv2 -lEGL
+          -lgbm -ldrm -lGLESv2 -lEGL -lm
 
 TARGET = onatu
 SRC = main.c compositor.c input.c output.c animation.c
