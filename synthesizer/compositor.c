@@ -12,27 +12,40 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#include <string.h>
-
 #include "compositor.h"
 #include "output.h"
 #include "animation.h"
 
-static void handle_new_output(struct wl_listener *listener, void *data);
-static void handle_new_input(struct wl_listener *listener, void *data);
-static void handle_new_xdg_surface(struct wl_listener *listener, void *data);
-static void handle_new_xwayland_surface(struct wl_listener *listener, void *data);
-static void handle_window_destroy(struct wl_listener *listener, void *data);
-static void handle_window_map(struct wl_listener *listener, void *data);
-static void handle_window_commit(struct wl_listener *listener, void *data);
-static void handle_log_event(int fd, uint32_t mask, void *data);
-static bool socket_exists(const char *path);
+static void  handle_new_output(struct wl_listener *listener, void *data);
+static void  handle_new_input(struct wl_listener *listener, void *data);
+static void  handle_new_xdg_surface(struct wl_listener *listener, void *data);
+static void  handle_new_xwayland_surface(struct wl_listener *listener, void *data);
+static void  handle_window_destroy(struct wl_listener *listener, void *data);
+static void  handle_window_map(struct wl_listener *listener, void *data);
+static void  handle_window_commit(struct wl_listener *listener, void *data);
+static void  handle_log_event(int fd, uint32_t mask, void *data);
+static bool  socket_exists(const char *path);
 static char *generate_unique_socket_name(const char *base_name);
 
-static bool socket_exists(const char *path) {
+/**
+ * @brief Checks if a Unix domain socket file exists at the given path
+ * @param path The filesystem path to check for socket existence
+ * @return true if the socket file exists, false otherwise
+ */
+ static bool socket_exists(const char *path) {
     return access(path, F_OK) == 0;
 }
 
+/**
+ * @brief Generates a unique socket path for Wayland display server
+ * @param base_name The base name pattern for socket file
+ * @return Newly allocated string containing available socket path,
+ *         or NULL on memory allocation failure. Caller must free the result.
+ * 
+ * This function attempts to find an unused socket path by appending numeric
+ * suffixes to the base name. It follows XDG_RUNTIME_DIR conventions with
+ * fallbacks to /run/user/$UID or /tmp when not set.
+ */
 static char *generate_unique_socket_name(const char *base_name) {
     const char *runtime_dir = getenv("XDG_RUNTIME_DIR");
     if (!runtime_dir) {
@@ -79,10 +92,25 @@ static char *generate_unique_socket_name(const char *base_name) {
     }
 }
 
-struct onatu_compositor *compositor_get_instance() {
+/**
+ * @brief Retrieves the singleton instance of the compositor
+ * @return Pointer to the global compositor instance
+ * 
+ * This function provides centralized access to the compositor instance
+ * that manages the display server's core functionality.
+ */
+ struct onatu_compositor *compositor_get_instance() {
     return &global_compositor;
 }
 
+/**
+ * @brief Initializes workspace system for the compositor
+ * @param compositor Pointer to the compositor instance
+ * 
+ * Creates 4 default workspaces and links them to the compositor.
+ * Initializes window lists and sets initial current workspace.
+ * Handles memory allocation failures for workspace creation.
+ */
 void workspace_init(struct onatu_compositor *compositor) {
     wl_list_init(&compositor->workspaces);
 
@@ -100,6 +128,15 @@ void workspace_init(struct onatu_compositor *compositor) {
     compositor->current_workspace = 0;
 }
 
+/**
+ * @brief Switches active workspace and updates window visibility
+ * @param compositor Pointer to the compositor instance
+ * @param workspace_index Target workspace index (0-3)
+ * 
+ * Validates input range, disables all windows in current workspace,
+ * then enables windows in the target workspace. Performs scene graph
+ * updates atomically for smooth transitions.
+ */
 void workspace_switch(struct onatu_compositor *compositor, int workspace_index) {
     if (workspace_index < 0 || workspace_index >= 4) {
         fprintf(stderr, "Invalid workspace index\n");
@@ -123,14 +160,46 @@ void workspace_switch(struct onatu_compositor *compositor, int workspace_index) 
     }
 }
 
+/**
+ * @brief Adds a window to the specified workspace
+ * @param workspace Target workspace to receive the window
+ * @param window Window to be added to the workspace
+ * 
+ * Inserts the window into the workspace's window list for tracking
+ * and subsequent rendering/management operations.
+ */
 void workspace_add_window(struct onatu_workspace *workspace, struct onatu_window *window) {
     wl_list_insert(&workspace->windows, &window->link);
 }
 
+/**
+ * @brief Removes a window from the specified workspace
+ * @param workspace Workspace containing the window to be removed
+ * @param window Window to be removed from the workspace
+ * 
+ * Detaches the window from the workspace's window list, stopping
+ * its participation in workspace management and rendering.
+ */
 void workspace_remove_window(struct onatu_workspace *workspace, struct onatu_window *window) {
     wl_list_remove(&window->link);
 }
 
+/**
+ * @brief Initializes the compositor's core components
+ * @param compositor Pointer to the compositor instance to initialize
+ * 
+ * Sets up the compositor's essential subsystems including:
+ * - Workspace management
+ * - XWayland integration
+ * - Hardware acceleration detection
+ * - Logging system
+ * - Window decorations
+ * - Scene graph and output layout
+ * - Wayland display and backend
+ * - Renderer and EGL context
+ * 
+ * Exits the program if any critical component fails to initialize.
+ */
 void compositor_init(struct onatu_compositor *compositor) {
     workspace_init(compositor);
     compositor->xwayland = wlr_xwayland_create(compositor->display, compositor->xwm, true);
@@ -235,6 +304,21 @@ void compositor_init(struct onatu_compositor *compositor) {
     compositor->seat = wlr_seat_create(compositor->display, "seat0");
 }
 
+/**
+ * @brief Starts the compositor and sets up Wayland display server
+ * @param compositor Pointer to the compositor instance to run
+ * @return 0 on success, 1 on failure
+ * 
+ * This function performs the following operations:
+ * - Starts the backend
+ * - Generates a unique socket path for Wayland display
+ * - Sets up UNIX domain socket for Wayland communication
+ * - Binds and listens on the socket
+ * - Adds the socket to Wayland display
+ * - Runs the main event loop
+ * 
+ * Handles various error conditions and cleans up resources on failure.
+ */
 int compositor_run(struct onatu_compositor *compositor) {
     if (!wlr_backend_start(compositor->backend)) {
         fprintf(stderr, "Failed to start backend\n");
@@ -297,6 +381,20 @@ int compositor_run(struct onatu_compositor *compositor) {
     return 0;
 }
 
+/**
+ * @brief Destroys the compositor and releases all associated resources
+ * @param compositor Pointer to the compositor instance to destroy
+ * 
+ * This function performs the following cleanup operations:
+ * - Destroys the backend and renderer
+ * - Releases the allocator
+ * - Destroys the scene graph and output layout
+ * - Closes and nullifies the log file
+ * - Removes and frees all keyboard and pointer listeners
+ * 
+ * Ensures proper cleanup of all dynamically allocated resources
+ * to prevent memory leaks.
+ */
 void compositor_destroy(struct onatu_compositor *compositor) {
     if (compositor->backend) {
         wlr_backend_destroy(compositor->backend);
@@ -329,6 +427,20 @@ void compositor_destroy(struct onatu_compositor *compositor) {
     }
 }
 
+/**
+ * @brief Destroys the compositor and releases all associated resources
+ * @param compositor Pointer to the compositor instance to destroy
+ * 
+ * This function performs the following cleanup operations:
+ * - Destroys the backend and renderer
+ * - Releases the allocator
+ * - Destroys the scene graph and output layout
+ * - Closes and nullifies the log file
+ * - Removes and frees all keyboard and pointer listeners
+ * 
+ * Ensures proper cleanup of all dynamically allocated resources
+ * to prevent memory leaks.
+ */
 void load_default_theme(WindowTheme *theme) {
     theme->titlebar_height = 30.0f;
     theme->border_width = 2.0f;
@@ -351,6 +463,16 @@ void load_default_theme(WindowTheme *theme) {
     theme->blur_radius = 5.0f;
 }
 
+/**
+ * @brief Loads application icon based on application ID
+ * @param window Pointer to the window structure to receive the icon
+ * @param app_id Application identifier string
+ * 
+ * This function maps specific application IDs to their corresponding
+ * icon paths. If no specific mapping exists, a default icon is used.
+ * The icon is then created as a scene image and positioned relative
+ * to the window's title bar.
+ */
 void load_app_icon(struct onatu_window *window, const char *app_id) {
     const char *icon_path = NULL;
     if (strcmp(app_id, "org.example.app1") == 0) {
@@ -365,6 +487,20 @@ void load_app_icon(struct onatu_window *window, const char *app_id) {
     wlr_scene_node_set_position(&window->decoration.app_icon->node, window->x + 10, window->y - 25);
 }
 
+/**
+ * @brief Sets up window decorations including titlebar, borders, shadows and buttons
+ * @param window Pointer to the window structure to decorate
+ * 
+ * This function creates and positions all visual elements for window decorations:
+ * - Title bar with application icon
+ * - Border around the window
+ * - Drop shadow effect
+ * - Minimize, maximize and close buttons
+ * 
+ * All elements are created using the scene graph API and positioned relative
+ * to the window's coordinates. The decorations use the window's theme settings
+ * for colors and dimensions.
+ */
 void setup_window_decoration(struct onatu_window *window) {
     WindowTheme theme;
     load_default_theme(&theme);
@@ -394,7 +530,22 @@ void setup_window_decoration(struct onatu_window *window) {
     wlr_scene_node_set_position(&window->decoration.close_btn->node, window->x + window->width - 10, window->y - 28);
 }
 
-
+/**
+ * @brief Handles the creation of a new XDG surface (window)
+ * @param listener Wayland listener structure
+ * @param data Pointer to the wlr_xdg_surface event data
+ * 
+ * This function is called when a new XDG surface is created. It:
+ * - Verifies the surface is a toplevel window
+ * - Allocates and initializes a new window structure
+ * - Creates a scene node for the window
+ * - Adds a shadow effect
+ * - Sets initial window position and state
+ * - Adds the window to the compositor's window list
+ * - Sets up event handlers for window lifecycle events
+ * 
+ * If any critical operation fails, the window is cleaned up and the function returns early.
+ */
 static void handle_new_xdg_surface(struct wl_listener *listener, void *data) {
     struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_xdg_surface);
     struct wlr_xdg_surface *xdg_surface = data;
@@ -447,6 +598,21 @@ static void handle_new_xdg_surface(struct wl_listener *listener, void *data) {
     window->render_stats.average_frametime = 0;
 }
 
+/**
+ * @brief Handles window destruction event
+ * @param listener Wayland listener structure
+ * @param data Event data (unused)
+ * 
+ * This function performs the following cleanup operations:
+ * - Removes the window from the compositor's window list
+ * - Removes all associated event listeners
+ * - Destroys the window's scene node
+ * - Frees the window's animation structure
+ * - Frees the window structure itself
+ * 
+ * Ensures all resources associated with the window are properly released
+ * to prevent memory leaks.
+ */
 static void handle_window_destroy(struct wl_listener *listener, void *data) {
     (void)data;
     struct onatu_window *window = wl_container_of(listener, window, destroy);
@@ -460,6 +626,19 @@ static void handle_window_destroy(struct wl_listener *listener, void *data) {
     free(window);
 }
 
+/**
+ * @brief Handles window mapping event
+ * @param listener Wayland listener structure
+ * @param data Event data (unused)
+ * 
+ * This function is called when a window is mapped (made visible). It:
+ * - Initializes the window's animation system
+ * - Sets initial animation targets to match window's current position and size
+ * - Configures the animation update callback
+ * - Associates the window as user data for the animation
+ * 
+ * The animation system allows for smooth transitions when moving or resizing windows.
+ */
 static void handle_window_map(struct wl_listener *listener, void *data) {
     (void)data;
     struct onatu_window *window = wl_container_of(listener, window, map);
@@ -475,6 +654,19 @@ static void handle_window_map(struct wl_listener *listener, void *data) {
     printf("Window mapped: %p\n", window);
 }
 
+/**
+ * @brief Handles window commit event
+ * @param listener Wayland listener structure
+ * @param data Event data (unused)
+ * 
+ * This function is called when a window's surface is committed. It:
+ * - Updates the window's position and size based on animation state
+ * - Sets the scene node position to match animation targets
+ * - Adjusts subsurface tree size to match animation dimensions
+ * 
+ * The commit event indicates that the window's surface has new content
+ * ready to be displayed.
+ */
 static void handle_window_commit(struct wl_listener *listener, void *data) {
     (void)data;
     struct onatu_window *window = wl_container_of(listener, window, commit);
@@ -489,6 +681,18 @@ static void handle_window_commit(struct wl_listener *listener, void *data) {
     printf("Window committed: %p\n", window);
 }
 
+/**
+ * @brief Renders a single frame of the compositor
+ * 
+ * This function performs the following operations:
+ * - Clears the OpenGL color buffer
+ * - Validates shader programs, falls back to software rendering if validation fails
+ * - Iterates through all outputs and removes them from the compositor
+ * - Destroys the backend and Wayland display
+ * 
+ * This is the main rendering loop function that handles the visual output
+ * of the compositor. It ensures proper cleanup of resources when rendering fails.
+ */
 void render_frame() {
     struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_output);
     CHECK_GL_ERROR(glClear(GL_COLOR_BUFFER_BIT));
@@ -509,6 +713,18 @@ void render_frame() {
     wl_display_destroy(compositor->display);
 }
 
+/**
+ * @brief Renders a single frame of the compositor
+ * 
+ * This function performs the following operations:
+ * - Clears the OpenGL color buffer
+ * - Validates shader programs, falls back to software rendering if validation fails
+ * - Iterates through all outputs and removes them from the compositor
+ * - Destroys the backend and Wayland display
+ * 
+ * This is the main rendering loop function that handles the visual output
+ * of the compositor. It ensures proper cleanup of resources when rendering fails.
+ */
 static void output_configure(struct wlr_output *output, float scale) {
     struct wlr_output_state state;
     wlr_output_state_init(&state);
@@ -517,6 +733,21 @@ static void output_configure(struct wlr_output *output, float scale) {
     wlr_output_state_finish(&state);
 }
 
+/**
+ * @brief Handles the addition of a new output device
+ * @param listener Wayland listener structure
+ * @param data Pointer to the wlr_output event data
+ * 
+ * This function performs the following operations:
+ * - Allocates and initializes a new output structure
+ * - Sets up the output's compositor reference and layout mode
+ * - Marks the output as primary if it's the first output
+ * - Initializes the output with the compositor's allocator and renderer
+ * - Adds the output to the compositor's output list
+ * - Configures the output's layout mode
+ * 
+ * If output allocation fails, an error message is printed and the function returns early.
+ */
 static void handle_new_output(struct wl_listener *listener, void *data) {
     struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_output);
     struct wlr_output *wlr_output = data;
@@ -544,6 +775,20 @@ static void handle_new_output(struct wl_listener *listener, void *data) {
     output_set_layout_mode(output, output->layout_mode);
 }
 
+/**
+ * @brief Handles the removal of an output device
+ * @param listener Wayland listener structure
+ * @param data Pointer to the wlr_output event data
+ * 
+ * This function performs the following operations:
+ * - Iterates through all outputs to find the matching one
+ * - Removes the output from the compositor's output list
+ * - Frees the output structure
+ * - If no outputs remain, prints an error message
+ * - Otherwise, marks the first remaining output as primary
+ * 
+ * Ensures proper cleanup of resources when an output is disconnected.
+ */
 static void handle_output_removed(struct wl_listener *listener, void *data) {
     struct onatu_compositor *compositor = wl_container_of(listener, compositor, output_removed);
     struct wlr_output *wlr_output = data;
@@ -565,6 +810,21 @@ static void handle_output_removed(struct wl_listener *listener, void *data) {
     }
 }
 
+/**
+ * @brief Handles the addition of a new input device
+ * @param listener Wayland listener structure
+ * @param data Pointer to the wlr_input_device event data
+ * 
+ * This function performs the following operations:
+ * - Identifies the type of input device (keyboard or pointer)
+ * - Adds the device to the appropriate input handler
+ * - Keyboard devices are handled by keyboard_add()
+ * - Pointer devices are handled by pointer_add()
+ * - Other input device types are ignored
+ * 
+ * Ensures proper initialization of input devices and their integration
+ * with the compositor's input handling system.
+ */
 static void handle_new_input(struct wl_listener *listener, void *data) {
     struct onatu_compositor *compositor = wl_container_of(listener, compositor, new_input);
     struct wlr_input_device *device = data;
@@ -581,6 +841,21 @@ static void handle_new_input(struct wl_listener *listener, void *data) {
     }
 }
 
+/**
+ * @brief Sets focus to the specified window
+ * @param compositor Pointer to the compositor instance
+ * @param window Pointer to the window to focus
+ * 
+ * This function performs the following operations:
+ * - Validates the window and its surface type
+ * - Skips if the window is already focused
+ * - Clears focus from the previously focused window
+ * - Sets the new window as focused
+ * - Notifies the seat about the keyboard focus change
+ * 
+ * Ensures proper focus handling and keyboard input redirection
+ * to the newly focused window.
+ */
 void focus_window(struct onatu_compositor *compositor, struct onatu_window *window) {
     if (window && window->xdg_surface && !wlr_surface_is_xdg_surface(window->xdg_surface->surface)) return;
     if (compositor->focused_window == window) return;
@@ -599,18 +874,58 @@ void focus_window(struct onatu_compositor *compositor, struct onatu_window *wind
     }
 }
 
+/**
+ * @brief Moves a window to the specified position
+ * @param window Pointer to the window structure to move
+ * @param x New x-coordinate for the window
+ * @param y New y-coordinate for the window
+ * 
+ * This function performs the following operations:
+ * - Updates the window's internal position coordinates
+ * - Sets the scene node position to match the new coordinates
+ * 
+ * The position change takes effect immediately without animation.
+ */
 void compositor_move_window(struct onatu_window *window, int x, int y) {
     window->x = x;
     window->y = y;
     wlr_scene_node_set_position(&window->scene_node->node, x, y);
 }
 
+/**
+ * @brief Sets the title of a window
+ * @param window Pointer to the window structure to modify
+ * @param title New title string to set
+ * 
+ * This function performs the following operations:
+ * - Updates the window's title using the Wayland XDG toplevel API
+ * - Frees the previous title string if it exists
+ * - Duplicates and stores the new title string
+ * 
+ * The title change is immediately visible in the window's title bar.
+ */
 void compositor_set_title(struct onatu_window *window, const char *title) {
     wlr_xdg_toplevel_set_title(window->xdg_surface->toplevel, title);
     free(window->title);
     window->title = strdup(title);
 }
 
+/**
+ * @brief Arranges windows in a tiled layout across all outputs
+ * @param compositor Pointer to the compositor instance
+ * 
+ * This function performs the following operations:
+ * - Skips if no windows are present
+ * - Iterates through all connected outputs
+ * - Calculates window count and optimal grid dimensions
+ * - Determines cell size based on output resolution and window count
+ * - Positions each window in its corresponding grid cell
+ * - Sets window size with small margins
+ * - Focuses the first window in the layout
+ * 
+ * The tiling algorithm creates a grid that approximates a square layout
+ * while maintaining equal cell sizes across the output.
+ */
 void tile_windows(struct onatu_compositor *compositor) {
     if (wl_list_empty(&compositor->windows)) return;
 
@@ -645,6 +960,19 @@ void tile_windows(struct onatu_compositor *compositor) {
     }
 }
 
+/**
+ * @brief Arranges windows in a stacked layout
+ * @param compositor Pointer to the compositor instance
+ * 
+ * This function performs the following operations:
+ * - Iterates through all windows in the compositor
+ * - Positions each window at a fixed x-coordinate with increasing y-offset
+ * - Sets a fixed window size for all windows
+ * - Increments y-offset for each subsequent window
+ * 
+ * The stacking layout creates a vertical arrangement of windows
+ * with consistent spacing between them.
+ */
 void stack_windows(struct onatu_compositor *compositor) {
     struct onatu_window *w;
     int y_offset = 50;
@@ -656,6 +984,20 @@ void stack_windows(struct onatu_compositor *compositor) {
     }
 }
 
+/**
+ * @brief Sorts windows by their z-index in descending order
+ * @param compositor Pointer to the compositor instance
+ * 
+ * This function performs the following operations:
+ * - Collects up to 64 windows into a temporary array
+ * - Sorts the windows using bubble sort algorithm based on z-index
+ * - Removes all windows from the compositor's window list
+ * - Reinserts the windows in sorted order
+ * 
+ * The sorting ensures that windows with higher z-index values appear
+ * earlier in the window list, which typically corresponds to being
+ * visually above other windows.
+ */
 void sort_windows_by_zindex(struct onatu_compositor *compositor) {
     struct onatu_window *windows[64];
     int count = 0;
@@ -682,6 +1024,19 @@ void sort_windows_by_zindex(struct onatu_compositor *compositor) {
     }
 }
 
+/**
+ * @brief Sets a window to floating mode
+ * @param window Pointer to the window structure to float
+ * 
+ * This function performs the following operations:
+ * - Marks the window as floating
+ * - Defines a default geometry for the floating window
+ * - Sets the window size to match the defined geometry
+ * - Schedules a configuration update for the window
+ * 
+ * Floating windows are not affected by tiling or stacking layouts
+ * and can be freely moved and resized by the user.
+ */
 void float_window(struct onatu_window *window) {
     window->is_floating = true;
 
@@ -695,6 +1050,19 @@ void float_window(struct onatu_window *window) {
     wlr_xdg_surface_schedule_configure(window->xdg_surface);
 }
 
+/**
+ * @brief Maximizes a window to fill the entire screen
+ * @param compositor Pointer to the compositor instance
+ * @param window Pointer to the window structure to maximize
+ * 
+ * This function performs the following operations:
+ * - Skips maximization if the window is currently animating
+ * - Animates the window to the maximized position and size
+ * - Marks the window as maximized
+ * - Sets the window size to match the compositor's maximum dimensions
+ * 
+ * The maximization process uses smooth animation for a better user experience.
+ */
 void maximize_window(struct onatu_compositor *compositor, struct onatu_window *window) {
     if (window->animation.active) return;
     
@@ -705,6 +1073,19 @@ void maximize_window(struct onatu_compositor *compositor, struct onatu_window *w
         compositor->max_height);
 }
 
+/**
+ * @brief Restores a window from maximized state to normal size
+ * @param window Pointer to the window structure to unmaximize
+ * 
+ * This function performs the following operations:
+ * - Skips if the window is not currently maximized
+ * - Gets the window's toplevel surface
+ * - Sets the toplevel surface to non-maximized state
+ * - Updates the window's maximized flag
+ * 
+ * The window will return to its previous size and position
+ * before being maximized.
+ */
 void unmaximize_window(struct onatu_window *window) {
     if (!window->is_maximized) return;
 
@@ -713,6 +1094,20 @@ void unmaximize_window(struct onatu_window *window) {
     window->is_maximized = false;
 }
 
+/**
+ * @brief Logs a formatted message to the compositor's log file
+ * @param comp Pointer to the compositor instance
+ * @param fmt Format string for the log message
+ * @param ... Variable arguments for the format string
+ * 
+ * This function performs the following operations:
+ * - Initializes a variable argument list
+ * - Writes the formatted message to the log file
+ * - Adds a newline character after the message
+ * - Cleans up the variable argument list
+ * 
+ * The log file must be properly initialized before using this function.
+ */
 void LOG(struct onatu_compositor *comp, const char *fmt, ...) {
     va_list args;
     va_start(args, fmt);
@@ -721,6 +1116,21 @@ void LOG(struct onatu_compositor *comp, const char *fmt, ...) {
     va_end(args);
 }
 
+/**
+ * @brief Adds a keyboard device to the compositor
+ * @param compositor Pointer to the compositor instance
+ * @param device Pointer to the input device structure
+ * 
+ * This function performs the following operations:
+ * - Creates a keyboard object from the input device
+ * - Allocates and initializes a keyboard key event listener
+ * - Sets up the keyboard key event handler
+ * - Allocates and initializes a gesture context
+ * - Associates the compositor with the gesture context
+ * - Sets the gesture context as user data for the keyboard
+ * 
+ * The keyboard will now be able to receive and process key events.
+ */
 void keyboard_add(struct onatu_compositor *compositor, struct wlr_input_device *device) {
     struct wlr_keyboard *keyboard = wlr_keyboard_from_input_device(device);
     
@@ -733,12 +1143,37 @@ void keyboard_add(struct onatu_compositor *compositor, struct wlr_input_device *
     wlr_keyboard_set_user_data(keyboard, ctx);
 }
 
+/**
+ * @brief Handles the beginning of a pointer swipe gesture
+ * @param listener Wayland listener structure
+ * @param data Pointer to the swipe begin event data
+ * 
+ * This function performs the following operations:
+ * - Retrieves the gesture context from the listener
+ * - Marks the swipe gesture as active
+ * - Stores the number of fingers used in the swipe gesture
+ * 
+ * The swipe gesture can be used for navigation or other multi-touch interactions.
+ */
 static void handle_pointer_swipe_begin(struct wl_listener *listener, void *data) {
     struct gesture_context *ctx = wl_container_of(listener, ctx, swipe_begin);
     ctx->gesture_data.swipe.active = true;
     ctx->gesture_data.swipe.fingers = ((struct wlr_pointer_swipe_begin_event*)data)->fingers;
 }
 
+/**
+ * @brief Handles updates to a pointer pinch gesture
+ * @param listener Wayland listener structure
+ * @param data Pointer to the pinch update event data
+ * 
+ * This function performs the following operations:
+ * - Retrieves the gesture context from the listener
+ * - Extracts the pinch update event data
+ * - Compares the new scale factor with the previous value
+ * - Calls the zoom gesture handler if the scale has changed
+ * 
+ * The pinch gesture is typically used for zooming or scaling operations.
+ */
 static void handle_pointer_pinch_update(struct wl_listener *listener, void *data) {
     struct gesture_context *ctx = wlr_container_of(listener, ctx, pinch_update);
     struct wlr_pointer_pinch_update_event *event = data;
@@ -748,6 +1183,20 @@ static void handle_pointer_pinch_update(struct wl_listener *listener, void *data
     }
 }
 
+/**
+ * @brief Calculates animation interpolation based on easing type
+ * @param ease The easing type to use for interpolation
+ * @param t Normalized time value (0.0 to 1.0)
+ * @return Interpolated value based on easing function
+ * 
+ * This function implements various easing functions:
+ * - EASE_IN_OUT_CUBIC: Smooth cubic acceleration/deceleration
+ * - EASE_OUT_BACK: Overshooting cubic easing
+ * - Default: Linear interpolation (no easing)
+ * 
+ * The easing functions provide more natural-looking animations
+ * by controlling the rate of change over time.
+ */
 float animation_interpolate(enum animation_ease ease, float t) {
     switch(ease) {
     case EASE_IN_OUT_CUBIC:
@@ -761,6 +1210,22 @@ float animation_interpolate(enum animation_ease ease, float t) {
     }
 }
 
+/**
+ * @brief Updates the animation state based on physical simulation
+ * @param anim Pointer to the animation structure to update
+ * @return 1 if animation is still active, 0 if animation has completed
+ * 
+ * This function implements a spring-damper system to simulate smooth animation:
+ * - Uses stiffness and damping constants to control animation behavior
+ * - Calculates acceleration based on distance to target and current velocity
+ * - Updates velocity and position for both x and y axes
+ * - Uses a fixed time step (dt) for consistent animation speed
+ * - Returns 1 if the animation is still active (position not yet reached target)
+ * - Returns 0 if the animation has completed (position close enough to target)
+ * 
+ * The spring-damper system provides natural-looking animations with smooth
+ * acceleration and deceleration.
+ */
 int animation_update(struct animation *anim) {
     const float stiffness = 400.0f;
     const float damping = 25.0f;

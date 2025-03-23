@@ -15,6 +15,8 @@
 #ifndef STADIONOS_COMPOSITOR_H
 #define STADIONOS_COMPOSITOR_H
 
+#include <math.h>
+#include <time.h>
 #include <stdio.h>
 #include <errno.h>
 #include <signal.h>
@@ -38,10 +40,13 @@
 #include <wayland-server-core.h>
 #include <wlr/backend/session.h>
 #include <xkbcommon/xkbcommon.h>
+#include <wlr/types/wlr_touch.h>
 #include <wlr/types/wlr_matrix.h>
 #include <wlr/render/allocator.h>
 #include <wlr/types/wlr_output.h>
+#include <wlr/types/wlr_cursor.h>
 #include <wlr/types/wlr_pointer.h>
+#include <wlr/types/wlr_surface.h>
 #include <wlr/types/wlr_keyboard.h>
 #include <wlr/types/wlr_xdg_shell.h>
 #include <wlr/render/wlr_renderer.h>
@@ -51,6 +56,50 @@
 
 #include "output.h"
 #include "animation.h"
+
+struct onatu_compositor {
+    struct wl_display *display;
+    struct wlr_backend *backend;
+    struct wlr_renderer *renderer;
+    struct wlr_allocator *allocator;
+    struct wlr_scene *scene;
+    struct wlr_scene_output_layout *scene_layout;
+    struct wlr_output_layout *output_layout;
+    struct wl_list outputs;
+    struct wl_list keyboards;
+    struct wl_list pointers;
+    struct wl_list windows;
+    struct wlr_seat *seat;
+    struct wlr_cursor *cursor;
+    struct wlr_xdg_shell *xdg_shell;
+    struct wlr_xwayland *xwayland;
+    struct wl_listener new_output;
+    struct wl_listener new_input;
+    struct wl_listener new_xdg_surface;
+    struct wl_listener new_xwayland_surface;
+    struct wl_listener output_removed;
+    struct wl_listener new_decoration;
+    struct wlr_scene_rect *border_rect;
+    struct wlr_scene_rect *titlebar_bg;
+    struct wlr_scene_button *close_btn;
+    struct wl_listener titlebar_button_press;
+    struct onatu_window *focused_window;
+    struct onatu_output *focused_output;
+    struct onatu_workspace *current_workspace;
+    struct wl_list workspaces;
+    int max_height;
+    int total_width;
+    int max_width;
+    int max_z_index;
+    bool software_fallback;
+    FILE *log_file;
+    struct wl_event_loop *log_monitor;
+    uint32_t color_correction_lut[256];
+    void (*key_handler)(xkb_keycode_t, uint32_t);
+    void (*pointer_handler)(int, int, int);
+    enum layout_mode current_layout;
+    xkb_keycode_t last_keycode;
+};
 
 extern struct onatu_compositor global_compositor;
 

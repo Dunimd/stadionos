@@ -17,6 +17,25 @@
 
 static void output_frame_notify(struct wl_listener *listener, void *data);
 
+/**
+ * @brief Initializes an output device
+ * @param output Pointer to the output structure to initialize
+ * @param wlr_output Pointer to the wlr_output structure
+ * @param allocator Pointer to the wlr_allocator structure
+ * @param renderer Pointer to the wlr_renderer structure
+ * @param compositor Pointer to the compositor instance
+ * 
+ * This function performs the following operations:
+ * - Initializes the output's renderer
+ * - Sets the preferred output mode
+ * - Calculates maximum density and effective width across all outputs
+ * - Updates compositor's maximum height and total width
+ * - Positions the output in the layout
+ * - Sets output scale and enables adaptive sync
+ * - Adds frame event listener
+ * 
+ * If renderer initialization fails, an error is logged and the function returns early.
+ */
 void output_init(struct onatu_output *output, struct wlr_output *wlr_output,
                  struct wlr_allocator *allocator, struct wlr_renderer *renderer,
                  struct onatu_compositor *compositor) {
@@ -75,6 +94,23 @@ void output_init(struct onatu_output *output, struct wlr_output *wlr_output,
     wl_signal_add(&wlr_output->events.frame, &output->frame);
 }
 
+/**
+ * @brief Handles frame events for an output device
+ * @param listener Wayland listener structure
+ * @param data Pointer to event data
+ * 
+ * This function performs the following operations:
+ * - Retrieves the output structure from the listener
+ * - Commits the scene output
+ * - Creates a blur effect and positions it at the bottom
+ * - Begins rendering and renders the scene
+ * - Initializes output state and sets gamma LUT
+ * - Commits the output state
+ * - Ends rendering and commits the output
+ * - Destroys the blur effect
+ * 
+ * The function is called whenever a new frame is ready to be rendered.
+ */
 static void output_frame_notify(struct wl_listener *listener, void *data) {
     struct onatu_output *output = wl_container_of(listener, output, frame);
     
@@ -101,6 +137,22 @@ static void output_frame_notify(struct wl_listener *listener, void *data) {
     wlr_scene_blur_destroy(blur);
 }
 
+/**
+ * @brief Sets the layout mode for an output device
+ * @param output Pointer to the output structure
+ * @param mode The layout mode to set
+ * 
+ * This function performs the following operations:
+ * - Skips if the requested mode is already active
+ * - Updates the output's layout mode
+ * - Handles three different layout modes:
+ *   * EXTEND: Adds all outputs to the layout with their individual positions
+ *   * MIRROR: Adds all outputs to the layout at position (0, 0)
+ *   * SINGLE: Only adds the primary output to the layout
+ * - Updates the scene output layout after applying changes
+ * 
+ * The function ensures proper output arrangement based on the selected mode.
+ */
 void output_set_layout_mode(struct onatu_output *output, OutputLayoutMode mode) {
     if (output->layout_mode == mode) return;
 

@@ -16,6 +16,18 @@
 
 static struct onatu_compositor *global_compositor = NULL;
 
+/**
+ * @brief Handles system signals for graceful shutdown
+ * @param signal The signal number received
+ * 
+ * This function performs the following operations:
+ * - Checks if the global compositor instance exists
+ * - Prints a message indicating the received signal
+ * - Terminates the Wayland display to initiate shutdown
+ * 
+ * The function is registered to handle SIGINT and SIGTERM signals,
+ * allowing the compositor to clean up resources before exiting.
+ */
 static void handle_signal(int signal) {
     if (global_compositor) {
         printf("Received signal %d, shutting down...\n", signal);
@@ -23,6 +35,21 @@ static void handle_signal(int signal) {
     }
 }
 
+/**
+ * @brief Main entry point for the compositor
+ * @param argc Number of command-line arguments
+ * @param argv Array of command-line arguments
+ * @return Exit status of the compositor
+ * 
+ * This function performs the following operations:
+ * - Initializes the compositor structure
+ * - Sets up global compositor reference
+ * - Registers signal handlers for graceful shutdown
+ * - Initializes the compositor
+ * - Runs the compositor main loop
+ * 
+ * The function ignores command-line arguments as they are not currently used.
+ */
 int main(int argc, char **argv) {
     (void)argc;
     (void)argv;

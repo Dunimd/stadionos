@@ -35,7 +35,6 @@ typedef struct onatu_output {
         uint32_t refresh_rate;
         bool primary;
     } display_config;
-    struct wlr_gl_context_config gl_config;
     struct wlr_output *wlr_output;
     struct wl_listener frame;
     struct wl_list link;

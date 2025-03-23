@@ -16,35 +16,35 @@
 #define STADIONOS_ANIMATION_H
 
 #include <stdint.h>
-#include <math.h>
 #include <time.h>
+#include <GLES2/gl2.h>
+#include <GLES2/gl2ext.h>
 
 typedef enum {
     EASE_LINEAR,
     EASE_OUT_QUAD,
-    EASE_IN_OUT_CUBIC,
-    EASE_OUT_BACK
+    EASE_IN_OUT_CUBIC
 } EaseType;
 
 typedef struct {
     int32_t start_time;
     float duration;
     EaseType ease_type;
-    float start_x, start_y, target_x, target_y;
-    float start_width, start_height, target_width, target_height;
-    struct {
-        float m[4][4];
-    } transform_matrix;
-    struct {
-        float m[4][4];
-    } target_transform;
-    void (*update_callback)(void *user_data, float x, float y, float width, float height, void *matrix);
-    void *user_data;
     GLuint shader_program;
+    GLint matrix_uniform;
+    GLint progress_uniform;
+    float transform_matrix[4][4];
+    int (*update_callback)(void*, float, float, float, float, void*);
+    void* user_data;
+    int start_x, start_y;
+    int target_x, target_y;
+    int start_width, start_height;
+    int target_width, target_height;
 } WindowAnimation;
 
 uint32_t animation_get_time();
 void     animation_init(WindowAnimation* anim, float duration_ms, EaseType ease_type);
 int      animation_update(WindowAnimation* anim);
 float    animation_calculate_ease(EaseType type, float progress);
+
 #endif // STADIONOS_ANIMATION_H

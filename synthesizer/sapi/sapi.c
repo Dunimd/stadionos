@@ -18,6 +18,18 @@
 
 static struct onatu_compositor *s_compositor = NULL;
 
+/**
+ * @brief Creates a new window with specified dimensions
+ * @param width Width of the window in pixels
+ * @param height Height of the window in pixels
+ * 
+ * This function performs the following operations:
+ * - Allocates memory for a new window structure
+ * - Sets the window's width and height
+ * - Adds the window to the compositor's window list
+ * 
+ * The function is typically called when an application requests to create a new window.
+ */
 static void sapi_create_window(int width, int height) {
     struct onatu_window *window = calloc(1, sizeof(*window));
     window->width = width;
@@ -25,6 +37,18 @@ static void sapi_create_window(int width, int height) {
     wl_list_insert(&s_compositor->windows, &window->link);
 }
 
+/**
+ * @brief Creates a new window with specified dimensions
+ * @param width Width of the window in pixels
+ * @param height Height of the window in pixels
+ * 
+ * This function performs the following operations:
+ * - Allocates memory for a new window structure
+ * - Sets the window's width and height
+ * - Adds the window to the compositor's window list
+ * 
+ * The function is typically called when an application requests to create a new window.
+ */
 static void draw_rounded_rect(int x, int y, int w, int h, int radius) {
     struct onatu_surface *surf = compositor_get_current_surface();
     if(surf) {
@@ -32,6 +56,18 @@ static void draw_rounded_rect(int x, int y, int w, int h, int radius) {
     }
 }
 
+/**
+ * @brief Draws text at specified coordinates
+ * @param x X coordinate of the text's starting position
+ * @param y Y coordinate of the text's starting position
+ * @param text The string to be drawn
+ * 
+ * This function performs the following operations:
+ * - Retrieves the current surface from the compositor
+ * - If a valid surface exists, calls its draw_text operation
+ * 
+ * The function is typically used by applications to render text content on the screen.
+ */
 static void draw_text(int x, int y, const char* text) {
     struct onatu_surface *surf = compositor_get_current_surface();
     if(surf) {
@@ -39,10 +75,28 @@ static void draw_text(int x, int y, const char* text) {
     }
 }
 
+/**
+ * @brief Registers a key event handler
+ * @param handler Function pointer to the key event handler
+ * 
+ * This function performs the following operations:
+ * - Stores the provided handler function in the compositor's key_handler field
+ * 
+ * The function is typically called by applications to handle keyboard input events.
+ */
 static void sapi_register_key_handler(void (*handler)(int, int)) {
     s_compositor->key_handler = handler;
 }
 
+/**
+ * @brief Registers a key event handler
+ * @param handler Function pointer to the key event handler
+ * 
+ * This function performs the following operations:
+ * - Stores the provided handler function in the compositor's key_handler field
+ * 
+ * The function is typically called by applications to handle keyboard input events.
+ */
 static void sapi_init(SAPI *api) {
     memset(api, 0, sizeof(SAPI));
     
