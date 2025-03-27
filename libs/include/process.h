@@ -19,6 +19,14 @@
 #include <sys/types.h>
 #include <sys/syscall.h>
 
+#ifndef SYS_fork
+#  ifdef __aarch64__
+#    define SYS_fork SYS_flock
+#  else
+#    define SYS_fork SYS_fork
+#  endif
+#endif
+
 pid_t Sfork(void);
 pid_t Swait(int *status);
 int   Sexec(const char *filename, char *const argv[]);

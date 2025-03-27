@@ -27,11 +27,51 @@
 #include "./malloc.h"
 
 #ifndef SYS_mmap
-#ifdef __x86_64__
-    #define SYS_mmap __NR_mmap
-#else
-    #define SYS_mmap __NR_mmap2
+#  ifdef __x86_64__
+#    define SYS_mmap __NR_mmap
+#  else
+#    define SYS_mmap __NR_mmap2
+#  endif
 #endif
+
+#ifndef SYS_open
+#  ifdef __aarch64__
+#    define SYS_open SYS_fsopen
+#  else
+#    define SYS_open SYS_open
+#  endif
+#endif
+
+#ifndef SYS_stat
+#  ifdef __aarch64__
+#    define SYS_stat SYS_statx
+#  else
+#    define SYS_stat SYS_stat
+#  endif
+#endif
+
+#ifndef SYS_getdents
+#  ifdef __aarch64__
+#    define SYS_getdents SYS_getdents64
+#  else
+#    define SYS_getdents SYS_getdents
+#  endif
+#endif
+
+#ifndef SYS_rmdir
+#  ifdef __aarch64__
+#    define SYS_rmdir SYS_chdir
+#  else
+#    define SYS_rmdir SYS_rmdir
+#  endif
+#endif
+
+#ifndef SYS_mkdir
+#  ifdef __aarch64__
+#    define SYS_mkdir SYS_chdir
+#  else
+#    define SYS_mkdir SYS_mkdir
+#  endif
 #endif
 
 #define S_ISREG(m)  (((m) & S_IFMT) == S_IFREG)

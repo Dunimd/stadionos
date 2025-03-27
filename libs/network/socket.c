@@ -90,28 +90,62 @@ int Saccept(int sockfd, struct sockaddr *addr, socklen_t *addrlen) {
     return ret;
 }
 
-int Sinet_pton(int af, const char *src, void *dst) {
-    if (af != AF_INET) {
-        errno = EAFNOSUPPORT;
-        return 0;
+int Sconnect(int sockfd, const struct sockaddr *addr, socklen_t addrlen) {
+    if (sockfd < 0) {
+        errno = EBADF;
+        return -1;
+    }
+    if (!addr || addrlen < sizeof(struct sockaddr)) {
+        errno = EINVAL;
+        return -1;
     }
 
-    uint8_t *bytes = (uint8_t *)dst;
-    int result = sscanf(src, "%hhu.%hhu.%hhu.%hhu", &bytes[0], &bytes[1], &bytes[2], &bytes[3]);
-    if (result != 4) {
-        return 0;
+    int ret = syscall(SYS_connect, sockfd, addr, addrlen);
+    if (ret < 0) {
+        errno = -ret;
+        return -1;
     }
-
-    return 1;
+    return 0;
 }
 
-const char *Sinet_ntop(int af, const void *src, char *dst, size_t size) {
-    if (af != AF_INET) {
-        errno = EAFNOSUPPORT;
-        return NULL;
+int Ssetsockopt(int sockfd, int level, int optname, const void *optval, socklen_t optlen) {
+    if (sockfd < 0) {
+        errno = EBADF;
+        return -1;
     }
+    
+    int ret = syscall(SYS_setsockopt, sockfd, level, optname, optval, optlen);
+    if (ret < 0) {
+        errno = -ret;
+        return -1;
+    }
+    return 0;
+}
 
-    const uint8_t *bytes = (const uint8_t *)src;
-    snprintf(dst, size, "%d.%d.%d.%d", bytes[0], bytes[1], bytes[2], bytes[3]);
-    return dst;
+int Sgetsockopt(int sockfd, int level, int optname, void *optval, socklen_t *optlen) {
+    if (sockfd < 0) {
+        errno = EBADF;
+        return -1;
+    }
+    
+    int ret = syscall(SYS_getsockopt, sockfd, level, optname, optval, optlen);
+    if (ret < 0) {
+        errno = -ret;
+        return -1;
+    }
+    return 0;
+}
+
+int Sclose(int sockfd) {
+    if (sockfd < 0) {
+        errno = EBADF;
+        return -1;
+    }
+    
+    int ret = syscall(SYS_close, sockfd);
+    if (ret < 0) {
+        errno = -ret;
+        return -1;
+    }
+    return 0;
 }
