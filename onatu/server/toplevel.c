@@ -71,7 +71,7 @@ void xdg_toplevel_unmap(struct wl_listener *listener, void *data) {
 	wl_list_remove(&toplevel->link);
 }
 
-void xdg_toplevel_destroy(struct wl_listener *listener, void *data) {
+void oxdg_toplevel_destroy(struct wl_listener *listener, void *data) {
 	struct Onatu_toplevel *toplevel = wl_container_of(listener, toplevel, destroy);
 
 	wl_list_remove(&toplevel->map.link);

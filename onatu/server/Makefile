@@ -12,43 +12,23 @@
 
 CC = gcc
 
-CFLAGS = -std=c11 -Wall -Wextra -Wno-unused-parameter -g \
-         -I. \
-         -I/usr/include/wlroots-0.18 \
-         -I/usr/include/pixman-1 \
-         -I/usr/include/libinput \
-         -I/usr/include/wayland \
-         -I/usr/include/xkbcommon \
-         -DWLR_USE_UNSTABLE \
-         -D_POSIX_C_SOURCE=200112L \
-         -Wno-declaration-after-statement
+CFLAGS += $(shell pkg-config --cflags wlroots-0.18) 
+LDFLAGS += $(shell pkg-config --libs wlroots-0.18 wayland-server xkbcommon) 
 
-LDFLAGS = -L/usr/lib/aarch64-linux-gnu \
-          -lwlroots-0.18 \
-          -lwayland-server \
-          -lpixman-1 \
-          -lxkbcommon \
-          -linput \
-          -lseat \
-          -lm \
-          -lrt
+CFLAGS += -I/usr/include/wayland
 
-SRCS = \
-    compositor.c \
-    cursor.c \
-    init.c \
-    input.c \
-    output.c \
-    popup.c \
-    seat.c \
-    toplevel.c
+CFLAGS += -std=c11 -Wall -Wextra -Wno-unused-parameter -g \
+          -DWLR_USE_UNSTABLE \
+          -D_POSIX_C_SOURCE=200112L \
+          -Wno-declaration-after-statement
 
+SRCS = compositor.c cursor.c init.c input.c output.c popup.c seat.c toplevel.c
 TARGET = onatu
 
 all: $(TARGET)
 
 $(TARGET): $(SRCS)
-	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDFLAGS) -lm -lrt
 
 clean:
 	rm -f $(TARGET)

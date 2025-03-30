@@ -33,7 +33,7 @@ void server_new_xdg_toplevel(struct wl_listener *listener, void *data) {
 	toplevel->commit.notify = xdg_toplevel_commit;
 	wl_signal_add(&xdg_toplevel->base->surface->events.commit, &toplevel->commit);
 
-	toplevel->destroy.notify = xdg_toplevel_destroy;
+	toplevel->destroy.notify = oxdg_toplevel_destroy;
 	wl_signal_add(&xdg_toplevel->events.destroy, &toplevel->destroy);
 
 	toplevel->request_move.notify = xdg_toplevel_request_move;
@@ -60,7 +60,7 @@ void server_new_xdg_popup(struct wl_listener *listener, void *data) {
 	popup->commit.notify = xdg_popup_commit;
 	wl_signal_add(&xdg_popup->base->surface->events.commit, &popup->commit);
 
-	popup->destroy.notify = xdg_popup_destroy;
+	popup->destroy.notify = oxdg_popup_destroy;
 	wl_signal_add(&xdg_popup->events.destroy, &popup->destroy);
 }
 

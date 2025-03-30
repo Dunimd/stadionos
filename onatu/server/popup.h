@@ -23,6 +23,6 @@
 #include "compositor.h"
 
 void xdg_popup_commit(struct wl_listener *listener, void *data);
-void xdg_popup_destroy(struct wl_listener *listener, void *data);
+void oxdg_popup_destroy(struct wl_listener *listener, void *data);
 
 #endif //STADIONOS_POPUP_H

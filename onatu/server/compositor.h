@@ -25,6 +25,7 @@
 #include <wlr/backend.h>
 #include <wlr/util/log.h>
 #include <wlr/types/wlr_seat.h>
+#include <wayland-server-core.h>
 #include <xkbcommon/xkbcommon.h>
 #include <wlr/types/wlr_scene.h>
 #include <wayland-server-core.h>
