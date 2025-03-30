@@ -69,7 +69,7 @@ int test_fs() {
         Sprint("Sstat failed: %s\n", Sstrerror(-Sstat(filename, &file_stat)));
     }
 
-    int dfd = open(filename, DO_RDONLY);
+    int dfd = Sopen(filename, DO_RDONLY,0644);
     if (dfd == -1) {
         Sperror("open");
         exit(EXIT_FAILURE);

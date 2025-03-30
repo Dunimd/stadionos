@@ -25,7 +25,7 @@ int test_process() {
         Sprint("Fork failed!\n");
         return 1;
     } else if (pid == 0) {
-        const char *program = "/bin/ls";
+        const char *program = "/bin/sh";
         char *args[] = { "ls", NULL };
 
         if (Sexec(program, args) == -1) {

@@ -15,17 +15,18 @@
 #ifndef LIBS_ONATW_CONTEXT_H
 #define LIBS_ONATW_CONTEXT_H
 
+#include "xdg-shell-client-protocol.h"
+
 #include <wayland-client.h>
 
-struct OnatwContext {
-    struct wl_display *display;
-    struct wl_registry *registry;
-    struct wl_compositor *compositor;
-    struct wl_shm *shm;
-    struct xdg_wm_base *wm_base;
-};
+typedef struct {
+    struct wl_display *Display;
+    struct wl_registry *Registry;
+    struct wl_compositor *Compositor;
+    struct xdg_wm_base *XdgWmBase;
+} OnatwContext;
 
-struct OnatwContext *OnatwConnect(const char *display_name);
-void   OnatwDisconnect(struct OnatwContext *ctx);
+void OnatwContextDestroy(OnatwContext *ctx);
+OnatwContext *OnatwContextCreate(const char *display_name);
 
 #endif //LIBS_ONATW_CONTEXT_H

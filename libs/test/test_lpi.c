@@ -15,6 +15,9 @@
 #include "test.h"
 
 void test_lpi() {
+
+    
+
     Sgusr();
     Sprint("%s\n", USR);
 }

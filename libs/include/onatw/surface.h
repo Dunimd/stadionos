@@ -15,18 +15,17 @@
 #ifndef LIBS_ONATW_SURFACE_H
 #define LIBS_ONATW_SURFACE_H
 
-#include <wayland-client-protocol.h>
+#include "context.h"
 
-struct OnatwSurface {
-    struct wl_surface *wl_surface;
-    struct xdg_surface *xdg_surface;
-    struct xdg_toplevel *toplevel;
-    
-    int width, height;
-    uint32_t format;
-};
+typedef struct {
+    struct wl_surface* WlSurface;
+    struct xdg_surface* XdgSurface;
+    struct xdg_toplevel* XdgToplevel;
+    int Width;
+    int Height;
+} OnatwSurface;
 
-struct OnatwSurface *OnatwSurfaceCreate(struct OnatwContext *ctx, int width, int height, const char *title);
-void   OnatwSurfaceCommit(struct OnatwSurface *surface);
+void OnatwSurfaceDestroy(OnatwSurface* surface);
+OnatwSurface* OnatwSurfaceCreate(OnatwContext* ctx, int width, int height, const char* title);
 
 #endif //LIBS_ONATW_SURFACE_H

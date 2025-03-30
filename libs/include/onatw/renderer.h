@@ -12,19 +12,27 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#ifndef LIBS_ONATW_CONTEXT_H
-#define LIBS_ONATW_CONTEXT_H
+#ifndef LIBS_ONATW_RENDERER_H
+#define LIBS_ONATW_RENDERER_H
 
+#include <EGL/egl.h>
 #include <GLES2/gl2.h>
+#include <wayland-client.h>
 
-struct OnatwEglContext {
-    EGLDisplay display;
-    EGLConfig config;
-    EGLContext context;
-};
+typedef struct OnatwWidget OnatwWidget;
 
-struct OnatwEglContext *OnatwEglInit(struct wl_display *display, struct wl_surface *surface);
-void   OnatwClear(float r, float g, float b, float a);
-void   OnatwDrawRect(float x, float y, float w, float h, const float color[4]);
+typedef struct {
+    EGLDisplay Display;
+    EGLConfig Config;
+    EGLContext Context;
+    EGLSurface Surface;
+    int Width;
+    int Height;
+} OnatwRenderer;
 
-#endif //LIBS_ONATW_CONTEXT_H
+OnatwRenderer* OnatwRendererCreate(struct wl_display* display, struct wl_surface* surface, int width, int height);
+void OnatwRendererBeginFrame(OnatwRenderer* renderer);
+void OnatwRendererEndFrame(OnatwRenderer* renderer);
+void OnatwRendererDestroy(OnatwRenderer* renderer);
+
+#endif //LIBS_ONATW_RENDERER_H

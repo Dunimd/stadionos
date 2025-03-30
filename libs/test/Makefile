@@ -12,7 +12,7 @@
 
 CC = gcc  
 CFLAGS = $(shell pkg-config --cflags wlroots wayland-server) -I../include -DWLR_USE_UNSTABLE -I/usr/include/pixman-1   
-LDFLAGS = $(shell pkg-config --libs wlroots wayland-server wayland-cursor wayland-egl xkbcommon pixman-1) -L../ -lsys  
+LDFLAGS = $(shell pkg-config --libs wlroots wayland-server wayland-cursor wayland-egl xkbcommon pixman-1 EGL GLESv2) -lm -L../ -lsys  
 
 SRCS = $(wildcard *.c)  
 OBJS = $(SRCS:.c=.o)  
