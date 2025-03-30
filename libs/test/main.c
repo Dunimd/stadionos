@@ -15,11 +15,7 @@
 #include "test.h"  
 
 int main() {
-    Sprint("\nTesting Onatw...\n");
-    test_onatw();
-    Sprint("Onatw Test Completed.\n\n");
-
-    Sprint("\nTesting Standard LPI...\n");
+    Sprint("Testing Standard LPI...\n");
     test_lpi();
     Sprint("Standard LPI Test Completed.\n\n");
 

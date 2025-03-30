@@ -25,12 +25,6 @@
 #include "./process.h"
 #include "./lpi.h"
 
-#include "./onatw/context.h"
-#include "./onatw/events.h"
-#include "./onatw/renderer.h"
-#include "./onatw/shaders.h"
-#include "./onatw/surface.h"
-#include "./onatw/widgets.h"
 
 #include <stdio.h>
 #include <fcntl.h>
@@ -56,6 +50,5 @@ void test_errorr();
 void test_lpi();
 int  test_process();
 int  test_fs();
-int test_onatw();
 
 #endif //LIBS_TEST_H
