@@ -22,11 +22,21 @@ void xdg_popup_commit(struct wl_listener *listener, void *data) {
 	}
 }
 
+void handle_popup_reposition(struct wl_listener *listener, void *data) {
+    struct Onatu_popup *popup = wl_container_of(listener, popup, reposition);
+    struct wlr_xdg_popup *wlr_popup = popup->xdg_popup;
+    
+    double sx, sy;
+    wlr_xdg_popup_get_position(wlr_popup, &sx, &sy);
+    wlr_scene_node_set_position(&popup->scene_tree->node, sx, sy);
+}
+
 void oxdg_popup_destroy(struct wl_listener *listener, void *data) {
-	struct Onatu_popup *popup = wl_container_of(listener, popup, destroy);
+    struct Onatu_popup *popup = wl_container_of(listener, popup, destroy);
 
-	wl_list_remove(&popup->commit.link);
-	wl_list_remove(&popup->destroy.link);
+    wl_list_remove(&popup->commit.link);
+    wl_list_remove(&popup->destroy.link);
+    wl_list_remove(&popup->reposition.link);
 
-	free(popup);
+    free(popup);
 }

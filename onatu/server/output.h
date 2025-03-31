@@ -16,6 +16,7 @@
 #define STADIONOS_OUTPUT_H
 
 #include <time.h>
+#include <wlr/types/wlr_xdg_output_v1.h>
 
 #include "seat.h"
 #include "popup.h"

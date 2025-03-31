@@ -26,17 +26,13 @@ void begin_interactive(struct Onatu_toplevel *toplevel, enum Onatu_cursor_mode m
     server->grabbed_toplevel = toplevel;
     server->cursor_mode = mode;
 
-    if (mode == ONATU_CURSOR_MOVE) {
-        server->grab_x = server->cursor->x - toplevel->scene_tree->node.x;
-        server->grab_y = server->cursor->y - toplevel->scene_tree->node.y;
-    } else {
-        struct wlr_box geo_box = {
-            .x = toplevel->scene_tree->node.x,
-            .y = toplevel->scene_tree->node.y,
-            .width = toplevel->xdg_toplevel->current.width,
-            .height = toplevel->xdg_toplevel->current.height
-        };
+    struct wlr_box geo_box;
+    wlr_xdg_surface_get_geometry(toplevel->xdg_toplevel->base, &geo_box);
 
+    if (mode == ONATU_CURSOR_MOVE) {
+        server->grab_x = server->cursor->x - geo_box.x;
+        server->grab_y = server->cursor->y - geo_box.y;
+    } else {
         double border_x = geo_box.x + ((edges & WLR_EDGE_RIGHT) ? geo_box.width : 0);
         double border_y = geo_box.y + ((edges & WLR_EDGE_BOTTOM) ? geo_box.height : 0);
         
@@ -49,27 +45,44 @@ void begin_interactive(struct Onatu_toplevel *toplevel, enum Onatu_cursor_mode m
 }
 
 void process_cursor_motion(struct OnatuCompositor *server, uint32_t time) {
-	if (server->cursor_mode == ONATU_CURSOR_MOVE) {
-		process_cursor_move(server);
-		return;
-	} else if (server->cursor_mode == ONATU_CURSOR_RESIZE) {
-		process_cursor_resize(server);
-		return;
-	}
+    if (server->cursor_mode == ONATU_CURSOR_MOVE) {
+        process_cursor_move(server);
+        return;
+    }
+    else if (server->cursor_mode == ONATU_CURSOR_RESIZE) {
+        process_cursor_resize(server);
+        return;
+    }
 
-	double sx, sy;
-	struct wlr_seat *seat = server->seat;
-	struct wlr_surface *surface = NULL;
-	struct Onatu_toplevel *toplevel = desktop_toplevel_at(server, server->cursor->x, server->cursor->y, &surface, &sx, &sy);
-	if (!toplevel) {
-		wlr_cursor_set_xcursor(server->cursor, server->cursor_mgr, "default");
-	}
-	if (surface) {
-		wlr_seat_pointer_notify_enter(seat, surface, sx, sy);
-		wlr_seat_pointer_notify_motion(seat, time, sx, sy);
-	} else {
-		wlr_seat_pointer_clear_focus(seat);
-	}
+    double sx, sy;
+    struct wlr_surface *surface = NULL;
+    struct Onatu_toplevel *toplevel = desktop_toplevel_at(
+        server, 
+        server->cursor->x, 
+        server->cursor->y, 
+        &surface, 
+        &sx, 
+        &sy
+    );
+
+    if (!toplevel) {
+        wlr_cursor_set_xcursor(server->cursor, 
+            server->cursor_mgr, 
+            "default"
+        );
+    } else {
+        wlr_xdg_surface_schedule_configure(
+            toplevel->xdg_toplevel->base
+        );
+    }
+
+    struct wlr_seat *seat = server->seat;
+    if (surface) {
+        wlr_seat_pointer_notify_enter(seat, surface, sx, sy);
+        wlr_seat_pointer_notify_motion(seat, time, sx, sy);
+    } else {
+        wlr_seat_pointer_clear_focus(seat);
+    }
 }
 
 void server_cursor_motion(struct wl_listener *listener, void *data) {

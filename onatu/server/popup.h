@@ -24,5 +24,6 @@
 
 void xdg_popup_commit(struct wl_listener *listener, void *data);
 void oxdg_popup_destroy(struct wl_listener *listener, void *data);
+void handle_popup_reposition(struct wl_listener *listener, void *data);
 
 #endif //STADIONOS_POPUP_H

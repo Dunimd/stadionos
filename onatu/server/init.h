@@ -16,6 +16,7 @@
 #define STADIONOS_INIT_H
 
 #include <stdlib.h>
+#include <wlr/types/wlr_viewporter.h>
 
 #include "seat.h"
 #include "popup.h"
@@ -24,6 +25,7 @@
 #include "cursor.h"
 #include "toplevel.h"
 #include "compositor.h"
+#include "decoration.h"
 
 int main(int argc, char *argv[]);
 

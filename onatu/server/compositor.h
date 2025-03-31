@@ -42,6 +42,9 @@
 #include <wlr/types/wlr_output_layout.h>
 #include <wlr/types/wlr_subcompositor.h>
 #include <wlr/types/wlr_xcursor_manager.h>
+#include <wlr/types/wlr_input_method_v2.h>
+#include <wlr/types/wlr_xdg_decoration_v1.h>
+#include <wlr/types/wlr_virtual_keyboard_v1.h>
 
 #include "seat.h"
 #include "popup.h"
@@ -96,6 +99,13 @@ struct OnatuCompositor {
 	struct wlr_output_layout *output_layout;
 	struct wl_list outputs;
 	struct wl_listener new_output;
+
+	struct wlr_xdg_decoration_manager_v1 *xdg_decoration_mgr;
+	struct wlr_xdg_decoration_manager_v1 *deco_mgr;
+	struct wlr_xdg_output_manager_v1 *xdg_output_mgr;
+	struct wlr_input_method_manager_v2 *input_method_mgr;
+    struct wlr_virtual_keyboard_manager_v1 *virtual_keyboard_mgr;
+	struct wl_listener deco_listener;
 };
 
 struct Onatu_output {
@@ -120,12 +130,15 @@ struct Onatu_toplevel {
 	struct wl_listener request_resize;
 	struct wl_listener request_maximize;
 	struct wl_listener request_fullscreen;
+	struct wlr_scene_rect *decoration;
 };
 
 struct Onatu_popup {
 	struct wlr_xdg_popup *xdg_popup;
+	struct wlr_scene_tree *scene_tree;
 	struct wl_listener commit;
 	struct wl_listener destroy;
+	struct wl_listener reposition;
 };
 
 struct Onatu_keyboard {

@@ -60,6 +60,9 @@ void server_new_xdg_popup(struct wl_listener *listener, void *data) {
 	popup->commit.notify = xdg_popup_commit;
 	wl_signal_add(&xdg_popup->base->surface->events.commit, &popup->commit);
 
+	popup->reposition.notify = handle_popup_reposition;
+    wl_signal_add(&xdg_popup->events.reposition, &popup->reposition);
+
 	popup->destroy.notify = oxdg_popup_destroy;
 	wl_signal_add(&xdg_popup->events.destroy, &popup->destroy);
 }
@@ -80,6 +83,13 @@ struct Onatu_toplevel *desktop_toplevel_at(
 	}
 
 	*surface = scene_surface->surface;
+
+	struct wlr_xdg_surface *xdg_surface = 
+        wlr_xdg_surface_try_from_wlr_surface(*surface);
+    if (xdg_surface == NULL) {
+        return NULL;
+    }
+
 	struct wlr_scene_tree *tree = node->parent;
 	while (tree != NULL && tree->node.data == NULL) {
 		tree = tree->node.parent;

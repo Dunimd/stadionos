@@ -13,7 +13,7 @@
 CC = gcc
 
 CFLAGS += $(shell pkg-config --cflags wlroots-0.18) 
-LDFLAGS += $(shell pkg-config --libs wlroots-0.18 wayland-server xkbcommon) 
+LDFLAGS += $(shell pkg-config --libs wlroots-0.18 wayland-server xkbcommon libdisplay-info) -lQt6WaylandClient -lQt6Core
 
 CFLAGS += -I/usr/include/wayland
 
@@ -22,7 +22,7 @@ CFLAGS += -std=c11 -Wall -Wextra -Wno-unused-parameter -g \
           -D_POSIX_C_SOURCE=200112L \
           -Wno-declaration-after-statement
 
-SRCS = compositor.c cursor.c init.c input.c output.c popup.c seat.c toplevel.c
+SRCS = compositor.c cursor.c init.c input.c output.c popup.c seat.c toplevel.c decoration.c
 TARGET = onatu
 
 all: $(TARGET)

@@ -44,7 +44,8 @@ void server_new_keyboard(struct OnatuCompositor *server,
 	keyboard->wlr_keyboard = wlr_keyboard;
 
 	struct xkb_context *context = xkb_context_new(XKB_CONTEXT_NO_FLAGS);
-	struct xkb_keymap *keymap = xkb_keymap_new_from_names(context, NULL,
+	struct xkb_rule_names rules = { .rules = "evdev", .model = "pc105", .layout = "us" };
+	struct xkb_keymap *keymap = xkb_keymap_new_from_names(context, &rules, 
 		XKB_KEYMAP_COMPILE_NO_FLAGS);
 
 	wlr_keyboard_set_keymap(wlr_keyboard, keymap);

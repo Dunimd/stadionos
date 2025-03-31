@@ -54,11 +54,12 @@ void process_cursor_move(struct OnatuCompositor *server) {
 }
 
 void xdg_toplevel_map(struct wl_listener *listener, void *data) {
-	struct Onatu_toplevel *toplevel = wl_container_of(listener, toplevel, map);
-
-	wl_list_insert(&toplevel->server->toplevels, &toplevel->link);
-
-	focus_toplevel(toplevel);
+    struct Onatu_toplevel *toplevel = wl_container_of(listener, toplevel, map);
+    
+    wlr_scene_node_raise_to_top(&toplevel->scene_tree->node);
+    wl_list_insert(&toplevel->server->toplevels, &toplevel->link);
+    
+    focus_toplevel(toplevel);
 }
 
 void xdg_toplevel_unmap(struct wl_listener *listener, void *data) {
@@ -134,11 +135,21 @@ void xdg_toplevel_request_resize(struct wl_listener *listener, void *data) {
 }
 
 void xdg_toplevel_request_maximize(struct wl_listener *listener, void *data) {
-	struct Onatu_toplevel *toplevel = wl_container_of(listener, toplevel, request_maximize);
-	
-	if (toplevel->xdg_toplevel->base->initialized) {
-		wlr_xdg_surface_schedule_configure(toplevel->xdg_toplevel->base);
-	}
+    struct Onatu_toplevel *toplevel = wl_container_of(listener, toplevel, request_maximize);
+    struct wlr_xdg_toplevel *xdg_toplevel = toplevel->xdg_toplevel;
+    
+    wlr_xdg_toplevel_set_maximized(xdg_toplevel, xdg_toplevel->requested.maximized);
+    
+    if (xdg_toplevel->requested.maximized) {
+        struct wlr_output *output = wlr_output_layout_output_at(
+            toplevel->server->output_layout, 
+            toplevel->scene_tree->node.x,
+            toplevel->scene_tree->node.y
+        );
+        if (output) {
+            wlr_xdg_toplevel_set_size(xdg_toplevel, output->width, output->height);
+        }
+    }
 }
 
 void xdg_toplevel_request_fullscreen(struct wl_listener *listener, void *data) {

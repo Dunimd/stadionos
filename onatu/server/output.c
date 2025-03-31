@@ -50,6 +50,13 @@ void server_new_output(struct wl_listener *listener, void *data) {
 	struct wlr_output_layout_output *l_output = wlr_output_layout_add_auto(server->output_layout, wlr_output);
 	struct wlr_scene_output *scene_output = wlr_scene_output_create(server->scene, wlr_output);
 	wlr_scene_output_layout_add_output(server->scene_layout, l_output, scene_output);
+
+	if (!server->xdg_output_mgr) {
+		server->xdg_output_mgr = wlr_xdg_output_manager_v1_create(
+		    server->wl_display,
+		    server->output_layout
+		);
+	}
 }
 
 void output_destroy(struct wl_listener *listener, void *data) {
