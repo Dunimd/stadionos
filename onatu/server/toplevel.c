@@ -124,7 +124,10 @@ void process_cursor_resize(struct OnatuCompositor *server) {
 
     int new_width = new_right - new_left;
     int new_height = new_bottom - new_top;
-    
+
+    new_width = new_width < 100 ? 100 : new_width;
+    new_height = new_height < 50 ? 50 : new_height;
+
     wlr_xdg_toplevel_set_size(toplevel->xdg_toplevel, new_width, new_height);
 }
 
@@ -150,6 +153,22 @@ void xdg_toplevel_request_maximize(struct wl_listener *listener, void *data) {
             wlr_xdg_toplevel_set_size(xdg_toplevel, output->width, output->height);
         }
     }
+
+    struct wlr_output *output = wlr_output_layout_output_at(
+        toplevel->server->output_layout,
+        toplevel->server->cursor->x,
+        toplevel->server->cursor->y
+    );
+
+    if (!output && !wl_list_empty(&toplevel->server->outputs)) {
+        struct Onatu_output *onatu_output = wl_container_of(
+            toplevel->server->outputs.prev, onatu_output, link);
+        output = onatu_output->wlr_output;
+    }
+
+    if (output) {
+        wlr_xdg_toplevel_set_size(xdg_toplevel, output->width, output->height);
+    }
 }
 
 void xdg_toplevel_request_fullscreen(struct wl_listener *listener, void *data) {
@@ -162,10 +181,6 @@ void xdg_toplevel_request_fullscreen(struct wl_listener *listener, void *data) {
 
 void xdg_toplevel_commit(struct wl_listener *listener, void *data) {
 	struct Onatu_toplevel *toplevel = wl_container_of(listener, toplevel, commit);
-
-	if (toplevel->xdg_toplevel->base->initial_commit) {
-		wlr_xdg_toplevel_set_size(toplevel->xdg_toplevel, 0, 0);
-	}
 }
 
 void xdg_toplevel_request_move(struct wl_listener *listener, void *data) {

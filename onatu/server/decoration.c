@@ -27,7 +27,7 @@ static void handle_new_decoration(struct wl_listener *listener, void *data) {
     
     client->decoration = wlr_scene_rect_create(client->scene_tree,
         0, 0, (float[4]){ 0.2f, 0.3f, 0.4f, 1.0f });
-    wlr_scene_node_set_position(&client->decoration->node, 0, -30);
+    wlr_scene_node_set_position(&client->decoration->node, 0, 30);
 }
 
 void setup_decorations(struct OnatuCompositor *server) {
