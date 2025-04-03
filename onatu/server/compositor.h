@@ -131,6 +131,7 @@ struct Onatu_toplevel {
 	struct wl_listener request_maximize;
 	struct wl_listener request_fullscreen;
 	struct wlr_scene_rect *decoration;
+	struct wl_listener destroy_listener;
 };
 
 struct Onatu_popup {

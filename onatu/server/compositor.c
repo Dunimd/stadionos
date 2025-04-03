@@ -53,9 +53,16 @@ void server_new_xdg_popup(struct wl_listener *listener, void *data) {
 	popup->xdg_popup = xdg_popup;
 
 	struct wlr_xdg_surface *parent = wlr_xdg_surface_try_from_wlr_surface(xdg_popup->parent);
-	assert(parent != NULL);
-	struct wlr_scene_tree *parent_tree = parent->data;
-	xdg_popup->base->data = wlr_scene_xdg_surface_create(parent_tree, xdg_popup->base);
+    assert(parent != NULL);
+    struct wlr_scene_tree *parent_tree = parent->data;
+    popup->scene_tree = wlr_scene_xdg_surface_create(parent_tree, xdg_popup->base);
+    xdg_popup->base->data = popup->scene_tree;
+
+	if (!popup->scene_tree) {
+        wlr_log(WLR_ERROR, "Failed to create popup scene tree");
+        free(popup);
+        return;
+    }
 
 	popup->commit.notify = xdg_popup_commit;
 	wl_signal_add(&xdg_popup->base->surface->events.commit, &popup->commit);

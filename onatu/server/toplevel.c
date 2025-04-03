@@ -34,6 +34,9 @@ void focus_toplevel(struct Onatu_toplevel *toplevel) {
 		}
 	}
 	struct wlr_keyboard *keyboard = wlr_seat_get_keyboard(seat);
+    if (keyboard == NULL) {
+        return;
+    }
 	
 	wlr_scene_node_raise_to_top(&toplevel->scene_tree->node);
 	wl_list_remove(&toplevel->link);
@@ -74,6 +77,17 @@ void xdg_toplevel_unmap(struct wl_listener *listener, void *data) {
 
 void oxdg_toplevel_destroy(struct wl_listener *listener, void *data) {
 	struct Onatu_toplevel *toplevel = wl_container_of(listener, toplevel, destroy);
+    struct OnatuCompositor *server = toplevel->server;
+
+    if (server->grabbed_toplevel == toplevel) {
+        server->grabbed_toplevel = NULL;
+        reset_cursor_mode(server);
+    }
+
+    if (toplevel->decoration != NULL) {
+        wlr_scene_node_destroy(&toplevel->decoration->node);
+        toplevel->decoration = NULL;
+    }
 
 	wl_list_remove(&toplevel->map.link);
 	wl_list_remove(&toplevel->unmap.link);

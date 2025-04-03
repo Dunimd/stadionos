@@ -34,6 +34,11 @@ void handle_popup_reposition(struct wl_listener *listener, void *data) {
 void oxdg_popup_destroy(struct wl_listener *listener, void *data) {
     struct Onatu_popup *popup = wl_container_of(listener, popup, destroy);
 
+    if (popup->scene_tree) {
+        wlr_scene_node_destroy(&popup->scene_tree->node);
+        popup->scene_tree = NULL;
+    }
+
     wl_list_remove(&popup->commit.link);
     wl_list_remove(&popup->destroy.link);
     wl_list_remove(&popup->reposition.link);

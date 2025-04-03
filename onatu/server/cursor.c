@@ -70,7 +70,7 @@ void process_cursor_motion(struct OnatuCompositor *server, uint32_t time) {
             server->cursor_mgr, 
             "default"
         );
-    } else {
+    } else if (toplevel->xdg_toplevel != NULL && toplevel->xdg_toplevel->base != NULL) {
         wlr_xdg_surface_schedule_configure(
             toplevel->xdg_toplevel->base
         );
