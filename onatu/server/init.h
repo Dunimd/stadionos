@@ -12,8 +12,8 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#ifndef STADIONOS_INIT_H
-#define STADIONOS_INIT_H
+#ifndef ONATU_SERVER_INIT_H
+#define ONATU_SERVER_INIT_H
 
 #include <stdlib.h>
 #include <wlr/types/wlr_viewporter.h>
@@ -29,4 +29,4 @@
 
 int main(int argc, char *argv[]);
 
-#endif //STADIONOS_INIT_H
+#endif //ONATU_SERVER_INIT_H

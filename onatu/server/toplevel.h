@@ -12,8 +12,8 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#ifndef STADIONOS_TOPLEVEL_H
-#define STADIONOS_TOPLEVEL_H
+#ifndef ONATU_SERVER_TOPLEVEL_H
+#define ONATU_SERVER_TOPLEVEL_H
 
 #include "seat.h"
 #include "popup.h"
@@ -37,4 +37,4 @@ void xdg_toplevel_request_resize(struct wl_listener *listener, void *data);
 void xdg_toplevel_request_maximize(struct wl_listener *listener, void *data);
 void xdg_toplevel_request_fullscreen(struct wl_listener *listener, void *data);
 
-#endif //STADIONOS_TOPLEVEL_H
+#endif //ONATU_SERVER_TOPLEVEL_H

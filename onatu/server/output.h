@@ -12,8 +12,8 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#ifndef STADIONOS_OUTPUT_H
-#define STADIONOS_OUTPUT_H
+#ifndef ONATU_SERVER_OUTPUT_H
+#define ONATU_SERVER_OUTPUT_H
 
 #include <time.h>
 #include <wlr/types/wlr_xdg_output_v1.h>
@@ -30,4 +30,4 @@ void output_destroy(struct wl_listener *listener, void *data);
 void output_frame(struct wl_listener *listener, void *data);
 void output_request_state(struct wl_listener *listener, void *data);
 
-#endif //STADIONOS_OUTPUT_H
+#endif //ONATU_SERVER_OUTPUT_H

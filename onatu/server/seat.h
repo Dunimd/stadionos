@@ -12,8 +12,8 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#ifndef STADIONOS_SEAT_H
-#define STADIONOS_SEAT_H
+#ifndef ONATU_SERVER_SEAT_H
+#define ONATU_SERVER_SEAT_H
 
 #include "popup.h"
 #include "input.h"
@@ -25,4 +25,4 @@
 void seat_request_cursor(struct wl_listener *listener, void *data);
 void seat_request_set_selection(struct wl_listener *listener, void *data);
 
-#endif //STADIONOS_SEAT_H
+#endif //ONATU_SERVER_SEAT_H

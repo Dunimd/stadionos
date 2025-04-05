@@ -12,8 +12,8 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#ifndef STADIONOS_COMPOSITOR_H
-#define STADIONOS_COMPOSITOR_H
+#ifndef ONATU_SERVER_COMPOSITOR_H
+#define ONATU_SERVER_COMPOSITOR_H
 
 #include <time.h>
 #include <stdio.h>
@@ -156,4 +156,4 @@ void server_new_xdg_toplevel(struct wl_listener *listener, void *data);
 void server_new_xdg_popup(struct wl_listener *listener, void *data);
 struct Onatu_toplevel *desktop_toplevel_at(struct OnatuCompositor *server, double lx, double ly, struct wlr_surface **surface, double *sx, double *sy);
 
-#endif //STADIONOS_COMPOSITOR_H
+#endif //ONATU_SERVER_COMPOSITOR_H

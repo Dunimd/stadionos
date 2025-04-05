@@ -12,8 +12,8 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#ifndef STADIONOS_INPUT_H
-#define STADIONOS_INPUT_H
+#ifndef ONATU_SERVER_INPUT_H
+#define ONATU_SERVER_INPUT_H
 
 #include "seat.h"
 #include "popup.h"
@@ -30,4 +30,4 @@ void keyboard_handle_key(struct wl_listener *listener, void *data);
 void keyboard_handle_destroy(struct wl_listener *listener, void *data);
 bool handle_keybinding(struct OnatuCompositor *server, xkb_keysym_t sym);
 
-#endif //STADIONOS_INPUT_H
+#endif //ONATU_SERVER_INPUT_H

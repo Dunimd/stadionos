@@ -12,11 +12,11 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#ifndef STADIONOS_DECORATION_H
-#define STADIONOS_DECORATION_H
+#ifndef ONATU_SERVER_DECORATION_H
+#define ONATU_SERVER_DECORATION_H
 
 #include "compositor.h"
 
 void setup_decorations(struct OnatuCompositor *server);
 
-#endif //STADIONOS_DECORATION_H
+#endif //ONATU_SERVER_DECORATION_H

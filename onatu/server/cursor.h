@@ -12,8 +12,8 @@
  * the specific language governing rights and limitations under the License.
  */
 
-#ifndef STADIONOS_CURSOR_H
-#define STADIONOS_CURSOR_H
+#ifndef ONATU_SERVER_CURSOR_H
+#define ONATU_SERVER_CURSOR_H
 
 #include <time.h>
 #include <stdint.h>
@@ -33,4 +33,4 @@ void server_cursor_button(struct wl_listener *listener, void *data);
 void server_cursor_axis(struct wl_listener *listener, void *data);
 void server_cursor_frame(struct wl_listener *listener, void *data);
 
-#endif //STADIONOS_CURSOR_H
+#endif //ONATU_SERVER_CURSOR_H
