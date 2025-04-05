@@ -14,49 +14,47 @@
 
 #include "output.h"
 
+#include "output.h"
+
 void server_new_output(struct wl_listener *listener, void *data) {
-	struct OnatuCompositor *server = wl_container_of(listener, server, new_output);
-	struct wlr_output *wlr_output = data;
+    struct OnatuCompositor *server = wl_container_of(listener, server, new_output);
+    struct wlr_output *wlr_output = data;
 
-	wlr_output_init_render(wlr_output, server->allocator, server->renderer);
+    if (!wlr_output_init_render(wlr_output, server->allocator, server->renderer)) {
+        wlr_log(WLR_ERROR, "Failed to initialize output renderer");
+        return;
+    }
 
-	struct wlr_output_state state;
-	wlr_output_state_init(&state);
-	wlr_output_state_set_enabled(&state, true);
+    struct wlr_output_state state;
+    wlr_output_state_init(&state);
+    wlr_output_state_set_enabled(&state, true);
 
-	struct wlr_output_mode *mode = wlr_output_preferred_mode(wlr_output);
-	if (mode != NULL) {
-		wlr_output_state_set_mode(&state, mode);
-	}
+    struct wlr_output_mode *mode = wlr_output_preferred_mode(wlr_output);
+    if (mode) {
+        wlr_output_state_set_mode(&state, mode);
+    }
 
-	wlr_output_commit_state(wlr_output, &state);
-	wlr_output_state_finish(&state);
+    if (!wlr_output_commit_state(wlr_output, &state)) {
+        wlr_log(WLR_ERROR, "Failed to commit output state");
+    }
+    wlr_output_state_finish(&state);
 
-	struct Onatu_output *output = calloc(1, sizeof(*output));
-	output->wlr_output = wlr_output;
-	output->server = server;
+    struct wlr_output_layout_output *layout_output = 
+        wlr_output_layout_add_auto(server->output_layout, wlr_output);
+    
+    struct wlr_scene_output *scene_output = 
+        wlr_scene_output_create(server->scene, wlr_output);
+    
+    wlr_scene_output_layout_add_output(server->scene_layout, layout_output, scene_output);
 
-	output->frame.notify = output_frame;
-	wl_signal_add(&wlr_output->events.frame, &output->frame);
-
-	output->request_state.notify = output_request_state;
-	wl_signal_add(&wlr_output->events.request_state, &output->request_state);
-
-	output->destroy.notify = output_destroy;
-	wl_signal_add(&wlr_output->events.destroy, &output->destroy);
-
-	wl_list_insert(&server->outputs, &output->link);
-
-	struct wlr_output_layout_output *l_output = wlr_output_layout_add_auto(server->output_layout, wlr_output);
-	struct wlr_scene_output *scene_output = wlr_scene_output_create(server->scene, wlr_output);
-	wlr_scene_output_layout_add_output(server->scene_layout, l_output, scene_output);
-
-	if (!server->xdg_output_mgr) {
-		server->xdg_output_mgr = wlr_xdg_output_manager_v1_create(
-		    server->wl_display,
-		    server->output_layout
-		);
-	}
+    struct Onatu_output *output = calloc(1, sizeof(*output));
+    output->wlr_output = wlr_output;
+    output->server = server;
+    
+    wl_signal_add(&wlr_output->events.frame, &output->frame);
+    output->frame.notify = output_frame;
+    
+    wl_list_insert(&server->outputs, &output->link);
 }
 
 void output_destroy(struct wl_listener *listener, void *data) {

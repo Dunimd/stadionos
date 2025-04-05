@@ -23,7 +23,7 @@ CFLAGS += -std=c11 -Wall -Wextra -Wno-unused-parameter -g \
           -Wno-declaration-after-statement
 
 SRCS = compositor.c cursor.c init.c input.c output.c popup.c seat.c toplevel.c decoration.c
-TARGET = onatu
+TARGET = OnatuServer
 
 all: $(TARGET)
 

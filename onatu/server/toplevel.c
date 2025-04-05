@@ -16,37 +16,32 @@
 #include "toplevel.h"
 
 void focus_toplevel(struct Onatu_toplevel *toplevel) {
-	if (toplevel == NULL) {
-		return;
-	}
-	struct OnatuCompositor *server = toplevel->server;
-	struct wlr_seat *seat = server->seat;
-	struct wlr_surface *prev_surface = seat->keyboard_state.focused_surface;
-	struct wlr_surface *surface = toplevel->xdg_toplevel->base->surface;
-
-	if (prev_surface == surface) {
-		return;
-	}
-	if (prev_surface) {
-		struct wlr_xdg_toplevel *prev_toplevel = wlr_xdg_toplevel_try_from_wlr_surface(prev_surface);
-		if (prev_toplevel != NULL) {
-			wlr_xdg_toplevel_set_activated(prev_toplevel, false);
-		}
-	}
-	struct wlr_keyboard *keyboard = wlr_seat_get_keyboard(seat);
-    if (keyboard == NULL) {
-        return;
+    if (!toplevel) return;
+    
+    struct OnatuCompositor *server = toplevel->server;
+    struct wlr_surface *surface = toplevel->xdg_toplevel->base->surface;
+    
+    struct wlr_surface *prev_surface = server->seat->keyboard_state.focused_surface;
+    if (prev_surface && prev_surface != surface) {
+        struct wlr_xdg_toplevel *prev_toplevel = 
+            wlr_xdg_toplevel_try_from_wlr_surface(prev_surface);
+        if (prev_toplevel) {
+            wlr_xdg_toplevel_set_activated(prev_toplevel, false);
+        }
     }
-	
-	wlr_scene_node_raise_to_top(&toplevel->scene_tree->node);
-	wl_list_remove(&toplevel->link);
-	wl_list_insert(&server->toplevels, &toplevel->link);
-	
-	wlr_xdg_toplevel_set_activated(toplevel->xdg_toplevel, true);
-	
-	if (keyboard != NULL) {
-		wlr_seat_keyboard_notify_enter(seat, surface, keyboard->keycodes, keyboard->num_keycodes, &keyboard->modifiers);
-	}
+    
+    wlr_xdg_toplevel_set_activated(toplevel->xdg_toplevel, true);
+    
+    struct wlr_keyboard *keyboard = wlr_seat_get_keyboard(server->seat);
+    if (keyboard) {
+        wlr_seat_keyboard_notify_enter(
+            server->seat,
+            surface,
+            keyboard->keycodes,
+            keyboard->num_keycodes,
+            &keyboard->modifiers
+        );
+    }
 }
 
 void process_cursor_move(struct OnatuCompositor *server) {
