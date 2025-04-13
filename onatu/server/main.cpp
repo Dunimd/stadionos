@@ -12,77 +12,35 @@
  * the specific language governing rights and limitations under the License.
  */
 
+#include "compositor.h"
+#include "windowmanager.h"
 #include <QGuiApplication>
-#include <QtWaylandCompositor/QWaylandCompositor>
-#include <QtWaylandCompositor/QWaylandSurface>
-#include <QtWaylandCompositor/QWaylandClient>
-#include <QWindow>
-#include <QDebug>
 #include <QtQuick/QQuickView>
-#include <QtQml/QQmlEngine>
 #include <QtWaylandCompositor/QWaylandOutput>
-#include <QtWaylandCompositor/QWaylandOutputMode>
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char *argv[]) {
     QGuiApplication app(argc, argv);
-
     qputenv("QT_LOGGING_RULES", "qt.waylandcompositor.debug=true");
 
-    QWaylandCompositor compositor;
+    OnatuCompositor compositor;
+    if (!compositor.initialize()) return -1;
 
-    compositor.setSocketName("onatu-1");
-    if (compositor.socketName().isEmpty()) {
-        qCritical("Failed to set socket name. Another compositor may be running.");
-        return -1;
-    }
-    qDebug() << "Compositor socket name:" << compositor.socketName();
+    QQuickView qmlView;
 
-    compositor.create();
-    if (!compositor.isCreated()) {
-        qCritical("Failed to create compositor instance.");
-        return -1;
-    }
+    WindowManager windowManager(&qmlView, &compositor);
+    qmlView.rootContext()->setContextProperty("windowManager", &windowManager);
 
-    // 创建QQuickView的正确方式
-    QQuickView qmlView;  // 将View改为QQuickView
     qmlView.setSource(QUrl::fromLocalFile("Main.qml"));
-    qmlView.setResizeMode(QQuickView::SizeRootObjectToView);
-    qmlView.setTitle("Onatu Desktop");
     qmlView.show();
 
-    // 创建输出并设置模式
-    QWaylandOutput *output = new QWaylandOutput(&compositor);  // 直接创建QWaylandOutput实例
-    QWaylandOutputMode mode(qmlView.size(), 60000); // 60Hz 刷新率
+    QObject::connect(&compositor, &QWaylandCompositor::surfaceCreated,
+                     &windowManager, &WindowManager::addClientWindow);
+
+    QWaylandOutput *output = new QWaylandOutput(&compositor, &qmlView);
+    QWaylandOutputMode mode(qmlView.size(), 60000);
     output->addMode(mode);
     output->setCurrentMode(mode);
     output->setWindow(&qmlView);
 
-    // 保持窗口尺寸同步
-    auto updateOutputSize = [&](){
-        QWaylandOutputMode newMode(qmlView.size(), 60000);
-        output->addMode(newMode);
-        output->setCurrentMode(newMode);
-    };
-
-    QObject::connect(&qmlView, &QQuickView::widthChanged, updateOutputSize);
-    QObject::connect(&qmlView, &QQuickView::heightChanged, updateOutputSize);
-
-    QObject::connect(&compositor, &QWaylandCompositor::surfaceCreated,
-                     [](QWaylandSurface* surface) {
-                         if (!surface || !surface->client()) {
-                             qWarning() << "Received invalid surface or client";
-                             return;
-                         }
-
-                         qDebug() << "New client connected";
-                         qDebug() << "Client ID:" << surface->client();
-
-                         // 处理surface更新
-                         QObject::connect(surface, &QWaylandSurface::damaged,
-                                          [](){ qDebug() << "Surface content updated"; });
-                     });
-
-    qDebug() << "Compositor running successfully";
     return app.exec();
 }

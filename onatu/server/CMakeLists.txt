@@ -20,6 +20,8 @@ find_package(Qt6 REQUIRED COMPONENTS Gui WaylandCompositor Quick)
 
 qt_standard_project_setup(REQUIRES 6.9)
 qt_add_executable(OnatuServer
+    windowmanager.cpp
+    windowmanager.h
     compositor.cpp
     compositor.h
     main.cpp

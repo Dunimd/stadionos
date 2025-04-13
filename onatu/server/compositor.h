@@ -11,3 +11,25 @@
  * WITHOUT WARRANTY OF ANY KIND, either express or implied. See the License for
  * the specific language governing rights and limitations under the License.
  */
+
+#ifndef COMPOSITOR_H
+#define COMPOSITOR_H
+
+#include <QtWaylandCompositor/QWaylandCompositor>
+#include <QtWaylandCompositor/QWaylandXdgShell>
+#include <QtWaylandCompositor/QWaylandSeat>
+
+class OnatuCompositor : public QWaylandCompositor
+{
+    Q_OBJECT
+public:
+    explicit OnatuCompositor(QObject *parent = nullptr);
+    bool initialize();
+
+    QWaylandSeat *seat() const { return defaultSeat(); }
+
+private:
+    QWaylandXdgShell m_xdgShell;
+};
+
+#endif

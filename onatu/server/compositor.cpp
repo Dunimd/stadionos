@@ -11,3 +11,24 @@
  * WITHOUT WARRANTY OF ANY KIND, either express or implied. See the License for
  * the specific language governing rights and limitations under the License.
  */
+
+#include "compositor.h"
+#include <QDebug>
+
+OnatuCompositor::OnatuCompositor(QObject *parent)
+    : QWaylandCompositor(parent)
+    , m_xdgShell(this)
+{
+}
+
+bool OnatuCompositor::initialize()
+{
+    setSocketName("onatu-1");
+    create();
+    if (socketName().isEmpty()) {
+        qCritical("Failed to create compositor socket");
+        return false;
+    }
+    qDebug() << "Compositor initialized on socket:" << socketName();
+    return true;
+}
