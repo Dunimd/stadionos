@@ -34,10 +34,13 @@ public:
     explicit WindowManager(QQuickView *view, OnatuCompositor *compositor, QObject *parent = nullptr);
     void addClientWindow(QWaylandSurface *surface);
     int windowCount() const { return m_windows.count(); }
+    Q_INVOKABLE void createWindowDecoration(QWaylandQuickItem *clientItem);
+    Q_INVOKABLE void removeWindowDecoration(QWaylandQuickItem *clientItem);
 
 public slots:
     void raiseWindow(QWaylandQuickItem *window);
     void setFocusWindow(QWaylandQuickItem *window);
+    bool isValidFocusTarget(QWaylandQuickItem *window) const;
 
 private:
     QQuickView *m_view;
@@ -49,6 +52,7 @@ signals:
     void windowCountChanged(int count);
     void windowRaised(QWaylandQuickItem *window);
     void focusChanged(QWaylandQuickItem *window);
+    void decorationCreated(QWaylandQuickItem *clientItem);
 };
 
 #endif // WINDOWMANAGER_H

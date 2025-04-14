@@ -14,6 +14,7 @@
 
 #include "windowmanager.h"
 #include "compositor.h"
+#include <QTimer>
 #include <QQuickItem>
 #include <QtWaylandCompositor/QWaylandQuickItem>
 
@@ -43,8 +44,10 @@ void WindowManager::addClientWindow(QWaylandSurface *surface)
     clientItem->setTouchEventsEnabled(true);
     clientItem->setAcceptedMouseButtons(Qt::AllButtons);
 
-    connect(clientItem, &QWaylandQuickItem::surfaceChanged, [this, clientItem](){
-        if (clientItem->surface()) setFocusWindow(clientItem);
+    QTimer::singleShot(100, this, [this, clientItem]() {
+        if (clientItem && clientItem->surface()) {
+            createWindowDecoration(clientItem);
+        }
     });
 
     connect(surface, &QWaylandSurface::destinationSizeChanged, [=](){
@@ -56,6 +59,7 @@ void WindowManager::addClientWindow(QWaylandSurface *surface)
     m_windows.append(clientItem);
     emit windowCountChanged(m_windows.count());
 }
+
 
 void WindowManager::raiseWindow(QWaylandQuickItem *window)
 {
@@ -70,6 +74,11 @@ void WindowManager::setFocusWindow(QWaylandQuickItem *window)
 {
     if (!m_compositor || !m_compositor->seat()) {
         qWarning() << "Compositor or seat not initialized!";
+        return;
+    }
+
+    if (!isValidFocusTarget(window) && window != nullptr) {
+        qWarning() << "非法焦点目标:" << window;
         return;
     }
 
@@ -92,4 +101,51 @@ void WindowManager::setFocusWindow(QWaylandQuickItem *window)
     }
 
     emit focusChanged(window);
+}
+
+void WindowManager::createWindowDecoration(QWaylandQuickItem *clientItem)
+{
+    if (!clientItem || !m_view) return;
+
+    if (!m_view->engine()) {
+        qWarning() << "QML engine not ready!";
+        return;
+    }
+
+    QQmlComponent component(m_view->engine(), QUrl("qrc:/WindowDecoration.qml"));
+    if (component.status() == QQmlComponent::Error) {
+        qWarning() << "Component error:" << component.errorString();
+        return;
+    }
+
+    QObject *decorationObj = component.create();
+    QQuickItem *decoration = qobject_cast<QQuickItem*>(decorationObj);
+
+    if (decoration) {
+        decoration->setParentItem(clientItem);
+        decoration->setProperty("clientItem", QVariant::fromValue(clientItem));
+        decoration->setZ(1);
+        emit decorationCreated(clientItem);
+    } else {
+        qWarning() << "Failed to create window decoration";
+        delete decorationObj;
+    }
+}
+
+void WindowManager::removeWindowDecoration(QWaylandQuickItem *clientItem)
+{
+    if (!clientItem) return;
+
+    QQuickItem *decoration = clientItem->findChild<QQuickItem*>("windowDecoration");
+    if (decoration) {
+        decoration->deleteLater();
+    }
+}
+
+bool WindowManager::isValidFocusTarget(QWaylandQuickItem *window) const
+{
+    return window &&
+           window->surface() &&
+           window->surface()->client() &&
+           m_windows.contains(window);
 }

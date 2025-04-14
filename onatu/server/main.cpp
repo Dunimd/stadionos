@@ -14,11 +14,15 @@
 
 #include "compositor.h"
 #include "windowmanager.h"
+#include <QDir>
 #include <QGuiApplication>
 #include <QtQuick/QQuickView>
 #include <QtWaylandCompositor/QWaylandOutput>
 
 int main(int argc, char *argv[]) {
+    qDebug() << "Available resources:" << QDir(":/").entryList();
+    qDebug() << "QML files:" << QDir(":/qml").entryList();
+
     QGuiApplication app(argc, argv);
     qputenv("QT_LOGGING_RULES", "qt.waylandcompositor.debug=true");
 
@@ -30,7 +34,7 @@ int main(int argc, char *argv[]) {
     WindowManager windowManager(&qmlView, &compositor);
     qmlView.rootContext()->setContextProperty("windowManager", &windowManager);
 
-    qmlView.setSource(QUrl::fromLocalFile("Main.qml"));
+    qmlView.setSource(QUrl("qrc:/Main.qml"));
     qmlView.show();
 
     QObject::connect(&compositor, &QWaylandCompositor::surfaceCreated,

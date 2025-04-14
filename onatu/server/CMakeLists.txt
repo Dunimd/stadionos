@@ -15,22 +15,35 @@ cmake_minimum_required(VERSION 3.16)
 project(OnatuServer VERSION 0.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTORCC ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Gui WaylandCompositor Quick)
 
 qt_standard_project_setup(REQUIRES 6.9)
+
+set(QML_FILES
+    qml/Main.qml
+    qml/WindowDecoration.qml
+)
+
+set(RESOURCE_FILES
+    resources/resources.qrc
+)
+
 qt_add_executable(OnatuServer
     windowmanager.cpp
     windowmanager.h
     compositor.cpp
     compositor.h
     main.cpp
+    ${RESOURCE_FILES}
 )
 
 qt_add_qml_module(OnatuServer
     URI Onatu.Compositor
     VERSION 1.0
-    QML_FILES Main.qml
+    QML_FILES ${QML_FILES}
+    RESOURCES ${RESOURCE_FILES}
 )
 
 set_target_properties(OnatuServer PROPERTIES

@@ -24,8 +24,8 @@ Item {
         color: "#1E1E2E"
         Text {
             anchors.centerIn: parent
-            text: qsTr("🚀 Onatu 桌面环境已启动\n") +
-                  qsTr("窗口数: ") + windowManager.windowCount
+            text: qsTr("🚀 Onatu Desktop Environment Started\n") +
+                  qsTr("Window Count: ") + windowManager.windowCount
             color: "white"
             font.pixelSize: 28
             horizontalAlignment: Text.AlignHCenter
@@ -41,6 +41,19 @@ Item {
 
     MouseArea {
         anchors.fill: parent
-        onClicked: windowManager.setFocusWindow(null)
+        acceptedButtons: Qt.AllButtons
+        propagateComposedEvents: true
+
+        onClicked: (mouse) => {
+            let item = clientWindows.childAt(mouse.x, mouse.y)
+            if (!item) {
+                windowManager.setFocusWindow(null)
+            }
+            mouse.accepted = false
+        }
+
+        onPositionChanged: (mouse) => {
+            mouse.accepted = false
+        }
     }
 }
