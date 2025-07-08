@@ -1,7 +1,0 @@
-<!DOCTYPE RCC>
-<RCC version="1.0">
-    <qresource prefix="/">
-        <file alias="Main.qml">../qml/Main.qml</file>
-        <file alias="WindowDecoration.qml">../qml/WindowDecoration.qml</file>
-    </qresource>
-</RCC>
