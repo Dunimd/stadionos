@@ -36,15 +36,31 @@
 #include <wlr/render/wlr_renderer.h>
 #include <wlr/types/wlr_xdg_shell.h>
 #include <wlr/types/wlr_compositor.h>
+#include <wlr/types/wlr_viewporter.h>
 #include <wlr/types/wlr_data_device.h>
 #include <wlr/types/wlr_input_device.h>
 #include <wlr/types/wlr_output_layout.h>
 #include <wlr/types/wlr_subcompositor.h>
+#include <wlr/types/wlr_text_input_v3.h>
+#include <wlr/types/wlr_xdg_foreign_v2.h>
 #include <wlr/types/wlr_layer_shell_v1.h>
+#include <wlr/types/wlr_input_method_v2.h>
 #include <wlr/types/wlr_xcursor_manager.h>
+#include <wlr/types/wlr_idle_inhibit_v1.h>
+#include <wlr/types/wlr_export_dmabuf_v1.h>
+#include <wlr/types/wlr_presentation_time.h>
+#include <wlr/types/wlr_xdg_decoration_v1.h>
+#include <wlr/types/wlr_xdg_activation_v1.h>
 #include <wlr/types/wlr_relative_pointer_v1.h>
+#include <wlr/types/wlr_virtual_keyboard_v1.h>
+#include <wlr/types/wlr_fractional_scale_v1.h>
+#include <wlr/types/wlr_pointer_gestures_v1.h>
 #include <wlr/types/wlr_output_management_v1.h>
+#include <wlr/types/wlr_xdg_foreign_registry.h>
+#include <wlr/types/wlr_primary_selection_v1.h>
+#include <wlr/types/wlr_single_pixel_buffer_v1.h>
 #include <wlr/types/wlr_pointer_constraints_v1.h>
+#include <wlr/types/wlr_keyboard_shortcuts_inhibit_v1.h>
 #include <wlr/types/wlr_foreign_toplevel_management_v1.h>
 
 /* For brevity's sake, struct members are annotated where they are used. */
@@ -52,6 +68,12 @@ enum onatu_cursor_mode {
 	ONATU_CURSOR_MOVE,
 	ONATU_CURSOR_RESIZE,
 	ONATU_CURSOR_PASSTHROUGH,
+};
+
+struct onatu_inhibitor {
+    struct wl_list link;
+    struct wlr_idle_inhibitor_v1 *wlr_inhibitor;
+    struct wl_listener destroy;
 };
 
 struct onatu_server {
@@ -65,7 +87,28 @@ struct onatu_server {
 	struct wl_list toplevels;
 	struct wlr_xdg_shell *xdg_shell;
 	struct wl_listener new_xdg_popup;
+	struct wl_listener new_text_input;
+	struct wlr_viewporter *viewporter;
 	struct wl_listener new_xdg_toplevel;
+	struct wl_listener new_input_method;
+	struct wl_listener new_export_dmabuf;
+	struct wl_listener new_xdg_decoration;
+	struct wl_listener new_virtual_keyboard;
+	struct wlr_xdg_foreign_v2 *xdg_foreign_v2;
+	struct wlr_presentation *presentation_time;
+	struct wlr_xdg_activation_v1 *xdg_activation;
+	struct wlr_text_input_manager_v3 *text_input_mgr;
+	struct wlr_idle_inhibit_manager_v1 *idle_inhibit_mgr;
+	struct wlr_input_method_manager_v2 *input_method_mgr;
+	struct wlr_pointer_gestures_v1 *pointer_gestures_mgr;
+	struct wlr_xdg_foreign_registry *xdg_foreign_registry;
+	struct wlr_export_dmabuf_manager_v1 *export_dmabuf_mgr;
+	struct wlr_xdg_decoration_manager_v1 *xdg_decoration_mgr;
+	struct wlr_virtual_keyboard_manager_v1 *virtual_keyboard_mgr;
+	struct wlr_fractional_scale_manager_v1 *fractional_scale_mgr;
+	struct wlr_single_pixel_buffer_manager_v1 *single_pixel_buffer_mgr;
+	struct wlr_primary_selection_v1_device_manager *primary_selection_mgr;
+	struct wlr_keyboard_shortcuts_inhibit_manager_v1 *keyboard_shortcuts_inhibit_mgr;
 
 	struct wlr_cursor *cursor;
 	struct wl_listener cursor_axis;
@@ -90,13 +133,25 @@ struct onatu_server {
 	struct wl_listener new_output;
 	struct wlr_output_layout *output_layout;
 
-	struct wlr_layer_shell_v1 *layer_shell;
 	struct wl_listener new_layer_surface;
+	struct wlr_layer_shell_v1 *layer_shell;
 
+	struct wlr_output_manager_v1 *output_manager_v1;
 	struct wlr_pointer_constraints_v1 *pointer_constraints;
 	struct wlr_relative_pointer_manager_v1 *relative_pointer_manager;
 	struct wlr_foreign_toplevel_manager_v1 *foreign_toplevel_manager;
-	struct wlr_output_manager_v1 *output_manager_v1;
+	struct wl_list inhibitors;
+	struct wl_listener new_inhibitor;
+
+	struct wl_listener pointer_swipe_begin;
+	struct wl_listener pointer_swipe_update;
+	struct wl_listener pointer_swipe_end;
+	struct wl_listener pointer_pinch_begin;
+	struct wl_listener pointer_pinch_update;
+	struct wl_listener pointer_pinch_end;
+
+	struct wlr_text_input_v3 *active_text_input;
+	struct wlr_input_method_v2 *active_input_method;
 };
 
 struct onatu_output {
@@ -115,19 +170,26 @@ struct onatu_toplevel {
 	struct wl_listener commit;
 	struct wl_listener destroy;
 	struct onatu_server *server;
+	struct wlr_box saved_geometry;
 	struct wl_listener request_move;
 	struct wl_listener request_resize;
-	struct wlr_scene_tree *scene_tree;
 	struct wl_listener request_maximize;
 	struct wl_listener request_fullscreen;
+	struct wl_listener request_minimize;
+	struct wl_listener ack_configure;
+
+	int configured_width;
+	int configured_height;
+	uint32_t last_configure_serial;
+
+	struct wlr_scene_tree *scene_tree;
 	struct wlr_xdg_toplevel *xdg_toplevel;
-	struct wlr_box saved_geometry;
-	int saved_scene_x, saved_scene_y;
+	struct wlr_foreign_toplevel_handle_v1 *foreign_toplevel_handle;
+
+	int minimized;
 	int is_maximized;
 	int is_fullscreen;
-	int minimized;
-	struct wl_listener request_minimize;
-	struct wlr_foreign_toplevel_handle_v1 *foreign_toplevel_handle;
+	int saved_scene_x, saved_scene_y;
 };
 
 struct onatu_popup {
@@ -180,6 +242,7 @@ void seat_request_set_selection(struct wl_listener *listener, void *data);
 void server_cursor_motion_absolute(struct wl_listener *listener, void *data);
 void server_new_pointer(struct onatu_server *server, struct wlr_input_device *device);
 void server_new_keyboard(struct onatu_server *server, struct wlr_input_device *device);
+void server_new_inhibitor(struct wl_listener *listener, void *data);
 
 /* Toplevel functions */
 void xdg_toplevel_map(struct wl_listener *listener, void *data);
@@ -198,6 +261,18 @@ void server_new_xdg_popup(struct wl_listener *listener, void *data);
 void xdg_popup_destroy_handler(struct wl_listener *listener, void *data);
 
 /* Layer Surface functions */
+void server_new_text_input(struct wl_listener *listener, void *data);
+void server_new_input_method(struct wl_listener *listener, void *data);
 void server_new_layer_surface(struct wl_listener *listener, void *data);
+void server_new_export_dmabuf(struct wl_listener *listener, void *data);
+void server_new_xdg_decoration(struct wl_listener *listener, void *data);
+void server_new_virtual_keyboard(struct wl_listener *listener, void *data);
+
+void server_new_pointer_swipe_end(struct wl_listener *listener, void *data);
+void server_new_pointer_pinch_end(struct wl_listener *listener, void *data);
+void server_new_pointer_pinch_begin(struct wl_listener *listener, void *data);
+void server_new_pointer_swipe_begin(struct wl_listener *listener, void *data);
+void server_new_pointer_swipe_update(struct wl_listener *listener, void *data);
+void server_new_pointer_pinch_update(struct wl_listener *listener, void *data);
 
 #endif // ONATU_SERVER_H

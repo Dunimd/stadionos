@@ -13,6 +13,48 @@
  */
 
 #include "server.h"
+#include <string.h>
+
+struct output_layout_config {
+    char name[64];
+    int x, y;
+    int width, height;
+    int refresh;
+};
+
+// Example: static configuration, can be loaded from file in real usage
+static struct output_layout_config g_output_layouts[] = {
+    {"HDMI-A-1", 0, 0, 1920, 1080, 60},
+    {"DP-1", 1920, 0, 1920, 1080, 60},
+};
+static int g_output_layout_count = 2;
+
+static struct output_layout_config *find_output_layout(const char *name) {
+    for (int i = 0; i < g_output_layout_count; ++i) {
+        if (strcmp(g_output_layouts[i].name, name) == 0) {
+            return &g_output_layouts[i];
+        }
+    }
+    return NULL;
+}
+
+bool set_output_mode(struct wlr_output *wlr_output, int width, int height, int refresh) {
+    struct wlr_output_mode *best = NULL;
+    wl_list_for_each(best, &wlr_output->modes, link) {
+        if (best->width == width && best->height == height &&
+            (refresh == 0 || best->refresh == refresh * 1000)) {
+            break;
+        }
+    }
+    if (!best) return false;
+    struct wlr_output_state state;
+    wlr_output_state_init(&state);
+    wlr_output_state_set_enabled(&state, true);
+    wlr_output_state_set_mode(&state, best);
+    bool ok = wlr_output_commit_state(wlr_output, &state);
+    wlr_output_state_finish(&state);
+    return ok;
+}
 
 void output_frame(struct wl_listener *listener, void *data) {
 	/* This function is called every time an output is ready to display a frame,
@@ -82,65 +124,66 @@ void output_destroy(struct wl_listener *listener, void *data) {
 }
 
 void server_new_output(struct wl_listener *listener, void *data) {
-	/* This event is raised by the backend when a new output (aka a display or
-	 * monitor) becomes available. */
-	struct onatu_server *server =
-		wl_container_of(listener, server, new_output);
-	struct wlr_output *wlr_output = data;
+    struct onatu_server *server = wl_container_of(listener, server, new_output);
+    struct wlr_output *wlr_output = data;
 
-	/* Configures the output created by the backend to use our allocator
-	 * and our renderer. Must be done once, before commiting the output */
-	wlr_output_init_render(wlr_output, server->allocator, server->renderer);
+    wlr_log(WLR_INFO, "[output] New output: %s, make: %s, model: %s, phys: %dx%dmm", wlr_output->name, wlr_output->make, wlr_output->model, wlr_output->phys_width, wlr_output->phys_height);
 
-	/* The output may be disabled, switch it on. */
-	struct wlr_output_state state;
-	wlr_output_state_init(&state);
-	wlr_output_state_set_enabled(&state, true);
+    wlr_output_init_render(wlr_output, server->allocator, server->renderer);
 
-	/* Some backends don't have modes. DRM+KMS does, and we need to set a mode
-	 * before we can use the output. The mode is a tuple of (width, height,
-	 * refresh rate), and each monitor supports only a specific set of modes. We
-	 * just pick the monitor's preferred mode, a more sophisticated compositor
-	 * would let the user configure it. */
-	struct wlr_output_mode *mode = wlr_output_preferred_mode(wlr_output);
-	if (mode != NULL) {
-		wlr_output_state_set_mode(&state, mode);
-	}
+    struct wlr_output_state state;
+    wlr_output_state_init(&state);
+    wlr_output_state_set_enabled(&state, true);
 
-	/* Atomically applies the new output state. */
-	wlr_output_commit_state(wlr_output, &state);
-	wlr_output_state_finish(&state);
+    struct output_layout_config *layout = find_output_layout(wlr_output->name);
+    struct wlr_output_mode *mode = NULL;
+    if (layout) {
+        wl_list_for_each(mode, &wlr_output->modes, link) {
+            if (mode->width == layout->width && mode->height == layout->height &&
+                (layout->refresh == 0 || mode->refresh == layout->refresh * 1000)) {
+                break;
+            }
+        }
+        if (mode) {
+            wlr_output_state_set_mode(&state, mode);
+        }
+    } else {
+        mode = wlr_output_preferred_mode(wlr_output);
+        if (mode) {
+            wlr_output_state_set_mode(&state, mode);
+        }
+    }
 
-	/* Allocates and configures our state for this output */
-	struct onatu_output *output = calloc(1, sizeof(*output));
-	output->wlr_output = wlr_output;
-	output->server = server;
+    wlr_output_commit_state(wlr_output, &state);
+    wlr_output_state_finish(&state);
 
-	/* Sets up a listener for the frame event. */
-	output->frame.notify = output_frame;
-	wl_signal_add(&wlr_output->events.frame, &output->frame);
+    struct onatu_output *output = calloc(1, sizeof(*output));
+    output->wlr_output = wlr_output;
+    output->server = server;
 
-	/* Sets up a listener for the state request event. */
-	output->request_state.notify = output_request_state;
-	wl_signal_add(&wlr_output->events.request_state, &output->request_state);
+    output->frame.notify = output_frame;
+    wl_signal_add(&wlr_output->events.frame, &output->frame);
+    output->request_state.notify = output_request_state;
+    wl_signal_add(&wlr_output->events.request_state, &output->request_state);
+    output->destroy.notify = output_destroy;
+    wl_signal_add(&wlr_output->events.destroy, &output->destroy);
 
-	/* Sets up a listener for the destroy event. */
-	output->destroy.notify = output_destroy;
-	wl_signal_add(&wlr_output->events.destroy, &output->destroy);
+    wl_list_insert(&server->outputs, &output->link);
 
-	wl_list_insert(&server->outputs, &output->link);
+    struct wlr_output_layout_output *l_output = wlr_output_layout_add(server->output_layout, wlr_output, layout ? layout->x : 0, layout ? layout->y : 0);
+    struct wlr_scene_output *scene_output = wlr_scene_output_create(server->scene, wlr_output);
+    wlr_scene_output_layout_add_output(server->scene_layout, l_output, scene_output);
 
-	/* Adds this to the output layout. The add_auto function arranges outputs
-	 * from left-to-right in the order they appear. A more sophisticated
-	 * compositor would let the user configure the arrangement of outputs in the
-	 * layout.
-	 *
-	 * The output layout utility automatically adds a wl_output global to the
-	 * display, which Wayland clients can see to find out information about the
-	 * output (such as DPI, scale factor, manufacturer, etc).
-	 */
-	struct wlr_output_layout_output *l_output = wlr_output_layout_add_auto(server->output_layout,
-		wlr_output);
-	struct wlr_scene_output *scene_output = wlr_scene_output_create(server->scene, wlr_output);
-	wlr_scene_output_layout_add_output(server->scene_layout, l_output, scene_output);
+    wlr_log(WLR_INFO, "[output] Output %s added at (%d,%d), mode: %dx%d@%dHz", wlr_output->name, layout ? layout->x : 0, layout ? layout->y : 0, mode ? mode->width : 0, mode ? mode->height : 0, mode ? mode->refresh/1000 : 0);
+}
+
+bool set_named_output_mode(const char *name, int width, int height, int refresh) {
+    struct onatu_output *output;
+    struct onatu_server *server = NULL;
+    wl_list_for_each(output, &server->outputs, link) {
+        if (strcmp(output->wlr_output->name, name) == 0) {
+            return set_output_mode(output->wlr_output, width, height, refresh);
+        }
+    }
+    return false;
 } 

@@ -116,27 +116,65 @@ void server_new_keyboard(struct onatu_server *server,
 
 void server_new_pointer(struct onatu_server *server,
 		struct wlr_input_device *device) {
+	wlr_log(WLR_INFO, "server_new_pointer called, device=%p", device);
+	
+	if (!server) {
+		wlr_log(WLR_ERROR, "server_new_pointer: server is NULL!");
+		return;
+	}
+	if (!server->cursor) {
+		wlr_log(WLR_ERROR, "server_new_pointer: server->cursor is NULL! cursor not initialized properly.");
+		return;
+	}
+	if (!device) {
+		wlr_log(WLR_ERROR, "server_new_pointer: device is NULL!");
+		return;
+	}
+	
+	wlr_log(WLR_INFO, "server_new_pointer: attaching device to cursor");
 	/* We don't do anything special with pointers. All of our pointer handling
 	 * is proxied through wlr_cursor. On another compositor, you might take this
 	 * opportunity to do libinput configuration on the device to set
 	 * acceleration, etc. */
 	wlr_cursor_attach_input_device(server->cursor, device);
+	wlr_log(WLR_INFO, "server_new_pointer: device attached successfully");
 }
 
 void server_new_input(struct wl_listener *listener, void *data) {
-	/* This event is raised by the backend when a new input device becomes
-	 * available. */
+	wlr_log(WLR_INFO, "server_new_input called, data=%p", data);
+	
+	if (!listener || !data) {
+		wlr_log(WLR_ERROR, "server_new_input: invalid parameters!");
+		return;
+	}
+	
 	struct onatu_server *server =
 		wl_container_of(listener, server, new_input);
+	if (!server) {
+		wlr_log(WLR_ERROR, "server_new_input: server is NULL!");
+		return;
+	}
+	
 	struct wlr_input_device *device = data;
+	if (!device) {
+		wlr_log(WLR_ERROR, "server_new_input: device is NULL!");
+		return;
+	}
+	
+	wlr_log(WLR_INFO, "server_new_input: processing device type=%d", device->type);
+	/* This event is raised by the backend when a new input device becomes
+	 * available. */
 	switch (device->type) {
 	case WLR_INPUT_DEVICE_KEYBOARD:
+		wlr_log(WLR_INFO, "server_new_input: creating keyboard");
 		server_new_keyboard(server, device);
 		break;
 	case WLR_INPUT_DEVICE_POINTER:
+		wlr_log(WLR_INFO, "server_new_input: creating pointer");
 		server_new_pointer(server, device);
 		break;
 	default:
+		wlr_log(WLR_INFO, "server_new_input: unknown device type, ignoring");
 		break;
 	}
 	/* We need to let the wlr_seat know what our capabilities are, which is
@@ -147,9 +185,11 @@ void server_new_input(struct wl_listener *listener, void *data) {
 		caps |= WL_SEAT_CAPABILITY_KEYBOARD;
 	}
 	wlr_seat_set_capabilities(server->seat, caps);
+	wlr_log(WLR_INFO, "server_new_input: set seat capabilities=%d", caps);
 }
 
 void seat_request_cursor(struct wl_listener *listener, void *data) {
+	wlr_log(WLR_INFO, "seat_request_cursor called, data=%p", data);
 	struct onatu_server *server = wl_container_of(
 			listener, server, request_cursor);
 	/* This event is raised by the seat when a client provides a cursor image */
@@ -180,6 +220,7 @@ void seat_request_set_selection(struct wl_listener *listener, void *data) {
 }
 
 void server_cursor_motion(struct wl_listener *listener, void *data) {
+	wlr_log(WLR_INFO, "server_cursor_motion called, data=%p", data);
 	/* This event is forwarded by the cursor when a pointer emits a _relative_
 	 * pointer motion event (i.e. a delta) */
 	struct onatu_server *server =
@@ -212,6 +253,7 @@ void server_cursor_motion_absolute(
 }
 
 void server_cursor_button(struct wl_listener *listener, void *data) {
+	wlr_log(WLR_INFO, "server_cursor_button called, data=%p", data);
 	/* This event is forwarded by the cursor when a pointer emits a button
 	 * event. */
 	struct onatu_server *server =
@@ -234,6 +276,7 @@ void server_cursor_button(struct wl_listener *listener, void *data) {
 }
 
 void server_cursor_axis(struct wl_listener *listener, void *data) {
+	wlr_log(WLR_INFO, "server_cursor_axis called, data=%p", data);
 	/* This event is forwarded by the cursor when a pointer emits an axis event,
 	 * for example when you move the scroll wheel. */
 	struct onatu_server *server =

@@ -16,6 +16,7 @@
 #include <wlr/types/wlr_scene.h>
 #include <wlr/types/wlr_output_layout.h>
 #include <wlr/types/wlr_foreign_toplevel_management_v1.h>
+#include <wlr/types/wlr_xdg_shell.h>
 
 void xdg_toplevel_map(struct wl_listener *listener, void *data) {
 	/* Called when the surface is mapped, or ready to display on-screen. */
@@ -62,6 +63,7 @@ void xdg_toplevel_destroy_handler(struct wl_listener *listener, void *data) {
 	wl_list_remove(&toplevel->request_resize.link);
 	wl_list_remove(&toplevel->request_maximize.link);
 	wl_list_remove(&toplevel->request_fullscreen.link);
+	wl_list_remove(&toplevel->ack_configure.link);
 
 	if (toplevel->foreign_toplevel_handle) {
 		wlr_foreign_toplevel_handle_v1_destroy(toplevel->foreign_toplevel_handle);
@@ -161,6 +163,12 @@ static void xdg_toplevel_request_minimize(struct wl_listener *listener, void *da
 	wlr_foreign_toplevel_handle_v1_set_minimized(toplevel->foreign_toplevel_handle, toplevel->minimized);
 }
 
+void xdg_toplevel_ack_configure(struct wl_listener *listener, void *data) {
+    struct onatu_toplevel *toplevel = wl_container_of(listener, toplevel, ack_configure);
+    uint32_t serial = *(uint32_t *)data;
+    toplevel->last_configure_serial = serial;
+}
+
 void server_new_xdg_toplevel(struct wl_listener *listener, void *data) {
 	/* This event is raised when a client creates a new toplevel (application window). */
 	struct onatu_server *server = wl_container_of(listener, server, new_xdg_toplevel);
@@ -197,6 +205,9 @@ void server_new_xdg_toplevel(struct wl_listener *listener, void *data) {
 	wl_signal_add(&xdg_toplevel->events.request_fullscreen, &toplevel->request_fullscreen);
 	toplevel->request_minimize.notify = xdg_toplevel_request_minimize;
 	wl_signal_add(&xdg_toplevel->events.request_minimize, &toplevel->request_minimize);
+
+	toplevel->ack_configure.notify = xdg_toplevel_ack_configure;
+	wl_signal_add(&xdg_toplevel->base->events.ack_configure, &toplevel->ack_configure);
 
 	// Create foreign_toplevel_handle
 	toplevel->foreign_toplevel_handle = wlr_foreign_toplevel_handle_v1_create(server->foreign_toplevel_manager);

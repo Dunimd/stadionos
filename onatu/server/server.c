@@ -13,6 +13,8 @@
  */
 
 #include "server.h"
+#include <wlr/types/wlr_text_input_v3.h>
+#include <wlr/types/wlr_input_method_v2.h>
 
 void focus_toplevel(struct onatu_toplevel *toplevel, struct wlr_surface *surface) {
 	/* Note: this function only deals with keyboard focus. */
@@ -281,9 +283,17 @@ void server_new_layer_surface(struct wl_listener *listener, void *data) {
 }
 
 int server_init(struct onatu_server *server) {
+	wlr_log(WLR_INFO, "server_init: starting initialization");
+	
 	/* The Wayland display is managed by libwayland. It handles accepting
 	 * clients from the Unix socket, manging Wayland globals, and so on. */
 	server->wl_display = wl_display_create();
+	if (!server->wl_display) {
+		wlr_log(WLR_ERROR, "server_init: failed to create wl_display");
+		return 1;
+	}
+	wlr_log(WLR_INFO, "server_init: wl_display created successfully");
+	
 	/* The backend is a wlroots feature which abstracts the underlying input and
 	 * output hardware. The autocreate option will choose the most suitable
 	 * backend based on the current environment, such as opening an X11 window
@@ -293,6 +303,7 @@ int server_init(struct onatu_server *server) {
 		wlr_log(WLR_ERROR, "failed to create wlr_backend");
 		return 1;
 	}
+	wlr_log(WLR_INFO, "server_init: backend created successfully");
 
 	/* Autocreates a renderer, either Pixman, GLES2 or Vulkan for us. The user
 	 * can also specify a renderer using the WLR_RENDERER env var.
@@ -303,6 +314,7 @@ int server_init(struct onatu_server *server) {
 		wlr_log(WLR_ERROR, "failed to create wlr_renderer");
 		return 1;
 	}
+	wlr_log(WLR_INFO, "server_init: renderer created successfully");
 
 	wlr_renderer_init_wl_display(server->renderer, server->wl_display);
 
@@ -316,6 +328,7 @@ int server_init(struct onatu_server *server) {
 		wlr_log(WLR_ERROR, "failed to create wlr_allocator");
 		return 1;
 	}
+	wlr_log(WLR_INFO, "server_init: allocator created successfully");
 
 	/* This creates some hands-off wlroots interfaces. The compositor is
 	 * necessary for clients to allocate surfaces, the subcompositor allows to
@@ -327,16 +340,23 @@ int server_init(struct onatu_server *server) {
 	wlr_compositor_create(server->wl_display, 5, server->renderer);
 	wlr_subcompositor_create(server->wl_display);
 	wlr_data_device_manager_create(server->wl_display);
+	wlr_log(WLR_INFO, "server_init: compositor interfaces created successfully");
 
 	/* Creates an output layout, which a wlroots utility for working with an
 	 * arrangement of screens in a physical layout. */
 	server->output_layout = wlr_output_layout_create(server->wl_display);
+	if (!server->output_layout) {
+		wlr_log(WLR_ERROR, "server_init: failed to create output_layout");
+		return 1;
+	}
+	wlr_log(WLR_INFO, "server_init: output_layout created successfully");
 
 	/* Configure a listener to be notified when new outputs are available on the
 	 * backend. */
 	wl_list_init(&server->outputs);
 	server->new_output.notify = server_new_output;
 	wl_signal_add(&server->backend->events.new_output, &server->new_output);
+	wlr_log(WLR_INFO, "server_init: output listener configured");
 
 	/* Create a scene graph. This is a wlroots abstraction that handles all
 	 * rendering and damage tracking. All the compositor author needs to do
@@ -345,7 +365,12 @@ int server_init(struct onatu_server *server) {
 	 * necessary.
 	 */
 	server->scene = wlr_scene_create();
+	if (!server->scene) {
+		wlr_log(WLR_ERROR, "server_init: failed to create scene");
+		return 1;
+	}
 	server->scene_layout = wlr_scene_attach_output_layout(server->scene, server->output_layout);
+	wlr_log(WLR_INFO, "server_init: scene created successfully");
 
 	/* Set up xdg-shell version 3. The xdg-shell is a Wayland protocol which is
 	 * used for application windows. For more detail on shells, refer to
@@ -353,23 +378,38 @@ int server_init(struct onatu_server *server) {
 	 */
 	wl_list_init(&server->toplevels);
 	server->xdg_shell = wlr_xdg_shell_create(server->wl_display, 3);
+	if (!server->xdg_shell) {
+		wlr_log(WLR_ERROR, "server_init: failed to create xdg_shell");
+		return 1;
+	}
 	server->new_xdg_toplevel.notify = server_new_xdg_toplevel;
 	wl_signal_add(&server->xdg_shell->events.new_toplevel, &server->new_xdg_toplevel);
 	server->new_xdg_popup.notify = server_new_xdg_popup;
 	wl_signal_add(&server->xdg_shell->events.new_popup, &server->new_xdg_popup);
+	wlr_log(WLR_INFO, "server_init: xdg_shell created successfully");
 
 	/*
 	 * Creates a cursor, which is a wlroots utility for tracking the cursor
 	 * image shown on screen.
 	 */
 	server->cursor = wlr_cursor_create();
+	if (!server->cursor) {
+		wlr_log(WLR_ERROR, "server_init: failed to create cursor");
+		return 1;
+	}
 	wlr_cursor_attach_output_layout(server->cursor, server->output_layout);
+	wlr_log(WLR_INFO, "server_init: cursor created successfully");
 
 	/* Creates an xcursor manager, another wlroots utility which loads up
 	 * Xcursor themes to source cursor images from and makes sure that cursor
 	 * images are available at all scale factors on the screen (necessary for
 	 * HiDPI support). */
 	server->cursor_mgr = wlr_xcursor_manager_create(NULL, 24);
+	if (!server->cursor_mgr) {
+		wlr_log(WLR_ERROR, "server_init: failed to create cursor_mgr");
+		return 1;
+	}
+	wlr_log(WLR_INFO, "server_init: cursor_mgr created successfully");
 
 	/*
 	 * wlr_cursor *only* displays an image on screen. It does not move around
@@ -393,6 +433,7 @@ int server_init(struct onatu_server *server) {
 	wl_signal_add(&server->cursor->events.axis, &server->cursor_axis);
 	server->cursor_frame.notify = server_cursor_frame;
 	wl_signal_add(&server->cursor->events.frame, &server->cursor_frame);
+	wlr_log(WLR_INFO, "server_init: cursor event listeners configured");
 
 	/*
 	 * Configures a seat, which is a single "seat" at which a user sits and
@@ -404,12 +445,17 @@ int server_init(struct onatu_server *server) {
 	server->new_input.notify = server_new_input;
 	wl_signal_add(&server->backend->events.new_input, &server->new_input);
 	server->seat = wlr_seat_create(server->wl_display, "seat0");
+	if (!server->seat) {
+		wlr_log(WLR_ERROR, "server_init: failed to create seat");
+		return 1;
+	}
 	server->request_cursor.notify = seat_request_cursor;
 	wl_signal_add(&server->seat->events.request_set_cursor,
 			&server->request_cursor);
 	server->request_set_selection.notify = seat_request_set_selection;
 	wl_signal_add(&server->seat->events.request_set_selection,
 			&server->request_set_selection);
+	wlr_log(WLR_INFO, "server_init: seat created and configured successfully");
 
 	/* Add a Unix socket to the Wayland display. */
 	const char *socket = wl_display_add_socket_auto(server->wl_display);
@@ -417,6 +463,7 @@ int server_init(struct onatu_server *server) {
 		wlr_backend_destroy(server->backend);
 		return 1;
 	}
+	wlr_log(WLR_INFO, "server_init: wayland socket created: %s", socket);
 
 	/* Start the backend. This will enumerate outputs and inputs, become the DRM
 	 * master, etc */
@@ -425,23 +472,208 @@ int server_init(struct onatu_server *server) {
 		wl_display_destroy(server->wl_display);
 		return 1;
 	}
+	wlr_log(WLR_INFO, "server_init: backend started successfully");
 
 	/* Register the layer-shell protocol */
 	server->layer_shell = wlr_layer_shell_v1_create(server->wl_display, 3);
 	server->new_layer_surface.notify = server_new_layer_surface;
 	wl_signal_add(&server->layer_shell->events.new_surface, &server->new_layer_surface);
+	wlr_log(WLR_INFO, "server_init: layer_shell created successfully");
 
 	// Register pointer-constraints/relative-pointer protocols
 	server->pointer_constraints = wlr_pointer_constraints_v1_create(server->wl_display);
 	server->relative_pointer_manager = wlr_relative_pointer_manager_v1_create(server->wl_display);
+	wlr_log(WLR_INFO, "server_init: pointer protocols created successfully");
 
 	// Create foreign-toplevel-management protocol object
 	server->foreign_toplevel_manager = wlr_foreign_toplevel_manager_v1_create(server->wl_display);
+	wlr_log(WLR_INFO, "server_init: foreign_toplevel_manager created successfully");
 
 	// Create output-management protocol object
 	server->output_manager_v1 = wlr_output_manager_v1_create(server->wl_display);
+	wlr_log(WLR_INFO, "server_init: output_manager_v1 created successfully");
 
+	server->xdg_decoration_mgr = wlr_xdg_decoration_manager_v1_create(server->wl_display);
+
+	server->new_xdg_decoration.notify = server_new_xdg_decoration;
+	wl_signal_add(&server->xdg_decoration_mgr->events.new_toplevel_decoration, &server->new_xdg_decoration);
+	wlr_log(WLR_INFO, "server_init: xdg_decoration_mgr created successfully");
+
+	server->text_input_mgr = wlr_text_input_manager_v3_create(server->wl_display);
+
+	server->new_text_input.notify = server_new_text_input;
+	wl_signal_add(&server->text_input_mgr->events.text_input, &server->new_text_input);
+	wlr_log(WLR_INFO, "server_init: text_input_mgr created successfully");
+
+	server->input_method_mgr = wlr_input_method_manager_v2_create(server->wl_display);
+
+	server->new_input_method.notify = server_new_input_method;
+	wl_signal_add(&server->input_method_mgr->events.input_method, &server->new_input_method);
+	wlr_log(WLR_INFO, "server_init: input_method_mgr created successfully");
+
+	server->virtual_keyboard_mgr = wlr_virtual_keyboard_manager_v1_create(server->wl_display);
+
+	server->new_virtual_keyboard.notify = server_new_virtual_keyboard;
+	wl_signal_add(&server->virtual_keyboard_mgr->events.new_virtual_keyboard, &server->new_virtual_keyboard);
+	wlr_log(WLR_INFO, "server_init: virtual_keyboard_mgr created successfully");
+
+	server->xdg_activation = wlr_xdg_activation_v1_create(server->wl_display);
+	wlr_log(WLR_INFO, "server_init: xdg_activation created successfully");
+
+	server->export_dmabuf_mgr = wlr_export_dmabuf_manager_v1_create(server->wl_display);
+
+	wlr_log(WLR_INFO, "server_init: export_dmabuf_mgr created successfully");
+
+	wlr_log(WLR_INFO, "server_init: about to create xdg_foreign_v2");
+	wlr_log(WLR_INFO, "server_init: wl_display pointer: %p", (void*)server->wl_display);
+	
+	server->xdg_foreign_registry = wlr_xdg_foreign_registry_create(server->wl_display);
+	if (!server->xdg_foreign_registry) {
+		wlr_log(WLR_ERROR, "server_init: failed to create xdg_foreign_registry");
+		return 1;
+	}
+	wlr_log(WLR_INFO, "server_init: xdg_foreign_registry created successfully");
+	
+	server->xdg_foreign_v2 = wlr_xdg_foreign_v2_create(server->wl_display, server->xdg_foreign_registry);
+	wlr_log(WLR_INFO, "server_init: xdg_foreign_v2_create returned: %p", (void*)server->xdg_foreign_v2);
+	if (!server->xdg_foreign_v2) {
+		wlr_log(WLR_ERROR, "server_init: failed to create xdg_foreign_v2");
+		return 1;
+	}
+	wlr_log(WLR_INFO, "server_init: xdg_foreign_v2 created successfully");
+
+	// 创建 idle-inhibit-v1 协议对象
+	server->idle_inhibit_mgr = wlr_idle_inhibit_v1_create(server->wl_display);
+	wlr_log(WLR_INFO, "server_init: idle_inhibit_mgr created successfully");
+	wl_list_init(&server->inhibitors);
+	server->new_inhibitor.notify = server_new_inhibitor;
+	wl_signal_add(&server->idle_inhibit_mgr->events.new_inhibitor, &server->new_inhibitor);
+
+	server->keyboard_shortcuts_inhibit_mgr = wlr_keyboard_shortcuts_inhibit_v1_create(server->wl_display);
+	wlr_log(WLR_INFO, "server_init: keyboard_shortcuts_inhibit_mgr created successfully");
+
+	server->presentation_time = wlr_presentation_create(server->wl_display, server->backend);
+	wlr_log(WLR_INFO, "server_init: presentation_time created successfully");
+
+	server->viewporter = wlr_viewporter_create(server->wl_display);
+	wlr_log(WLR_INFO, "server_init: viewporter created successfully");
+
+	server->primary_selection_mgr = wlr_primary_selection_v1_device_manager_create(server->wl_display);
+	wlr_log(WLR_INFO, "server_init: primary_selection_mgr created successfully");
+
+	server->fractional_scale_mgr = wlr_fractional_scale_manager_v1_create(server->wl_display, 1);
+	wlr_log(WLR_INFO, "server_init: fractional_scale_mgr created successfully");
+
+	server->pointer_gestures_mgr = wlr_pointer_gestures_v1_create(server->wl_display);
+	wlr_log(WLR_INFO, "server_init: pointer_gestures_mgr created successfully");
+
+	server->single_pixel_buffer_mgr = wlr_single_pixel_buffer_manager_v1_create(server->wl_display);
+	wlr_log(WLR_INFO, "server_init: single_pixel_buffer_mgr created successfully");
+
+	wlr_log(WLR_INFO, "server_init: initialization completed successfully");
 	return 0;
+}
+
+void server_new_xdg_decoration(struct wl_listener *listener, void *data) {
+    struct onatu_server *server = wl_container_of(listener, server, new_xdg_decoration);
+    struct wlr_xdg_toplevel_decoration_v1 *decoration = data;
+    wlr_xdg_toplevel_decoration_v1_set_mode(decoration, WLR_XDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE);
+}
+
+static struct wlr_text_input_v3 *g_active_text_input = NULL;
+static struct wlr_input_method_v2 *g_active_input_method = NULL;
+
+static void handle_text_input_commit(struct wl_listener *listener, void *data) {
+    struct wlr_text_input_v3 *text_input = data;
+    g_active_text_input = text_input;
+}
+
+static void handle_input_method_commit(struct wl_listener *listener, void *data) {
+    struct wlr_input_method_v2 *input_method = data;
+    g_active_input_method = input_method;
+}
+
+static void handle_text_input_destroy(struct wl_listener *listener, void *data) {
+    struct wlr_text_input_v3 *text_input = data;
+    if (g_active_text_input == text_input) {
+        g_active_text_input = NULL;
+    }
+}
+
+static void handle_input_method_destroy(struct wl_listener *listener, void *data) {
+    struct wlr_input_method_v2 *input_method = data;
+    if (g_active_input_method == input_method) {
+        g_active_input_method = NULL;
+    }
+}
+
+void server_new_text_input(struct wl_listener *listener, void *data) {
+    struct onatu_server *server = wl_container_of(listener, server, new_text_input);
+    struct wlr_text_input_v3 *text_input = data;
+    wlr_log(WLR_INFO, "New text input v3 client connected");
+
+    static struct wl_listener commit_listener;
+    commit_listener.notify = handle_text_input_commit;
+    wl_signal_add(&text_input->events.commit, &commit_listener);
+
+    static struct wl_listener destroy_listener;
+    destroy_listener.notify = handle_text_input_destroy;
+    wl_signal_add(&text_input->events.destroy, &destroy_listener);
+}
+
+void server_new_input_method(struct wl_listener *listener, void *data) {
+    struct onatu_server *server = wl_container_of(listener, server, new_input_method);
+    struct wlr_input_method_v2 *input_method = data;
+    wlr_log(WLR_INFO, "New input method v2 connected");
+
+    static struct wl_listener commit_listener;
+    commit_listener.notify = handle_input_method_commit;
+    wl_signal_add(&input_method->events.commit, &commit_listener);
+
+    static struct wl_listener destroy_listener;
+    destroy_listener.notify = handle_input_method_destroy;
+    wl_signal_add(&input_method->events.destroy, &destroy_listener);
+}
+
+void server_new_virtual_keyboard(struct wl_listener *listener, void *data) {
+    struct onatu_server *server = wl_container_of(listener, server, new_virtual_keyboard);
+    struct wlr_virtual_keyboard_v1 *keyboard = data;
+    
+    wlr_log(WLR_INFO, "New virtual keyboard connected");
+
+    wlr_seat_set_keyboard(server->seat, &keyboard->keyboard);
+}
+
+void server_new_export_dmabuf(struct wl_listener *listener, void *data) {
+    struct onatu_server *server = wl_container_of(listener, server, new_export_dmabuf);
+    (void)data;
+    
+    wlr_log(WLR_INFO, "New export dmabuf client connected");
+}
+
+void inhibitor_destroy(struct wl_listener *listener, void *data) {
+    struct onatu_inhibitor *inhibitor = wl_container_of(listener, inhibitor, destroy);
+    wl_list_remove(&inhibitor->link);
+    wl_list_remove(&inhibitor->destroy.link);
+    free(inhibitor);
+}
+
+void server_new_inhibitor(struct wl_listener *listener, void *data) {
+    struct onatu_server *server = wl_container_of(listener, server, new_inhibitor);
+    struct wlr_idle_inhibitor_v1 *wlr_inhibitor = data;
+
+    struct onatu_inhibitor *inhibitor = calloc(1, sizeof(struct onatu_inhibitor));
+    inhibitor->wlr_inhibitor = wlr_inhibitor;
+    inhibitor->destroy.notify = inhibitor_destroy;
+    wl_signal_add(&wlr_inhibitor->events.destroy, &inhibitor->destroy);
+
+    wl_list_insert(&server->inhibitors, &inhibitor->link);
+
+    wlr_log(WLR_INFO, "New idle inhibitor created: %p", wlr_inhibitor);
+}
+
+bool is_idle_inhibited(struct onatu_server *server) {
+    return !wl_list_empty(&server->inhibitors);
 }
 
 void server_finish(struct onatu_server *server) {
