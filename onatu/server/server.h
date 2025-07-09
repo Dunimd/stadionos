@@ -48,6 +48,7 @@
 #include <wlr/types/wlr_xcursor_manager.h>
 #include <wlr/types/wlr_idle_inhibit_v1.h>
 #include <wlr/types/wlr_export_dmabuf_v1.h>
+#include <wlr/types/wlr_gamma_control_v1.h>
 #include <wlr/types/wlr_presentation_time.h>
 #include <wlr/types/wlr_xdg_decoration_v1.h>
 #include <wlr/types/wlr_xdg_activation_v1.h>
@@ -62,6 +63,9 @@
 #include <wlr/types/wlr_pointer_constraints_v1.h>
 #include <wlr/types/wlr_keyboard_shortcuts_inhibit_v1.h>
 #include <wlr/types/wlr_foreign_toplevel_management_v1.h>
+#include <wlr/types/wlr_screencopy_v1.h>
+#include <wlr/types/wlr_data_control_v1.h>
+#include <wlr/types/wlr_output_power_management_v1.h>
 
 /* For brevity's sake, struct members are annotated where they are used. */
 enum onatu_cursor_mode {
@@ -102,6 +106,7 @@ struct onatu_server {
 	struct wlr_input_method_manager_v2 *input_method_mgr;
 	struct wlr_pointer_gestures_v1 *pointer_gestures_mgr;
 	struct wlr_xdg_foreign_registry *xdg_foreign_registry;
+	struct wlr_gamma_control_manager_v1 *gamma_control_mgr;
 	struct wlr_export_dmabuf_manager_v1 *export_dmabuf_mgr;
 	struct wlr_xdg_decoration_manager_v1 *xdg_decoration_mgr;
 	struct wlr_virtual_keyboard_manager_v1 *virtual_keyboard_mgr;
@@ -109,6 +114,9 @@ struct onatu_server {
 	struct wlr_single_pixel_buffer_manager_v1 *single_pixel_buffer_mgr;
 	struct wlr_primary_selection_v1_device_manager *primary_selection_mgr;
 	struct wlr_keyboard_shortcuts_inhibit_manager_v1 *keyboard_shortcuts_inhibit_mgr;
+	struct wlr_screencopy_manager_v1 *screencopy_mgr;
+	struct wlr_data_control_manager_v1 *data_control_mgr;
+	struct wlr_output_power_manager_v1 *output_power_manager_v1;
 
 	struct wlr_cursor *cursor;
 	struct wl_listener cursor_axis;
@@ -136,12 +144,12 @@ struct onatu_server {
 	struct wl_listener new_layer_surface;
 	struct wlr_layer_shell_v1 *layer_shell;
 
+	struct wl_list inhibitors;
+	struct wl_listener new_inhibitor;
 	struct wlr_output_manager_v1 *output_manager_v1;
 	struct wlr_pointer_constraints_v1 *pointer_constraints;
 	struct wlr_relative_pointer_manager_v1 *relative_pointer_manager;
 	struct wlr_foreign_toplevel_manager_v1 *foreign_toplevel_manager;
-	struct wl_list inhibitors;
-	struct wl_listener new_inhibitor;
 
 	struct wl_listener pointer_swipe_begin;
 	struct wl_listener pointer_swipe_update;
@@ -172,11 +180,11 @@ struct onatu_toplevel {
 	struct onatu_server *server;
 	struct wlr_box saved_geometry;
 	struct wl_listener request_move;
+	struct wl_listener ack_configure;
 	struct wl_listener request_resize;
 	struct wl_listener request_maximize;
-	struct wl_listener request_fullscreen;
 	struct wl_listener request_minimize;
-	struct wl_listener ack_configure;
+	struct wl_listener request_fullscreen;
 
 	int configured_width;
 	int configured_height;

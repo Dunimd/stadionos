@@ -13,8 +13,6 @@
  */
 
 #include "server.h"
-#include <wlr/types/wlr_text_input_v3.h>
-#include <wlr/types/wlr_input_method_v2.h>
 
 void focus_toplevel(struct onatu_toplevel *toplevel, struct wlr_surface *surface) {
 	/* Note: this function only deals with keyboard focus. */
@@ -482,22 +480,40 @@ int server_init(struct onatu_server *server) {
 
 	// Register pointer-constraints/relative-pointer protocols
 	server->pointer_constraints = wlr_pointer_constraints_v1_create(server->wl_display);
+	if (!server->pointer_constraints) {
+		wlr_log(WLR_ERROR, "server_init: failed to create pointer_constraints");
+	} else {
+		wlr_log(WLR_INFO, "server_init: pointer_constraints created successfully");
+	}
 	server->relative_pointer_manager = wlr_relative_pointer_manager_v1_create(server->wl_display);
-	wlr_log(WLR_INFO, "server_init: pointer protocols created successfully");
+	if (!server->relative_pointer_manager) {
+		wlr_log(WLR_ERROR, "server_init: failed to create relative_pointer_manager");
+	} else {
+		wlr_log(WLR_INFO, "server_init: relative_pointer_manager created successfully");
+	}
 
 	// Create foreign-toplevel-management protocol object
 	server->foreign_toplevel_manager = wlr_foreign_toplevel_manager_v1_create(server->wl_display);
-	wlr_log(WLR_INFO, "server_init: foreign_toplevel_manager created successfully");
+	if (!server->foreign_toplevel_manager) {
+		wlr_log(WLR_ERROR, "server_init: failed to create foreign_toplevel_manager");
+	} else {
+		wlr_log(WLR_INFO, "server_init: foreign_toplevel_manager created successfully");
+	}
 
 	// Create output-management protocol object
 	server->output_manager_v1 = wlr_output_manager_v1_create(server->wl_display);
-	wlr_log(WLR_INFO, "server_init: output_manager_v1 created successfully");
+	if (!server->output_manager_v1) {
+		wlr_log(WLR_ERROR, "server_init: failed to create output_manager_v1");
+	} else {
+		wlr_log(WLR_INFO, "server_init: output_manager_v1 created successfully");
+	}
 
 	server->xdg_decoration_mgr = wlr_xdg_decoration_manager_v1_create(server->wl_display);
-
-	server->new_xdg_decoration.notify = server_new_xdg_decoration;
-	wl_signal_add(&server->xdg_decoration_mgr->events.new_toplevel_decoration, &server->new_xdg_decoration);
-	wlr_log(WLR_INFO, "server_init: xdg_decoration_mgr created successfully");
+	if (!server->xdg_decoration_mgr) {
+		wlr_log(WLR_ERROR, "server_init: failed to create xdg_decoration_mgr");
+	} else {
+		wlr_log(WLR_INFO, "server_init: xdg_decoration_mgr created successfully");
+	}
 
 	server->text_input_mgr = wlr_text_input_manager_v3_create(server->wl_display);
 
@@ -512,17 +528,25 @@ int server_init(struct onatu_server *server) {
 	wlr_log(WLR_INFO, "server_init: input_method_mgr created successfully");
 
 	server->virtual_keyboard_mgr = wlr_virtual_keyboard_manager_v1_create(server->wl_display);
-
-	server->new_virtual_keyboard.notify = server_new_virtual_keyboard;
-	wl_signal_add(&server->virtual_keyboard_mgr->events.new_virtual_keyboard, &server->new_virtual_keyboard);
-	wlr_log(WLR_INFO, "server_init: virtual_keyboard_mgr created successfully");
+	if (!server->virtual_keyboard_mgr) {
+		wlr_log(WLR_ERROR, "server_init: failed to create virtual_keyboard_mgr");
+	} else {
+		wlr_log(WLR_INFO, "server_init: virtual_keyboard_mgr created successfully");
+	}
 
 	server->xdg_activation = wlr_xdg_activation_v1_create(server->wl_display);
-	wlr_log(WLR_INFO, "server_init: xdg_activation created successfully");
+	if (!server->xdg_activation) {
+		wlr_log(WLR_ERROR, "server_init: failed to create xdg_activation");
+	} else {
+		wlr_log(WLR_INFO, "server_init: xdg_activation created successfully");
+	}
 
 	server->export_dmabuf_mgr = wlr_export_dmabuf_manager_v1_create(server->wl_display);
-
-	wlr_log(WLR_INFO, "server_init: export_dmabuf_mgr created successfully");
+	if (!server->export_dmabuf_mgr) {
+		wlr_log(WLR_ERROR, "server_init: failed to create export_dmabuf_mgr");
+	} else {
+		wlr_log(WLR_INFO, "server_init: export_dmabuf_mgr created successfully");
+	}
 
 	wlr_log(WLR_INFO, "server_init: about to create xdg_foreign_v2");
 	wlr_log(WLR_INFO, "server_init: wl_display pointer: %p", (void*)server->wl_display);
@@ -553,22 +577,70 @@ int server_init(struct onatu_server *server) {
 	wlr_log(WLR_INFO, "server_init: keyboard_shortcuts_inhibit_mgr created successfully");
 
 	server->presentation_time = wlr_presentation_create(server->wl_display, server->backend);
-	wlr_log(WLR_INFO, "server_init: presentation_time created successfully");
+	if (!server->presentation_time) {
+		wlr_log(WLR_ERROR, "server_init: failed to create presentation_time");
+	} else {
+		wlr_log(WLR_INFO, "server_init: presentation_time created successfully");
+	}
 
 	server->viewporter = wlr_viewporter_create(server->wl_display);
-	wlr_log(WLR_INFO, "server_init: viewporter created successfully");
+	if (!server->viewporter) {
+		wlr_log(WLR_ERROR, "server_init: failed to create viewporter");
+	} else {
+		wlr_log(WLR_INFO, "server_init: viewporter created successfully");
+	}
 
 	server->primary_selection_mgr = wlr_primary_selection_v1_device_manager_create(server->wl_display);
-	wlr_log(WLR_INFO, "server_init: primary_selection_mgr created successfully");
+	if (!server->primary_selection_mgr) {
+		wlr_log(WLR_ERROR, "server_init: failed to create primary_selection_mgr");
+	} else {
+		wlr_log(WLR_INFO, "server_init: primary_selection_mgr created successfully");
+	}
 
 	server->fractional_scale_mgr = wlr_fractional_scale_manager_v1_create(server->wl_display, 1);
-	wlr_log(WLR_INFO, "server_init: fractional_scale_mgr created successfully");
+	if (!server->fractional_scale_mgr) {
+		wlr_log(WLR_ERROR, "server_init: failed to create fractional_scale_mgr");
+	} else {
+		wlr_log(WLR_INFO, "server_init: fractional_scale_mgr created successfully");
+	}
 
 	server->pointer_gestures_mgr = wlr_pointer_gestures_v1_create(server->wl_display);
 	wlr_log(WLR_INFO, "server_init: pointer_gestures_mgr created successfully");
 
 	server->single_pixel_buffer_mgr = wlr_single_pixel_buffer_manager_v1_create(server->wl_display);
-	wlr_log(WLR_INFO, "server_init: single_pixel_buffer_mgr created successfully");
+	if (!server->single_pixel_buffer_mgr) {
+		wlr_log(WLR_ERROR, "server_init: failed to create single_pixel_buffer_mgr");
+	} else {
+		wlr_log(WLR_INFO, "server_init: single_pixel_buffer_mgr created successfully");
+	}
+
+	server->gamma_control_mgr = wlr_gamma_control_manager_v1_create(server->wl_display);
+	if (!server->gamma_control_mgr) {
+		wlr_log(WLR_ERROR, "server_init: failed to create gamma_control_mgr");
+	} else {
+		wlr_log(WLR_INFO, "server_init: gamma_control_mgr created successfully");
+	}
+
+	server->screencopy_mgr = wlr_screencopy_manager_v1_create(server->wl_display);
+	if (!server->screencopy_mgr) {
+		wlr_log(WLR_ERROR, "server_init: failed to create screencopy_mgr");
+	} else {
+		wlr_log(WLR_INFO, "server_init: screencopy_mgr created successfully");
+	}
+
+	server->data_control_mgr = wlr_data_control_manager_v1_create(server->wl_display);
+	if (!server->data_control_mgr) {
+		wlr_log(WLR_ERROR, "server_init: failed to create data_control_mgr");
+	} else {
+		wlr_log(WLR_INFO, "server_init: data_control_mgr created successfully");
+	}
+
+	server->output_power_manager_v1 = wlr_output_power_manager_v1_create(server->wl_display);
+	if (!server->output_power_manager_v1) {
+		wlr_log(WLR_ERROR, "server_init: failed to create output_power_manager_v1");
+	} else {
+		wlr_log(WLR_INFO, "server_init: output_power_manager_v1 created successfully");
+	}
 
 	wlr_log(WLR_INFO, "server_init: initialization completed successfully");
 	return 0;
