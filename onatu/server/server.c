@@ -14,45 +14,70 @@
 
 #include "server.h"
 
-void focus_toplevel(struct onatu_toplevel *toplevel, struct wlr_surface *surface) {
-	/* Note: this function only deals with keyboard focus. */
-	if (toplevel == NULL) {
-		return;
-	}
-	struct onatu_server *server = toplevel->server;
-	struct wlr_seat *seat = server->seat;
-	struct wlr_surface *prev_surface = seat->keyboard_state.focused_surface;
-	if (prev_surface == surface) {
-		/* Don't re-focus an already focused surface. */
-		return;
-	}
-	if (prev_surface) {
-		/*
-		 * Deactivate the previously focused surface. This lets the client know
-		 * it no longer has focus and the client will repaint accordingly, e.g.
-		 * stop displaying a caret.
-		 */
-		struct wlr_xdg_toplevel *prev_toplevel =
-			wlr_xdg_toplevel_try_from_wlr_surface(prev_surface);
-		if (prev_toplevel != NULL) {
-			wlr_xdg_toplevel_set_activated(prev_toplevel, false);
-		}
-	}
-	struct wlr_keyboard *keyboard = wlr_seat_get_keyboard(seat);
-	/* Move the toplevel to the front */
-	wlr_scene_node_raise_to_top(&toplevel->scene_tree->node);
-	wl_list_remove(&toplevel->link);
-	wl_list_insert(&server->toplevels, &toplevel->link);
-	/* Activate the new surface */
-	wlr_xdg_toplevel_set_activated(toplevel->xdg_toplevel, true);
-	/*
-	 * Tell the seat to have the keyboard enter this surface. wlroots will keep
-	 * track of this and automatically send key events to the appropriate
-	 * clients without additional work on your part.
-	 */
-	if (keyboard != NULL) {
-		wlr_seat_keyboard_notify_enter(seat, toplevel->xdg_toplevel->base->surface,
-			keyboard->keycodes, keyboard->num_keycodes, &keyboard->modifiers);
+void arrange_tiled_layout(struct onatu_server *server) {
+    int count = wl_list_length(&server->desktops[server->current_desktop]);
+    if (count == 0) return;
+    int i = 0;
+    struct onatu_toplevel *toplevel;
+    int screen_w = 1920, screen_h = 1080;
+    wl_list_for_each(toplevel, &server->desktops[server->current_desktop], link) {
+        int cols = (count > 1) ? 2 : 1;
+        int rows = (count + 1) / 2;
+        int x = (i % cols) * (screen_w / cols);
+        int y = (i / cols) * (screen_h / rows);
+        int w = screen_w / cols;
+        int h = screen_h / rows;
+        wlr_scene_node_set_position(&toplevel->scene_tree->node, x, y);
+        wlr_xdg_toplevel_set_size(toplevel->xdg_toplevel, w, h);
+        i++;
+    }
+}
+
+void move_toplevel_to_desktop(struct onatu_server *server, struct onatu_toplevel *toplevel, int target_desktop) {
+    if (target_desktop < 0 || target_desktop >= MAX_DESKTOPS) return;
+    if (wl_list_empty(&server->desktops[target_desktop])) {
+        // nothing to do
+    }
+    wl_list_remove(&toplevel->link);
+    wl_list_insert(&server->desktops[target_desktop], &toplevel->link);
+    if (target_desktop != server->current_desktop) {
+        wlr_scene_node_set_enabled(&toplevel->scene_tree->node, false);
+    } else {
+        wlr_scene_node_set_enabled(&toplevel->scene_tree->node, true);
+        focus_toplevel(toplevel, toplevel->xdg_toplevel->base->surface);
+    }
+}
+
+void switch_desktop(struct onatu_server *server, int new_desktop) {
+    if (new_desktop == server->current_desktop) return;
+    struct onatu_toplevel *toplevel;
+    struct wlr_surface *focused_surface = server->seat->keyboard_state.focused_surface;
+    wl_list_for_each(toplevel, &server->desktops[server->current_desktop], link) {
+        if (toplevel->xdg_toplevel->base->surface == focused_surface) {
+            server->last_focused[server->current_desktop] = toplevel;
+            break;
+        }
+    }
+    wl_list_for_each(toplevel, &server->desktops[server->current_desktop], link) {
+        wlr_scene_node_set_enabled(&toplevel->scene_tree->node, false);
+    }
+    wl_list_for_each(toplevel, &server->desktops[new_desktop], link) {
+        wlr_scene_node_set_enabled(&toplevel->scene_tree->node, true);
+    }
+    server->current_desktop = new_desktop;
+    if (server->layout == LAYOUT_TILE) {
+        arrange_tiled_layout(server);
+    }
+    struct onatu_toplevel *last = server->last_focused[new_desktop];
+    if (last) {
+        focus_toplevel(last, last->xdg_toplevel->base->surface);
+    } else {
+        if (!wl_list_empty(&server->desktops[new_desktop])) {
+            wl_list_for_each(toplevel, &server->desktops[new_desktop], link) {
+                focus_toplevel(toplevel, toplevel->xdg_toplevel->base->surface);
+                break;
+            }
+        }
 	}
 }
 
@@ -70,24 +95,61 @@ bool handle_keybinding(struct onatu_server *server, xkb_keysym_t sym) {
 		break;
 	case XKB_KEY_F1:
 		/* Cycle to the next toplevel */
-		if (wl_list_length(&server->toplevels) < 2) {
+		if (wl_list_length(&server->desktops[server->current_desktop]) < 2) {
 			break;
 		}
 		struct onatu_toplevel *next_toplevel =
-			wl_container_of(server->toplevels.prev, next_toplevel, link);
+			wl_container_of(server->desktops[server->current_desktop].prev, next_toplevel, link);
 		focus_toplevel(next_toplevel, next_toplevel->xdg_toplevel->base->surface);
 		break;
 	case XKB_KEY_F12:
 		/* Restore all minimized windows */
 		{
 			struct onatu_toplevel *toplevel, *tmp;
-			wl_list_for_each_safe(toplevel, tmp, &server->toplevels, link) {
+			wl_list_for_each_safe(toplevel, tmp, &server->desktops[server->current_desktop], link) {
 				if (toplevel->minimized) {
 					toplevel->minimized = 0;
 					wlr_scene_node_set_enabled(&toplevel->scene_tree->node, true);
 				}
 			}
 		}
+		break;
+	case XKB_KEY_Tab:
+		/* Alt+Tab: Switch to the next toplevel window */
+		if (wl_list_length(&server->desktops[server->current_desktop]) < 2) {
+			wlr_log(WLR_INFO, "Alt+Tab pressed, but only one toplevel window present.");
+			break;
+		}
+		struct onatu_toplevel *current = NULL, *next = NULL;
+		/* Find the currently focused toplevel */
+		struct wlr_surface *focused_surface = server->seat->keyboard_state.focused_surface;
+		wl_list_for_each(current, &server->desktops[server->current_desktop], link) {
+			if (current->xdg_toplevel->base->surface == focused_surface) {
+				next = wl_container_of(current->link.next, next, link);
+				if (&next->link == &server->desktops[server->current_desktop]) {
+					next = wl_container_of(server->desktops[server->current_desktop].next, next, link);
+				}
+				break;
+			}
+		}
+		if (next && next != current) {
+			wlr_log(WLR_INFO, "Alt+Tab: switching focus to next toplevel window.");
+			focus_toplevel(next, next->xdg_toplevel->base->surface);
+		} else {
+			wlr_log(WLR_INFO, "Alt+Tab: no next toplevel found, focus unchanged.");
+		}
+		break;
+	case XKB_KEY_F2:
+		server->layout = (server->layout + 1) % 3;
+		if (server->layout == LAYOUT_TILE) {
+			arrange_tiled_layout(server);
+		}
+		break;
+	case XKB_KEY_1: // Alt+1
+	case XKB_KEY_2: // Alt+2
+	case XKB_KEY_3: // Alt+3
+	case XKB_KEY_4: // Alt+4
+		switch_desktop(server, sym - XKB_KEY_1);
 		break;
 	default:
 		return false;
@@ -759,4 +821,44 @@ void server_finish(struct onatu_server *server) {
 	wlr_renderer_destroy(server->renderer);
 	wlr_backend_destroy(server->backend);
 	wl_display_destroy(server->wl_display);
+} 
+
+void focus_toplevel(struct onatu_toplevel *toplevel, struct wlr_surface *surface) {
+    /* Note: this function only deals with keyboard focus. */
+    if (toplevel == NULL) {
+        return;
+    }
+    struct onatu_server *server = toplevel->server;
+    struct wlr_seat *seat = server->seat;
+    struct wlr_surface *prev_surface = seat->keyboard_state.focused_surface;
+    if (prev_surface == surface) {
+        /* Don't re-focus an already focused surface. */
+        return;
+    }
+    if (prev_surface) {
+        struct wlr_xdg_toplevel *prev_toplevel =
+            wlr_xdg_toplevel_try_from_wlr_surface(prev_surface);
+        if (prev_toplevel != NULL) {
+            wlr_xdg_toplevel_set_activated(prev_toplevel, false);
+        }
+    }
+    struct wlr_keyboard *keyboard = wlr_seat_get_keyboard(seat);
+    /* Move the toplevel to the front */
+    wlr_scene_node_raise_to_top(&toplevel->scene_tree->node);
+    /* Activate the new surface */
+    wlr_xdg_toplevel_set_activated(toplevel->xdg_toplevel, true);
+
+    // Animation: fade in + scale up on focus (Windows 11 style)
+    toplevel->opacity = 0.7f;
+    toplevel->animating = 1;
+    toplevel->target_opacity = 1.0f;
+    toplevel->animation_speed = 0.08f;
+    toplevel->scale = 0.96f;
+    toplevel->target_scale = 1.0f;
+    toplevel->scale_speed = 0.05f;
+
+    if (keyboard != NULL) {
+        wlr_seat_keyboard_notify_enter(seat, toplevel->xdg_toplevel->base->surface,
+            keyboard->keycodes, keyboard->num_keycodes, &keyboard->modifiers);
+    }
 } 

@@ -18,11 +18,21 @@
 #include <wlr/types/wlr_foreign_toplevel_management_v1.h>
 #include <wlr/types/wlr_xdg_shell.h>
 
+#define TITLEBAR_HEIGHT 36
+
 void xdg_toplevel_map(struct wl_listener *listener, void *data) {
 	/* Called when the surface is mapped, or ready to display on-screen. */
 	struct onatu_toplevel *toplevel = wl_container_of(listener, toplevel, map);
 
-	wl_list_insert(&toplevel->server->toplevels, &toplevel->link);
+	toplevel->opacity = 0.0f;
+	toplevel->animating = 1;
+	toplevel->target_opacity = 1.0f;
+	toplevel->animation_speed = 0.08f; // ~12 frames fade in
+	toplevel->scale = 0.96f;
+	toplevel->target_scale = 1.0f;
+	toplevel->scale_speed = 0.05f; // ~8 frames scale up
+
+	wl_list_insert(&toplevel->server->desktops[toplevel->server->current_desktop], &toplevel->link);
 
 	focus_toplevel(toplevel, toplevel->xdg_toplevel->base->surface);
 }
@@ -31,12 +41,19 @@ void xdg_toplevel_unmap(struct wl_listener *listener, void *data) {
 	/* Called when the surface is unmapped, and should no longer be shown. */
 	struct onatu_toplevel *toplevel = wl_container_of(listener, toplevel, unmap);
 
+	// Start fade out + scale down animation (Windows 11 style)
+	toplevel->animating = 1;
+	toplevel->target_opacity = 0.0f;
+	toplevel->animation_speed = 0.08f;
+	toplevel->target_scale = 0.96f;
+	toplevel->scale_speed = 0.05f;
+
 	/* Reset the cursor mode if the grabbed toplevel was unmapped. */
 	if (toplevel == toplevel->server->grabbed_toplevel) {
 		reset_cursor_mode(toplevel->server);
 	}
 
-	wl_list_remove(&toplevel->link);
+	// wl_list_remove(&toplevel->link);
 }
 
 void xdg_toplevel_commit(struct wl_listener *listener, void *data) {
@@ -48,6 +65,46 @@ void xdg_toplevel_commit(struct wl_listener *listener, void *data) {
 		 * configures the xdg_toplevel with 0,0 size to let the client pick the
 		 * dimensions itself. */
 		wlr_xdg_toplevel_set_size(toplevel->xdg_toplevel, 0, 0);
+	}
+	
+	// Update border positions and sizes when window size changes
+	struct wlr_box geo_box;
+	wlr_xdg_surface_get_geometry(toplevel->xdg_toplevel->base, &geo_box);
+	
+	if (geo_box.width > 0) {
+		wlr_scene_rect_set_size(toplevel->titlebar_rect, geo_box.width, TITLEBAR_HEIGHT);
+		wlr_scene_rect_set_size(toplevel->border_top, geo_box.width, toplevel->border_width);
+		wlr_scene_rect_set_size(toplevel->border_bottom, geo_box.width, toplevel->border_width);
+		wlr_scene_node_set_position(&toplevel->border_bottom->node, 0, geo_box.height);
+		wlr_scene_rect_set_size(toplevel->border_left, toplevel->border_width, geo_box.height);
+		wlr_scene_rect_set_size(toplevel->border_right, toplevel->border_width, geo_box.height);
+		wlr_scene_node_set_position(&toplevel->border_right->node, geo_box.width, 0);
+	}
+	// 在 xdg_toplevel_commit 里，确保标题栏与内容区左右对齐
+	if (geo_box.width > 0) {
+		wlr_scene_node_set_position(&toplevel->titlebar_rect->node, 0, -TITLEBAR_HEIGHT);
+		wlr_scene_rect_set_size(toplevel->titlebar_rect, geo_box.width, TITLEBAR_HEIGHT);
+	}
+	// 在 xdg_toplevel_commit 里，标题栏左右各多出1px
+	if (geo_box.width > 0) {
+		wlr_scene_node_set_position(&toplevel->titlebar_rect->node, -1, -TITLEBAR_HEIGHT);
+		wlr_scene_rect_set_size(toplevel->titlebar_rect, geo_box.width + 2, TITLEBAR_HEIGHT);
+	}
+	struct wlr_output *main_output = NULL;
+	struct onatu_server *server = toplevel->server;
+	struct onatu_output *output;
+	wl_list_for_each(output, &server->outputs, link) {
+		main_output = output->wlr_output;
+		break;
+	}
+	if (main_output) {
+		struct wlr_box output_box;
+		wlr_output_layout_get_box(server->output_layout, main_output, &output_box);
+		int win_w = geo_box.width > 0 ? geo_box.width : 400;
+		int win_h = geo_box.height > 0 ? geo_box.height : 300;
+		int pos_x = output_box.x + (output_box.width - win_w) / 2;
+		int pos_y = output_box.y + (output_box.height - win_h) / 2;
+		wlr_scene_node_set_position(&toplevel->scene_tree->node, pos_x, pos_y);
 	}
 }
 
@@ -68,6 +125,19 @@ void xdg_toplevel_destroy_handler(struct wl_listener *listener, void *data) {
 	if (toplevel->foreign_toplevel_handle) {
 		wlr_foreign_toplevel_handle_v1_destroy(toplevel->foreign_toplevel_handle);
 		toplevel->foreign_toplevel_handle = NULL;
+	}
+
+	// Clean up border resources (they will be automatically destroyed with scene_tree)
+	toplevel->border_top = NULL;
+	toplevel->border_bottom = NULL;
+	toplevel->border_left = NULL;
+	toplevel->border_right = NULL;
+	toplevel->titlebar_rect = NULL;
+
+	for (int i = 0; i < MAX_DESKTOPS; ++i) {
+		if (toplevel->server->last_focused[i] == toplevel) {
+			toplevel->server->last_focused[i] = NULL;
+		}
 	}
 
 	free(toplevel);
@@ -183,6 +253,37 @@ void server_new_xdg_toplevel(struct wl_listener *listener, void *data) {
 	toplevel->scene_tree->node.data = toplevel;
 	xdg_toplevel->base->data = toplevel->scene_tree;
 
+	// 设置白色边框，宽度为1px
+	// 替换原有 blue_color 和 border_width
+	float border_color[4] = {1.0f, 1.0f, 1.0f, 0.85f}; // 白色，85%不透明
+	int border_width = 1;
+	toplevel->border_width = border_width;
+	// Top border
+	if (toplevel->border_top) wlr_scene_node_destroy(&toplevel->border_top->node);
+	toplevel->border_top = wlr_scene_rect_create(toplevel->scene_tree, 1, border_width, border_color);
+	wlr_scene_node_set_position(&toplevel->border_top->node, 0, -border_width);
+	// Bottom border  
+	if (toplevel->border_bottom) wlr_scene_node_destroy(&toplevel->border_bottom->node);
+	toplevel->border_bottom = wlr_scene_rect_create(toplevel->scene_tree, 1, border_width, border_color);
+	wlr_scene_node_set_position(&toplevel->border_bottom->node, 0, 0);
+	// Left border
+	if (toplevel->border_left) wlr_scene_node_destroy(&toplevel->border_left->node);
+	toplevel->border_left = wlr_scene_rect_create(toplevel->scene_tree, border_width, 1, border_color);
+	wlr_scene_node_set_position(&toplevel->border_left->node, -border_width, 0);
+	// Right border
+	if (toplevel->border_right) wlr_scene_node_destroy(&toplevel->border_right->node);
+	toplevel->border_right = wlr_scene_rect_create(toplevel->scene_tree, border_width, 1, border_color);
+	wlr_scene_node_set_position(&toplevel->border_right->node, 0, 0);
+
+	// 在 server_new_xdg_toplevel 创建窗口时，scene_tree 下添加标题栏节点
+	// 标题栏高度
+	// 创建标题栏rect
+	float titlebar_bg[4] = {0.95f, 0.97f, 1.0f, 0.92f}; // Win11风格淡蓝白
+	struct wlr_scene_rect *titlebar_rect = wlr_scene_rect_create(toplevel->scene_tree, 1, TITLEBAR_HEIGHT, titlebar_bg);
+	wlr_scene_node_set_position(&titlebar_rect->node, 0, -TITLEBAR_HEIGHT);
+	toplevel->titlebar_rect = titlebar_rect;
+	// 标题栏圆角、阴影、渐变等可后续用自定义渲染节点实现
+
 	/* Listen to the various events it can emit */
 	toplevel->map.notify = xdg_toplevel_map;
 	wl_signal_add(&xdg_toplevel->base->surface->events.map, &toplevel->map);
@@ -225,4 +326,25 @@ void server_new_xdg_toplevel(struct wl_listener *listener, void *data) {
 	wlr_foreign_toplevel_handle_v1_set_maximized(toplevel->foreign_toplevel_handle, toplevel->is_maximized);
 	wlr_foreign_toplevel_handle_v1_set_minimized(toplevel->foreign_toplevel_handle, toplevel->minimized);
 	wlr_foreign_toplevel_handle_v1_set_fullscreen(toplevel->foreign_toplevel_handle, toplevel->is_fullscreen);
+
+	struct wlr_output *main_output = NULL;
+	struct onatu_output *output;
+	wl_list_for_each(output, &server->outputs, link) {
+		main_output = output->wlr_output;
+		break;
+	}
+	if (main_output) {
+		struct wlr_box output_box;
+		wlr_output_layout_get_box(server->output_layout, main_output, &output_box);
+		struct wlr_box geo_box = {0, 0, 400, 300};
+		if (toplevel->xdg_toplevel && toplevel->xdg_toplevel->base) {
+			wlr_xdg_surface_get_geometry(toplevel->xdg_toplevel->base, &geo_box);
+		}
+		int win_w = geo_box.width > 0 ? geo_box.width : 400;
+		int win_h = geo_box.height > 0 ? geo_box.height : 300;
+		int pos_x = output_box.x + (output_box.width - win_w) / 2;
+		int pos_y = output_box.y + (output_box.height - win_h) / 2;
+		wlr_scene_node_set_position(&toplevel->scene_tree->node, pos_x, pos_y);
+	}
+	wl_list_insert(&server->desktops[server->current_desktop], &toplevel->link);
 } 

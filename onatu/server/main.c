@@ -35,6 +35,11 @@ int main(int argc, char *argv[]) {
 	}
 
 	struct onatu_server server = {0};
+	for (int i = 0; i < MAX_DESKTOPS; ++i) {
+		wl_list_init(&server.desktops[i]);
+	}
+	server.current_desktop = 0;
+	server.layout = LAYOUT_STACK;
 	
 	/* Initialize the server */
 	if (server_init(&server) != 0) {
