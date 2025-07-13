@@ -60,7 +60,7 @@ void output_frame(struct wl_listener *listener, void *data) {
 	struct onatu_output *output = wl_container_of(listener, output, frame);
 	struct wlr_scene *scene = output->server->scene;
 
-	// Animate all toplevels
+	// Animate all toplevels (including minimized ones)
 	struct onatu_toplevel *toplevel, *tmp;
 	wl_list_for_each_safe(toplevel, tmp, &output->server->toplevels, link) {
 		if (toplevel->animating) {
@@ -83,14 +83,19 @@ void output_frame(struct wl_listener *listener, void *data) {
 				}
 				done = 0;
 			}
-			toplevel->animating = !done;
+			
+			if (done) {
+				toplevel->animating = 0;
+				// Clear state flags when animation completes
+				if (toplevel->minimizing) {
+					toplevel->minimizing = 0;
+					wlr_scene_node_set_enabled(&toplevel->scene_tree->node, false);
+				}
+				if (toplevel->restoring) {
+					toplevel->restoring = 0;
+				}
+			}
 		}
-#ifdef WLR_HAS_SCENE_OPACITY
-		wlr_scene_node_set_opacity(&toplevel->scene_tree->node, toplevel->opacity);
-#endif
-#ifdef WLR_HAS_SCENE_SCALE
-		wlr_scene_node_set_scale(&toplevel->scene_tree->node, toplevel->scale, toplevel->scale);
-#endif
 		// Update shadow rect to follow window
 		if (toplevel->shadow_rect) {
 			struct wlr_box geo_box;
@@ -103,17 +108,61 @@ void output_frame(struct wl_listener *listener, void *data) {
 			int shadow_h = geo_box.height + 2 * shadow_offset;
 			wlr_scene_node_set_position(&toplevel->shadow_rect->node, shadow_x, shadow_y);
 			wlr_scene_rect_set_size(toplevel->shadow_rect, shadow_w, shadow_h);
-#ifdef WLR_HAS_SCENE_OPACITY
-			wlr_scene_node_set_opacity(&toplevel->shadow_rect->node, toplevel->opacity * 0.7f); // 阴影透明度随窗口动画
-#endif
-#ifdef WLR_HAS_SCENE_SCALE
-			wlr_scene_node_set_scale(&toplevel->shadow_rect->node, toplevel->scale, toplevel->scale);
-#endif
 		}
 		// Remove node if animation finished and opacity is 0 (for close/minimize)
-		if (!toplevel->animating && toplevel->opacity <= 0.01f) {
+		if (!toplevel->animating && toplevel->opacity <= 0.01f && !toplevel->minimized) {
 			wl_list_remove(&toplevel->link);
 			wlr_scene_node_set_enabled(&toplevel->scene_tree->node, false);
+		}
+	}
+
+	// Also animate minimized toplevels
+	wl_list_for_each_safe(toplevel, tmp, &output->server->minimized_toplevels, link) {
+		if (toplevel->animating) {
+			float delta_opacity = toplevel->target_opacity - toplevel->opacity;
+			float delta_scale = toplevel->target_scale - toplevel->scale;
+			int done = 1;
+			if (fabsf(delta_opacity) >= 0.01f) {
+				toplevel->opacity += (delta_opacity > 0 ? 1 : -1) * toplevel->animation_speed;
+				if ((delta_opacity > 0 && toplevel->opacity > toplevel->target_opacity) ||
+				    (delta_opacity < 0 && toplevel->opacity < toplevel->target_opacity)) {
+					toplevel->opacity = toplevel->target_opacity;
+				}
+				done = 0;
+			}
+			if (fabsf(delta_scale) >= 0.005f) {
+				toplevel->scale += (delta_scale > 0 ? 1 : -1) * toplevel->scale_speed;
+				if ((delta_scale > 0 && toplevel->scale > toplevel->target_scale) ||
+				    (delta_scale < 0 && toplevel->scale < toplevel->target_scale)) {
+					toplevel->scale = toplevel->target_scale;
+				}
+				done = 0;
+			}
+			
+			if (done) {
+				toplevel->animating = 0;
+				// Clear state flags when animation completes
+				if (toplevel->minimizing) {
+					toplevel->minimizing = 0;
+					wlr_scene_node_set_enabled(&toplevel->scene_tree->node, false);
+				}
+				if (toplevel->restoring) {
+					toplevel->restoring = 0;
+				}
+			}
+		}
+		// Update shadow rect to follow window
+		if (toplevel->shadow_rect) {
+			struct wlr_box geo_box;
+			wlr_xdg_surface_get_geometry(toplevel->xdg_toplevel->base, &geo_box);
+			int shadow_offset = 12;
+			// int shadow_radius = 24;
+			int shadow_x = geo_box.x - shadow_offset;
+			int shadow_y = geo_box.y - shadow_offset;
+			int shadow_w = geo_box.width + 2 * shadow_offset;
+			int shadow_h = geo_box.height + 2 * shadow_offset;
+			wlr_scene_node_set_position(&toplevel->shadow_rect->node, shadow_x, shadow_y);
+			wlr_scene_rect_set_size(toplevel->shadow_rect, shadow_w, shadow_h);
 		}
 	}
 

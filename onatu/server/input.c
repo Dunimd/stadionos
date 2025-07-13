@@ -13,6 +13,7 @@
  */
 
 #include "server.h"
+#include <linux/input-event-codes.h>
 
 void keyboard_handle_modifiers(
 		struct wl_listener *listener, void *data) {
@@ -116,8 +117,6 @@ void server_new_keyboard(struct onatu_server *server,
 
 void server_new_pointer(struct onatu_server *server,
 		struct wlr_input_device *device) {
-	wlr_log(WLR_INFO, "server_new_pointer called, device=%p", device);
-	
 	if (!server) {
 		wlr_log(WLR_ERROR, "server_new_pointer: server is NULL!");
 		return;
@@ -131,18 +130,14 @@ void server_new_pointer(struct onatu_server *server,
 		return;
 	}
 	
-	wlr_log(WLR_INFO, "server_new_pointer: attaching device to cursor");
 	/* We don't do anything special with pointers. All of our pointer handling
 	 * is proxied through wlr_cursor. On another compositor, you might take this
 	 * opportunity to do libinput configuration on the device to set
 	 * acceleration, etc. */
 	wlr_cursor_attach_input_device(server->cursor, device);
-	wlr_log(WLR_INFO, "server_new_pointer: device attached successfully");
 }
 
 void server_new_input(struct wl_listener *listener, void *data) {
-	wlr_log(WLR_INFO, "server_new_input called, data=%p", data);
-	
 	if (!listener || !data) {
 		wlr_log(WLR_ERROR, "server_new_input: invalid parameters!");
 		return;
@@ -161,20 +156,16 @@ void server_new_input(struct wl_listener *listener, void *data) {
 		return;
 	}
 	
-	wlr_log(WLR_INFO, "server_new_input: processing device type=%d", device->type);
 	/* This event is raised by the backend when a new input device becomes
 	 * available. */
 	switch (device->type) {
 	case WLR_INPUT_DEVICE_KEYBOARD:
-		wlr_log(WLR_INFO, "server_new_input: creating keyboard");
 		server_new_keyboard(server, device);
 		break;
 	case WLR_INPUT_DEVICE_POINTER:
-		wlr_log(WLR_INFO, "server_new_input: creating pointer");
 		server_new_pointer(server, device);
 		break;
 	default:
-		wlr_log(WLR_INFO, "server_new_input: unknown device type, ignoring");
 		break;
 	}
 	/* We need to let the wlr_seat know what our capabilities are, which is
@@ -185,11 +176,9 @@ void server_new_input(struct wl_listener *listener, void *data) {
 		caps |= WL_SEAT_CAPABILITY_KEYBOARD;
 	}
 	wlr_seat_set_capabilities(server->seat, caps);
-	wlr_log(WLR_INFO, "server_new_input: set seat capabilities=%d", caps);
 }
 
 void seat_request_cursor(struct wl_listener *listener, void *data) {
-	wlr_log(WLR_INFO, "seat_request_cursor called, data=%p", data);
 	struct onatu_server *server = wl_container_of(
 			listener, server, request_cursor);
 	/* This event is raised by the seat when a client provides a cursor image */
@@ -220,7 +209,6 @@ void seat_request_set_selection(struct wl_listener *listener, void *data) {
 }
 
 void server_cursor_motion(struct wl_listener *listener, void *data) {
-	wlr_log(WLR_INFO, "server_cursor_motion called, data=%p", data);
 	/* This event is forwarded by the cursor when a pointer emits a _relative_
 	 * pointer motion event (i.e. a delta) */
 	struct onatu_server *server =
@@ -253,25 +241,135 @@ void server_cursor_motion_absolute(
 }
 
 void server_cursor_button(struct wl_listener *listener, void *data) {
-	wlr_log(WLR_INFO, "server_cursor_button called, data=%p", data);
-	/* This event is forwarded by the cursor when a pointer emits a button
-	 * event. */
-	struct onatu_server *server =
-		wl_container_of(listener, server, cursor_button);
+	struct onatu_server *server = wl_container_of(listener, server, cursor_button);
 	struct wlr_pointer_button_event *event = data;
-	/* Notify the client with pointer focus that a button press has occurred */
-	wlr_seat_pointer_notify_button(server->seat,
-			event->time_msec, event->button, event->state);
+	
+	if (!server || !event) {
+		wlr_log(WLR_ERROR, "server_cursor_button: server or event is NULL");
+		return;
+	}
+
+	if (server->current_desktop < 0 || server->current_desktop >= MAX_DESKTOPS) {
+		wlr_log(WLR_ERROR, "server_cursor_button: current_desktop out of bounds: %d", server->current_desktop);
+		return;
+	}
+
+	struct wl_list *desktop_list = &server->desktops[server->current_desktop];
+	if (!desktop_list) {
+		wlr_log(WLR_ERROR, "server_cursor_button: desktop_list is NULL");
+		return;
+	}
+	
+	wlr_seat_pointer_notify_button(server->seat, event->time_msec, event->button, event->state);
 	double sx, sy;
 	struct wlr_surface *surface = NULL;
-	struct onatu_toplevel *toplevel = desktop_toplevel_at(server,
-			server->cursor->x, server->cursor->y, &surface, &sx, &sy);
+	struct onatu_toplevel *toplevel = desktop_toplevel_at(server, server->cursor->x, server->cursor->y, &surface, &sx, &sy);
+	
+	// Check if the returned toplevel is destroyed
+	if (toplevel && toplevel->destroyed) {
+		wlr_log(WLR_DEBUG, "server_cursor_button: ignoring destroyed toplevel");
+		toplevel = NULL;
+		surface = NULL;
+	}
+	
 	if (event->state == WL_POINTER_BUTTON_STATE_RELEASED) {
-		/* If you released any buttons, we exit interactive move/resize mode. */
 		reset_cursor_mode(server);
-	} else {
-		/* Focus that client if the button was _pressed_ */
+	} else if (event->state == WL_POINTER_BUTTON_STATE_PRESSED) {
+		// If we didn't find a toplevel through desktop_toplevel_at, try to find one by checking button areas
+		if (!toplevel && event->button == BTN_LEFT) {
+			struct onatu_toplevel *iter;
+			wl_list_for_each(iter, desktop_list, link) {
+				// Skip destroyed toplevels
+				if (iter->destroyed || !iter->xdg_toplevel || !iter->xdg_toplevel->base || !iter->scene_tree) {
+					continue;
+				}
+				
+				struct wlr_box geo_box;
+				wlr_xdg_surface_get_geometry(iter->xdg_toplevel->base, &geo_box);
+				double win_x = iter->scene_tree->node.x;
+				double win_y = iter->scene_tree->node.y;
+				double cursor_x = server->cursor->x - win_x;
+				double cursor_y = server->cursor->y - win_y;
+				
+				// Check if cursor is in the titlebar area (including buttons)
+				if (cursor_x >= 0 && cursor_x <= geo_box.width && cursor_y >= -TITLEBAR_HEIGHT && cursor_y <= 0) {
+					// Check button areas
+					int btn_size = 20;
+					int btn_margin = 4;
+					int btn_close_x = geo_box.width + 1 - btn_margin - btn_size;
+					int btn_max_x   = btn_close_x - btn_margin - btn_size;
+					int btn_min_x   = btn_max_x   - btn_margin - btn_size;
+					int btn_y = -TITLEBAR_HEIGHT + (TITLEBAR_HEIGHT - btn_size) / 2;
+					
+					if (cursor_x >= btn_min_x && cursor_x < btn_min_x + btn_size &&
+					    cursor_y >= btn_y && cursor_y < btn_y + btn_size) {
+						wlr_log(WLR_INFO, "[BTN] Minimize button clicked via fallback detection");
+						minimize_toplevel(iter);
+						return;
+					}
+					if (cursor_x >= btn_max_x && cursor_x < btn_max_x + btn_size &&
+					    cursor_y >= btn_y && cursor_y < btn_y + btn_size) {
+						wlr_log(WLR_INFO, "[BTN] Maximize button clicked via fallback detection, is_maximized=%d", iter->is_maximized);
+						xdg_toplevel_request_maximize(&iter->request_maximize, NULL);
+						return;
+					}
+					if (cursor_x >= btn_close_x && cursor_x < btn_close_x + btn_size &&
+					    cursor_y >= btn_y && cursor_y < btn_y + btn_size) {
+						wlr_log(WLR_INFO, "[BTN] Close button clicked via fallback detection");
+						wlr_xdg_toplevel_send_close(iter->xdg_toplevel);
+						return;
+					}
+					
+					// If we're in titlebar but not on buttons, allow dragging
+					toplevel = iter;
+					surface = iter->xdg_toplevel->base->surface;
+					break;
+				}
+			}
+		}
+		
 		focus_toplevel(toplevel, surface);
+		if (event->button == BTN_LEFT && toplevel) {
+			// Additional safety check for destroyed toplevel
+			if (toplevel->destroyed || !toplevel->xdg_toplevel || !toplevel->xdg_toplevel->base || !toplevel->scene_tree) {
+				wlr_log(WLR_ERROR, "Invalid toplevel structure, cannot process button press");
+				return;
+			}
+			struct wlr_box geo_box;
+			wlr_xdg_surface_get_geometry(toplevel->xdg_toplevel->base, &geo_box);
+			double win_x = toplevel->scene_tree->node.x;
+			double win_y = toplevel->scene_tree->node.y;
+			double cursor_x = server->cursor->x - win_x;
+			double cursor_y = server->cursor->y - win_y;
+			if (cursor_x >= 0 && cursor_x <= geo_box.width && cursor_y >= -TITLEBAR_HEIGHT && cursor_y <= 0) {
+				begin_interactive(toplevel, ONATU_CURSOR_MOVE, 0);
+			}
+			if (toplevel->btn_min_rect && toplevel->btn_max_rect && toplevel->btn_close_rect) {
+				int btn_size = 20;
+				int btn_margin = 4;
+				int btn_close_x = geo_box.width + 1 - btn_margin - btn_size;
+				int btn_max_x   = btn_close_x - btn_margin - btn_size;
+				int btn_min_x   = btn_max_x   - btn_margin - btn_size;
+				int btn_y = -TITLEBAR_HEIGHT + (TITLEBAR_HEIGHT - btn_size) / 2;
+				if (cursor_x >= btn_min_x && cursor_x < btn_min_x + btn_size &&
+				    cursor_y >= btn_y && cursor_y < btn_y + btn_size) {
+					minimize_toplevel(toplevel);
+					return;
+				}
+				if (cursor_x >= btn_max_x && cursor_x < btn_max_x + btn_size &&
+				    cursor_y >= btn_y && cursor_y < btn_y + btn_size) {
+					wlr_log(WLR_INFO, "[BTN] Maximize button clicked, is_maximized=%d", toplevel->is_maximized);
+					// Directly call xdg_toplevel_request_maximize with correct parameters
+					xdg_toplevel_request_maximize(&toplevel->request_maximize, NULL);
+					return;
+				}
+				if (cursor_x >= btn_close_x && cursor_x < btn_close_x + btn_size &&
+				    cursor_y >= btn_y && cursor_y < btn_y + btn_size) {
+					wlr_xdg_toplevel_send_close(toplevel->xdg_toplevel);
+					return;
+				}
+			}
+		}
 	}
 }
 

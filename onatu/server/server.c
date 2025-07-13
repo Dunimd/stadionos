@@ -21,6 +21,10 @@ void arrange_tiled_layout(struct onatu_server *server) {
     struct onatu_toplevel *toplevel;
     int screen_w = 1920, screen_h = 1080;
     wl_list_for_each(toplevel, &server->desktops[server->current_desktop], link) {
+        // Skip destroyed toplevels
+        if (toplevel->destroyed) {
+            continue;
+        }
         int cols = (count > 1) ? 2 : 1;
         int rows = (count + 1) / 2;
         int x = (i % cols) * (screen_w / cols);
@@ -53,15 +57,27 @@ void switch_desktop(struct onatu_server *server, int new_desktop) {
     struct onatu_toplevel *toplevel;
     struct wlr_surface *focused_surface = server->seat->keyboard_state.focused_surface;
     wl_list_for_each(toplevel, &server->desktops[server->current_desktop], link) {
+        // Skip destroyed toplevels
+        if (toplevel->destroyed) {
+            continue;
+        }
         if (toplevel->xdg_toplevel->base->surface == focused_surface) {
             server->last_focused[server->current_desktop] = toplevel;
             break;
         }
     }
     wl_list_for_each(toplevel, &server->desktops[server->current_desktop], link) {
+        // Skip destroyed toplevels
+        if (toplevel->destroyed) {
+            continue;
+        }
         wlr_scene_node_set_enabled(&toplevel->scene_tree->node, false);
     }
     wl_list_for_each(toplevel, &server->desktops[new_desktop], link) {
+        // Skip destroyed toplevels
+        if (toplevel->destroyed) {
+            continue;
+        }
         wlr_scene_node_set_enabled(&toplevel->scene_tree->node, true);
     }
     server->current_desktop = new_desktop;
@@ -69,11 +85,15 @@ void switch_desktop(struct onatu_server *server, int new_desktop) {
         arrange_tiled_layout(server);
     }
     struct onatu_toplevel *last = server->last_focused[new_desktop];
-    if (last) {
+    if (last && !last->destroyed) {
         focus_toplevel(last, last->xdg_toplevel->base->surface);
     } else {
         if (!wl_list_empty(&server->desktops[new_desktop])) {
             wl_list_for_each(toplevel, &server->desktops[new_desktop], link) {
+                // Skip destroyed toplevels
+                if (toplevel->destroyed) {
+                    continue;
+                }
                 focus_toplevel(toplevel, toplevel->xdg_toplevel->base->surface);
                 break;
             }
@@ -100,18 +120,9 @@ bool handle_keybinding(struct onatu_server *server, xkb_keysym_t sym) {
 		}
 		struct onatu_toplevel *next_toplevel =
 			wl_container_of(server->desktops[server->current_desktop].prev, next_toplevel, link);
-		focus_toplevel(next_toplevel, next_toplevel->xdg_toplevel->base->surface);
-		break;
-	case XKB_KEY_F12:
-		/* Restore all minimized windows */
-		{
-			struct onatu_toplevel *toplevel, *tmp;
-			wl_list_for_each_safe(toplevel, tmp, &server->desktops[server->current_desktop], link) {
-				if (toplevel->minimized) {
-					toplevel->minimized = 0;
-					wlr_scene_node_set_enabled(&toplevel->scene_tree->node, true);
-				}
-			}
+		// Check if toplevel is destroyed
+		if (next_toplevel && !next_toplevel->destroyed) {
+			focus_toplevel(next_toplevel, next_toplevel->xdg_toplevel->base->surface);
 		}
 		break;
 	case XKB_KEY_Tab:
@@ -124,15 +135,27 @@ bool handle_keybinding(struct onatu_server *server, xkb_keysym_t sym) {
 		/* Find the currently focused toplevel */
 		struct wlr_surface *focused_surface = server->seat->keyboard_state.focused_surface;
 		wl_list_for_each(current, &server->desktops[server->current_desktop], link) {
+			// Skip destroyed toplevels
+			if (current->destroyed) {
+				continue;
+			}
 			if (current->xdg_toplevel->base->surface == focused_surface) {
 				next = wl_container_of(current->link.next, next, link);
+				// Find next non-destroyed toplevel
+				while (&next->link != &server->desktops[server->current_desktop] && next->destroyed) {
+					next = wl_container_of(next->link.next, next, link);
+				}
 				if (&next->link == &server->desktops[server->current_desktop]) {
 					next = wl_container_of(server->desktops[server->current_desktop].next, next, link);
+					// Find first non-destroyed toplevel
+					while (&next->link != &server->desktops[server->current_desktop] && next->destroyed) {
+						next = wl_container_of(next->link.next, next, link);
+					}
 				}
 				break;
 			}
 		}
-		if (next && next != current) {
+		if (next && next != current && !next->destroyed) {
 			wlr_log(WLR_INFO, "Alt+Tab: switching focus to next toplevel window.");
 			focus_toplevel(next, next->xdg_toplevel->base->surface);
 		} else {
@@ -143,6 +166,22 @@ bool handle_keybinding(struct onatu_server *server, xkb_keysym_t sym) {
 		server->layout = (server->layout + 1) % 3;
 		if (server->layout == LAYOUT_TILE) {
 			arrange_tiled_layout(server);
+		}
+		break;
+	case XKB_KEY_F11:
+		/* Alt+F11: Only restore minimized window, never minimize */
+		{
+			struct onatu_toplevel *minimized = NULL;
+			if (!wl_list_empty(&server->minimized_toplevels)) {
+				minimized = wl_container_of(server->minimized_toplevels.next, minimized, link);
+				if (minimized && minimized->minimized && !minimized->destroyed) {
+					wlr_log(WLR_INFO, "Alt+F11: Restoring minimized window");
+					restore_toplevel(minimized);
+					return true;
+				}
+			}
+			wlr_log(WLR_INFO, "Alt+F11: No minimized window to restore");
+			return true;
 		}
 		break;
 	case XKB_KEY_1: // Alt+1
@@ -166,9 +205,21 @@ void reset_cursor_mode(struct onatu_server *server) {
 void process_cursor_move(struct onatu_server *server, uint32_t time) {
 	/* Move the grabbed toplevel to the new position. */
 	struct onatu_toplevel *toplevel = server->grabbed_toplevel;
-	wlr_scene_node_set_position(&toplevel->scene_tree->node,
-		server->cursor->x - server->grab_x,
-		server->cursor->y - server->grab_y);
+	
+	// Check if toplevel is destroyed
+	if (!toplevel || toplevel->destroyed) {
+		wlr_log(WLR_DEBUG, "process_cursor_move: toplevel is destroyed, resetting cursor mode");
+		reset_cursor_mode(server);
+		return;
+	}
+	
+	int new_x = server->cursor->x - server->grab_x;
+	int new_y = server->cursor->y - server->grab_y;
+	
+	// Apply window constraints
+	constrain_window_position(server, toplevel, &new_x, &new_y);
+	
+	wlr_scene_node_set_position(&toplevel->scene_tree->node, new_x, new_y);
 }
 
 void process_cursor_resize(struct onatu_server *server, uint32_t time) {
@@ -183,6 +234,14 @@ void process_cursor_resize(struct onatu_server *server, uint32_t time) {
 	 * size, then commit any movement that was prepared.
 	 */
 	struct onatu_toplevel *toplevel = server->grabbed_toplevel;
+	
+	// Check if toplevel is destroyed
+	if (!toplevel || toplevel->destroyed) {
+		wlr_log(WLR_DEBUG, "process_cursor_resize: toplevel is destroyed, resetting cursor mode");
+		reset_cursor_mode(server);
+		return;
+	}
+	
 	double border_x = server->cursor->x - server->grab_x;
 	double border_y = server->cursor->y - server->grab_y;
 	int new_left = server->grab_geobox.x;
@@ -215,11 +274,18 @@ void process_cursor_resize(struct onatu_server *server, uint32_t time) {
 
 	struct wlr_box geo_box;
 	wlr_xdg_surface_get_geometry(toplevel->xdg_toplevel->base, &geo_box);
-	wlr_scene_node_set_position(&toplevel->scene_tree->node,
-		new_left - geo_box.x, new_top - geo_box.y);
-
+	
+	// Calculate new position and size
+	int new_x = new_left - geo_box.x;
+	int new_y = new_top - geo_box.y;
 	int new_width = new_right - new_left;
 	int new_height = new_bottom - new_top;
+	
+	// Apply window constraints
+	constrain_window_position(server, toplevel, &new_x, &new_y);
+	constrain_window_size(server, toplevel, &new_width, &new_height);
+	
+	wlr_scene_node_set_position(&toplevel->scene_tree->node, new_x, new_y);
 	wlr_xdg_toplevel_set_size(toplevel->xdg_toplevel, new_width, new_height);
 }
 
@@ -239,6 +305,14 @@ void process_cursor_motion(struct onatu_server *server, uint32_t time) {
 	struct wlr_surface *surface = NULL;
 	struct onatu_toplevel *toplevel = desktop_toplevel_at(server,
 			server->cursor->x, server->cursor->y, &surface, &sx, &sy);
+	
+	// Check if the returned toplevel is destroyed
+	if (toplevel && toplevel->destroyed) {
+		wlr_log(WLR_DEBUG, "process_cursor_motion: ignoring destroyed toplevel");
+		toplevel = NULL;
+		surface = NULL;
+	}
+	
 	if (!toplevel) {
 		/* If there's no toplevel under the cursor, set the cursor image to a
 		 * default. This is what makes the cursor image appear when you move it
@@ -299,14 +373,25 @@ void begin_interactive(struct onatu_toplevel *toplevel,
 	/* This function sets up an interactive move or resize operation, where the
 	 * compositor stops propegating pointer events to clients and instead
 	 * consumes them itself, to move or resize windows. */
+	
+	if (!toplevel || toplevel->destroyed || !toplevel->server || !toplevel->xdg_toplevel || 
+	    !toplevel->xdg_toplevel->base || !toplevel->scene_tree) {
+		wlr_log(WLR_ERROR, "begin_interactive: invalid toplevel structure");
+		return;
+	}
+	
 	struct onatu_server *server = toplevel->server;
 	struct wlr_surface *focused_surface =
 		server->seat->pointer_state.focused_surface;
+	
+	if (focused_surface != NULL) {
 	if (toplevel->xdg_toplevel->base->surface !=
 			wlr_surface_get_root_surface(focused_surface)) {
 		/* Deny move/resize requests from unfocused clients. */
 		return;
 	}
+	}
+	
 	server->grabbed_toplevel = toplevel;
 	server->cursor_mode = mode;
 
@@ -437,6 +522,7 @@ int server_init(struct onatu_server *server) {
 	 * https://drewdevault.com/2018/07/29/Wayland-shells.html.
 	 */
 	wl_list_init(&server->toplevels);
+	wl_list_init(&server->minimized_toplevels);
 	server->xdg_shell = wlr_xdg_shell_create(server->wl_display, 3);
 	if (!server->xdg_shell) {
 		wlr_log(WLR_ERROR, "server_init: failed to create xdg_shell");
@@ -825,7 +911,7 @@ void server_finish(struct onatu_server *server) {
 
 void focus_toplevel(struct onatu_toplevel *toplevel, struct wlr_surface *surface) {
     /* Note: this function only deals with keyboard focus. */
-    if (toplevel == NULL) {
+    if (toplevel == NULL || toplevel->minimized || toplevel->destroyed) {
         return;
     }
     struct onatu_server *server = toplevel->server;
@@ -861,4 +947,109 @@ void focus_toplevel(struct onatu_toplevel *toplevel, struct wlr_surface *surface
         wlr_seat_keyboard_notify_enter(seat, toplevel->xdg_toplevel->base->surface,
             keyboard->keycodes, keyboard->num_keycodes, &keyboard->modifiers);
     }
+} 
+
+// Window constraint functions implementation
+struct wlr_box get_usable_output_area(struct onatu_server *server, struct wlr_output *output) {
+	struct wlr_box output_box;
+	wlr_output_layout_get_box(server->output_layout, output, &output_box);
+	
+	// Reserve some space for panels/status bars (optional)
+	// For now, we use the full output area
+	return output_box;
+}
+
+void constrain_window_position(struct onatu_server *server, struct onatu_toplevel *toplevel, int *x, int *y) {
+	if (!toplevel || toplevel->destroyed || !toplevel->xdg_toplevel || !toplevel->xdg_toplevel->base) {
+		return;
+	}
+	
+	struct wlr_box geo_box;
+	wlr_xdg_surface_get_geometry(toplevel->xdg_toplevel->base, &geo_box);
+	
+	// Find the output that contains the window center
+	double win_cx = *x + geo_box.x + geo_box.width / 2.0;
+	double win_cy = *y + geo_box.y + geo_box.height / 2.0;
+	struct wlr_output *output = wlr_output_layout_output_at(server->output_layout, win_cx, win_cy);
+	
+	if (!output) {
+		// If no output found, use the first available output
+		struct onatu_output *onatu_output;
+		wl_list_for_each(onatu_output, &server->outputs, link) {
+			output = onatu_output->wlr_output;
+			break;
+		}
+		if (!output) {
+			return; // No outputs available
+		}
+	}
+	
+	struct wlr_box usable_area = get_usable_output_area(server, output);
+	
+	// Calculate minimum and maximum allowed positions
+	int min_x = usable_area.x;
+	int min_y = usable_area.y;
+	int max_x = usable_area.x + usable_area.width - geo_box.width;
+	int max_y = usable_area.y + usable_area.height - geo_box.height;
+	
+	// Ensure window has at least some visible area
+	int min_visible_width = 100;
+	int min_visible_height = 50;
+	
+	if (geo_box.width > min_visible_width) {
+		max_x = usable_area.x + usable_area.width - min_visible_width;
+	}
+	if (geo_box.height > min_visible_height) {
+		max_y = usable_area.y + usable_area.height - min_visible_height;
+	}
+	
+	// Apply constraints
+	if (*x < min_x) *x = min_x;
+	if (*y < min_y) *y = min_y;
+	if (*x > max_x) *x = max_x;
+	if (*y > max_y) *y = max_y;
+}
+
+void constrain_window_size(struct onatu_server *server, struct onatu_toplevel *toplevel, int *width, int *height) {
+	if (!toplevel || toplevel->destroyed || !toplevel->xdg_toplevel || !toplevel->xdg_toplevel->base) {
+		return;
+	}
+	
+	struct wlr_box geo_box;
+	wlr_xdg_surface_get_geometry(toplevel->xdg_toplevel->base, &geo_box);
+	
+	// Find the output that contains the window center
+	double win_cx = toplevel->scene_tree->node.x + geo_box.x + geo_box.width / 2.0;
+	double win_cy = toplevel->scene_tree->node.y + geo_box.y + geo_box.height / 2.0;
+	struct wlr_output *output = wlr_output_layout_output_at(server->output_layout, win_cx, win_cy);
+	
+	if (!output) {
+		// If no output found, use the first available output
+		struct onatu_output *onatu_output;
+		wl_list_for_each(onatu_output, &server->outputs, link) {
+			output = onatu_output->wlr_output;
+			break;
+		}
+		if (!output) {
+			return; // No outputs available
+		}
+	}
+	
+	struct wlr_box usable_area = get_usable_output_area(server, output);
+	
+	// Calculate available space for the window
+	int available_width = usable_area.width;
+	int available_height = usable_area.height;
+	
+	// Set minimum and maximum size constraints
+	int min_width = 100;
+	int min_height = 50;
+	int max_width = available_width;
+	int max_height = available_height;
+	
+	// Apply constraints
+	if (*width < min_width) *width = min_width;
+	if (*height < min_height) *height = min_height;
+	if (*width > max_width) *width = max_width;
+	if (*height > max_height) *height = max_height;
 } 

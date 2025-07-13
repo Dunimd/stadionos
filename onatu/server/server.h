@@ -35,6 +35,7 @@
 #include <wlr/render/allocator.h>
 #include <wlr/types/wlr_pointer.h>
 #include <wlr/types/wlr_keyboard.h>
+#include <linux/input-event-codes.h>
 #include <wlr/render/wlr_renderer.h>
 #include <wlr/types/wlr_xdg_shell.h>
 #include <wlr/types/wlr_compositor.h>
@@ -70,6 +71,9 @@
 #include <wlr/types/wlr_foreign_toplevel_management_v1.h>
 
 #define MAX_DESKTOPS 4
+#define TITLEBAR_HEIGHT 24
+#define DEFAULT_WINDOW_WIDTH 600
+#define DEFAULT_WINDOW_HEIGHT 400
 
 enum onatu_cursor_mode {
 	ONATU_CURSOR_MOVE,
@@ -95,6 +99,7 @@ struct onatu_server {
 	struct wlr_scene_output_layout *scene_layout;
 
 	struct wl_list toplevels;
+	struct wl_list minimized_toplevels;
 	struct wlr_xdg_shell *xdg_shell;
 	struct wl_listener new_xdg_popup;
 	struct wl_listener new_text_input;
@@ -202,6 +207,7 @@ typedef struct onatu_toplevel {
 	uint32_t last_configure_serial;
 
 	struct wlr_scene_tree *scene_tree;
+	struct wlr_scene_tree *decoration_tree;
 	struct wlr_xdg_toplevel *xdg_toplevel;
 	struct wlr_foreign_toplevel_handle_v1 *foreign_toplevel_handle;
 
@@ -224,6 +230,19 @@ typedef struct onatu_toplevel {
 	struct wlr_scene_rect *border_right;
 	struct wlr_scene_rect *border_bottom; 
 	struct wlr_scene_rect *titlebar_rect;
+	
+	struct wlr_scene_rect *app_icon_rect;
+	char app_id[64];
+	
+	struct wlr_scene_rect *btn_min_rect;
+	struct wlr_scene_rect *btn_max_rect;
+	struct wlr_scene_rect *btn_close_rect;
+	
+	int saved_minimized_scene_x, saved_minimized_scene_y;
+	int saved_minimized_width, saved_minimized_height;
+	int minimizing;
+	int restoring;
+	int destroyed; // 1 if destroyed, 0 otherwise
 } onatu_toplevel;
 
 struct onatu_popup {
@@ -252,6 +271,16 @@ void focus_toplevel(struct onatu_toplevel *toplevel, struct wlr_surface *surface
 void begin_interactive(struct onatu_toplevel *toplevel, enum onatu_cursor_mode mode, uint32_t edges);
 void move_toplevel_to_desktop(struct onatu_server *server, struct onatu_toplevel *toplevel, int target_desktop);
 struct onatu_toplevel *desktop_toplevel_at(struct onatu_server *server, double lx, double ly, struct wlr_surface **surface, double *sx, double *sy);
+
+// Window constraint functions
+void constrain_window_position(struct onatu_server *server, struct onatu_toplevel *toplevel, int *x, int *y);
+void constrain_window_size(struct onatu_server *server, struct onatu_toplevel *toplevel, int *width, int *height);
+struct wlr_box get_usable_output_area(struct onatu_server *server, struct wlr_output *output);
+
+// Window minimize functions
+void restore_toplevel(struct onatu_toplevel *toplevel);
+void minimize_toplevel(struct onatu_toplevel *toplevel);
+void toggle_toplevel_minimize(struct onatu_toplevel *toplevel);
 
 /* Server initialization */
 int server_init(struct onatu_server *server);
