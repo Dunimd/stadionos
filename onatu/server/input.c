@@ -51,12 +51,26 @@ void keyboard_handle_key(
 
 	bool handled = false;
 	uint32_t modifiers = wlr_keyboard_get_modifiers(keyboard->wlr_keyboard);
-	if ((modifiers & WLR_MODIFIER_ALT) &&
-			event->state == WL_KEYBOARD_KEY_STATE_PRESSED) {
-		/* If alt is held down and this button was _pressed_, we attempt to
-		 * process it as a compositor keybinding. */
+	if (event->state == WL_KEYBOARD_KEY_STATE_PRESSED) {
 		for (int i = 0; i < nsyms; i++) {
-			handled = handle_keybinding(server, syms[i]);
+			// Windows风格快捷键处理
+			if ((modifiers & WLR_MODIFIER_LOGO) && syms[i] == XKB_KEY_z) {
+				handled = handle_keybinding(server, XKB_KEY_z) || handled;
+			} else if ((modifiers & WLR_MODIFIER_LOGO) &&
+					   (syms[i] == XKB_KEY_Left || syms[i] == XKB_KEY_Right || syms[i] == XKB_KEY_Up || syms[i] == XKB_KEY_Down)) {
+				handled = handle_keybinding(server, syms[i]) || handled;
+			} else if (syms[i] == XKB_KEY_F11) {
+				handled = handle_keybinding(server, XKB_KEY_F11) || handled;
+			} else if ((modifiers & WLR_MODIFIER_LOGO) && syms[i] == XKB_KEY_r) {
+				handled = handle_keybinding(server, XKB_KEY_r) || handled;
+			} else if ((modifiers & WLR_MODIFIER_ALT) && syms[i] == XKB_KEY_r) {
+				handled = handle_keybinding(server, XKB_KEY_r) || handled;
+			} else {
+				// 兼容原有Alt+F2/F3/F4等
+				if ((modifiers & WLR_MODIFIER_ALT) || (modifiers & WLR_MODIFIER_LOGO) == 0) {
+					handled = handle_keybinding(server, syms[i]) || handled;
+				}
+			}
 		}
 	}
 

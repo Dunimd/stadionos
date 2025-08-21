@@ -91,11 +91,6 @@ panic = "abort"
 debug = true
 opt-level = 0
 
-[profile.test]
-panic = "unwind"
-debug = true
-opt-level = 0
-
 [features]
 default = ["alloc", "sys", "types", "debug", "global_allocator"]
 

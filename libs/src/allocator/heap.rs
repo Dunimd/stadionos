@@ -188,12 +188,12 @@ impl SystemHeap {
         self.lock_heap();
         let header = BlockHeader::from_data_ptr(ptr);
         
-        if !header.is_valid() {
+        if unsafe { !(*header).is_valid() } {
             self.unlock_heap();
             return core::ptr::null_mut();
         }
         
-        let old_size = header.size;
+        let old_size = unsafe { (*header).size };
         let new_ptr = self.allocate_block(new_size);
         
         if !new_ptr.is_null() {
@@ -273,7 +273,7 @@ impl SystemHeap {
         let header = BlockHeader::from_data_ptr(ptr);
         
         unsafe {
-            if !header.is_valid() {
+            if !(*header).is_valid() {
                 return;
             }
             
@@ -335,28 +335,33 @@ impl SystemHeap {
             return None;
         }
         
+        // Size of the newly mapped region
+        let added_size = final_size - self.size;
+        
+        // Extend accounting first
         self.size = final_size;
         
-        // Create a new free block
+        // Create a new free block that spans the newly mapped region
         let new_block = new_base as *mut BlockHeader;
         unsafe {
             *new_block = BlockHeader::new(
-                final_size - self.size - core::mem::size_of::<BlockHeader>(),
+                added_size - core::mem::size_of::<BlockHeader>(),
                 BlockState::Free
             );
         }
         
+        // Merge with the tail free space by treating it as a free block at the end
+        // and letting allocation pick it up. For simplicity, push it to free_list head.
+        unsafe {
+            (*new_block).next = self.free_list;
+            (*new_block).prev = core::ptr::null_mut();
+            if !self.free_list.is_null() {
+                (*self.free_list).prev = new_block;
+            }
+            self.free_list = new_block;
+        }
+        
         None
-    }
-    
-    /// 分配内存
-    pub fn allocate(&self, size: usize, align: usize) -> Option<*mut u8> {
-        self.alloc(size, align)
-    }
-
-    /// 释放内存
-    pub fn deallocate(&self, ptr: *mut u8, size: usize, align: usize) {
-        self.dealloc(ptr, size, align)
     }
     
     /// Aligns the given size to the heap's alignment configuration.
@@ -415,7 +420,7 @@ static mut SYSTEM_HEAP: Option<SystemHeap> = None;
 /// Initializes the global system heap with default configuration.
 pub fn init_system_heap() {
     unsafe {
-        core::ptr::write(&raw mut SYSTEM_HEAP, SystemHeap::new(HeapConfig::default()));
+        SYSTEM_HEAP = SystemHeap::new(HeapConfig::default());
     }
 }
 
@@ -423,8 +428,7 @@ pub fn init_system_heap() {
 /// Returns a pointer to the allocated memory or `null_mut()` if allocation fails.
 pub fn system_malloc(size: usize) -> *mut u8 {
     unsafe {
-        let heap_ptr = &raw mut SYSTEM_HEAP;
-        if let Some(ref mut heap) = heap_ptr.read() {
+        if let Some(heap) = SYSTEM_HEAP.as_mut() {
             heap.malloc(size)
         } else {
             core::ptr::null_mut()
@@ -436,8 +440,7 @@ pub fn system_malloc(size: usize) -> *mut u8 {
 /// Does nothing if `ptr` is `null_mut()`.
 pub fn system_free(ptr: *mut u8) {
     unsafe {
-        let heap_ptr = &raw mut SYSTEM_HEAP;
-        if let Some(ref mut heap) = heap_ptr.read() {
+        if let Some(heap) = SYSTEM_HEAP.as_mut() {
             heap.free(ptr);
         }
     }
@@ -449,26 +452,10 @@ pub fn system_free(ptr: *mut u8) {
 /// Returns a pointer to the reallocated memory or `null_mut()` if reallocation fails.
 pub fn system_realloc(ptr: *mut u8, new_size: usize) -> *mut u8 {
     unsafe {
-        let heap_ptr = &raw mut SYSTEM_HEAP;
-        if let Some(ref mut heap) = heap_ptr.read() {
+        if let Some(heap) = SYSTEM_HEAP.as_mut() {
             heap.realloc(ptr, new_size)
         } else {
             core::ptr::null_mut()
         }
     }
 }
-    
-    pub fn dealloc(&mut self, ptr: *mut u8, _layout: Layout) {
-        self.free(ptr);
-    }
-    
-    if ptr.is_null() {
-            return;
-        }
-        
-        let block = (ptr as *mut u8).sub(core::mem::size_of::<BlockHeader>()) as *mut BlockHeader;
-        unsafe {
-            (*block).is_free = true;
-            self.coalesce_blocks();
-        }
-    }

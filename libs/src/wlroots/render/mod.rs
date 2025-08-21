@@ -811,6 +811,15 @@ pub trait Renderer {
     /// `true` if the texture can be rendered, `false` otherwise.
     fn render_texture(&mut self, buffer: &Buffer, src: Option<Rectangle>, dst: Rectangle) -> bool;
     
+    /// Renders a subtexture with an explicit transform matrix, aligned with wlroots 0.19 semantics.
+    fn render_subtexture_with_matrix(
+        &mut self,
+        buffer: &Buffer,
+        src: Rectangle,
+        dst: Rectangle,
+        transform_matrix_4x4: [f32; 16],
+    ) -> bool;
+    
     /// Checks if a buffer format is supported.
     ///
     /// # Arguments
@@ -1077,6 +1086,19 @@ impl Gles2Renderer {
         
         self.transform = matrix;
     }
+
+    fn multiply_mat4(a: [f32; 16], b: [f32; 16]) -> [f32; 16] {
+        let mut r = [0.0; 16];
+        for i in 0..4 {
+            for j in 0..4 {
+                r[i*4 + j] = a[i*4 + 0] * b[0*4 + j]
+                            + a[i*4 + 1] * b[1*4 + j]
+                            + a[i*4 + 2] * b[2*4 + j]
+                            + a[i*4 + 3] * b[3*4 + j];
+            }
+        }
+        r
+    }
 }
 
 impl Renderer for Gles2Renderer {
@@ -1274,6 +1296,19 @@ impl Renderer for Gles2Renderer {
         self.stats.triangles += 2;
 
         true
+    }
+    
+    /// Renders a subtexture with an explicit transform matrix, aligned with wlroots 0.19 semantics.
+    fn render_subtexture_with_matrix(
+        &mut self,
+        buffer: &Buffer,
+        src: Rectangle,
+        dst: Rectangle,
+        transform_matrix_4x4: [f32; 16],
+    ) -> bool {
+        // Compose provided matrix with current transform
+        self.transform = Self::multiply_mat4(self.transform, transform_matrix_4x4);
+        self.render_texture(buffer, Some(src), dst)
     }
     
     /// Checks if a buffer format is supported.
@@ -1684,6 +1719,17 @@ impl Renderer for VulkanRenderer {
         self.initialized
     }
     
+    /// Renders a subtexture with an explicit transform matrix, aligned with wlroots 0.19 semantics.
+    fn render_subtexture_with_matrix(
+        &mut self,
+        _buffer: &Buffer,
+        _src: Rectangle,
+        _dst: Rectangle,
+        _transform_matrix_4x4: [f32; 16],
+    ) -> bool {
+        self.initialized
+    }
+    
     /// Checks if a buffer format is supported.
     ///
     /// # Arguments
@@ -1972,6 +2018,19 @@ impl PixmanRenderer {
         
         true
     }
+
+    fn multiply_mat4(a: [f32; 16], b: [f32; 16]) -> [f32; 16] {
+        let mut r = [0.0; 16];
+        for i in 0..4 {
+            for j in 0..4 {
+                r[i*4 + j] = a[i*4 + 0] * b[0*4 + j]
+                            + a[i*4 + 1] * b[1*4 + j]
+                            + a[i*4 + 2] * b[2*4 + j]
+                            + a[i*4 + 3] * b[3*4 + j];
+            }
+        }
+        r
+    }
 }
 
 impl Renderer for PixmanRenderer {
@@ -2196,6 +2255,24 @@ impl Renderer for PixmanRenderer {
 
     fn get_render_time(&self) -> u64 {
         self.stats.frame_time
+    }
+
+    /// Renders a subtexture with an explicit transform matrix, aligned with wlroots 0.19 semantics.
+    fn render_subtexture_with_matrix(
+        &mut self,
+        buffer: &Buffer,
+        src: Rectangle,
+        dst: Rectangle,
+        transform_matrix_4x4: [f32; 16],
+    ) -> bool {
+        let _new = Self::multiply_mat4([
+            1.0,0.0,0.0,0.0,
+            0.0,1.0,0.0,0.0,
+            0.0,0.0,1.0,0.0,
+            0.0,0.0,0.0,1.0,
+        ], transform_matrix_4x4);
+        // Software path: ignore actual raster transform for now
+        self.render_texture(buffer, Some(src), dst)
     }
 }
 
@@ -2440,5 +2517,16 @@ impl Renderer for NoopRenderer {
     /// `0` as the render time.
     fn get_render_time(&self) -> u64 {
         0
+    }
+
+    /// Renders a subtexture with an explicit transform matrix, aligned with wlroots 0.19 semantics.
+    fn render_subtexture_with_matrix(
+        &mut self,
+        _buffer: &Buffer,
+        _src: Rectangle,
+        _dst: Rectangle,
+        _transform_matrix_4x4: [f32; 16],
+    ) -> bool {
+        true
     }
 }

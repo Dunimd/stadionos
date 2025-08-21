@@ -216,6 +216,9 @@ void output_destroy(struct wl_listener *listener, void *data) {
 				wlr_scene_node_set_position(&toplevel->scene_tree->node,
 					other_box.x + (other_box.width - geo_box.width)/2,
 					other_box.y + (other_box.height - geo_box.height)/2);
+				if (toplevel->decoration_tree) wlr_scene_node_set_position(&toplevel->decoration_tree->node,
+					other_box.x + (other_box.width - geo_box.width)/2,
+					other_box.y + (other_box.height - geo_box.height)/2);
 			}
 		}
 	}

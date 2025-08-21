@@ -71,7 +71,7 @@
 #include <wlr/types/wlr_foreign_toplevel_management_v1.h>
 
 #define MAX_DESKTOPS 4
-#define TITLEBAR_HEIGHT 24
+#define TITLEBAR_HEIGHT 28
 #define DEFAULT_WINDOW_WIDTH 600
 #define DEFAULT_WINDOW_HEIGHT 400
 
@@ -88,7 +88,7 @@ struct onatu_inhibitor {
 };
 
 
-enum layout_mode { LAYOUT_STACK, LAYOUT_TILE, LAYOUT_FLOAT };
+enum layout_mode { LAYOUT_STACK, LAYOUT_TILE, LAYOUT_FLOAT, LAYOUT_MONOCLE };
 
 struct onatu_server {
 	struct wlr_scene *scene;
@@ -97,6 +97,11 @@ struct onatu_server {
 	struct wlr_renderer *renderer;
 	struct wlr_allocator *allocator;
 	struct wlr_scene_output_layout *scene_layout;
+
+	// Snap layout overlay (Win+Z)
+	struct wlr_scene_tree *snap_overlay;
+	struct wlr_scene_rect *snap_rects[3];
+	int snap_menu_visible;
 
 	struct wl_list toplevels;
 	struct wl_list minimized_toplevels;
@@ -281,6 +286,11 @@ struct wlr_box get_usable_output_area(struct onatu_server *server, struct wlr_ou
 void restore_toplevel(struct onatu_toplevel *toplevel);
 void minimize_toplevel(struct onatu_toplevel *toplevel);
 void toggle_toplevel_minimize(struct onatu_toplevel *toplevel);
+void restore_toplevel_from_maximize(struct onatu_toplevel *toplevel);
+void restore_one_minimized(struct onatu_server *server);
+
+void snap_focused_window(struct onatu_server *server, int direction);
+void fullscreen_focused_window(struct onatu_server *server);
 
 /* Server initialization */
 int server_init(struct onatu_server *server);
@@ -341,5 +351,7 @@ void server_new_pointer_pinch_update(struct wl_listener *listener, void *data);
 
 void arrange_tiled_layout(struct onatu_server *server);
 void switch_desktop(struct onatu_server *server, int new_desktop);
+void arrange_float_layout(struct onatu_server *server);
+void arrange_monocle_layout(struct onatu_server *server);
 
 #endif // ONATU_SERVER_H

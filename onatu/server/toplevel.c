@@ -73,6 +73,7 @@ void xdg_toplevel_map(struct wl_listener *listener, void *data) {
 	toplevel->target_scale = 1.0f;
 	toplevel->scale_speed = 0.05f; // ~8 frames scale up
 
+	wl_list_remove(&toplevel->link);
 	wl_list_insert(&toplevel->server->desktops[toplevel->server->current_desktop], &toplevel->link);
 
 	focus_toplevel(toplevel, toplevel->xdg_toplevel->base->surface);
@@ -97,7 +98,7 @@ void xdg_toplevel_map(struct wl_listener *listener, void *data) {
 		constrain_window_position(toplevel->server, toplevel, &pos_x, &pos_y);
 		
 		wlr_scene_node_set_position(&toplevel->scene_tree->node, pos_x, pos_y);
-		wlr_scene_node_set_position(&toplevel->decoration_tree->node, pos_x, pos_y);
+		if (toplevel->decoration_tree) wlr_scene_node_set_position(&toplevel->decoration_tree->node, pos_x, pos_y);
 	}
 }
 
@@ -144,8 +145,8 @@ void xdg_toplevel_commit(struct wl_listener *listener, void *data) {
 	if (geo_box.width > 0 && geo_box.height > 0) {
 		// Update titlebar size and position
 		if (toplevel->titlebar_rect) {
-			wlr_scene_node_set_position(&toplevel->titlebar_rect->node, -1, -TITLEBAR_HEIGHT);
-			wlr_scene_rect_set_size(toplevel->titlebar_rect, geo_box.width + 2, TITLEBAR_HEIGHT);
+			wlr_scene_node_set_position(&toplevel->titlebar_rect->node, -toplevel->border_width, -TITLEBAR_HEIGHT);
+			wlr_scene_rect_set_size(toplevel->titlebar_rect, geo_box.width + 2 * toplevel->border_width, TITLEBAR_HEIGHT);
 		}
 		
 		// Update border sizes and positions
@@ -166,21 +167,24 @@ void xdg_toplevel_commit(struct wl_listener *listener, void *data) {
 		
 		// Update app icon position
 		if (toplevel->app_icon_rect) {
-			int icon_size = 16;
+			int icon_size = 18;
 			int icon_margin = 4;
 			wlr_scene_node_set_position(&toplevel->app_icon_rect->node, 
 				icon_margin - 1, -TITLEBAR_HEIGHT + (TITLEBAR_HEIGHT - icon_size) / 2);
 		}
 		
-		// Update button positions
+		// Update button positions and sizes
 		if (toplevel->btn_min_rect && toplevel->btn_max_rect && toplevel->btn_close_rect) {
-			int btn_size = 20;
 			int btn_margin = 4;
+			int btn_size = TITLEBAR_HEIGHT - 2 * btn_margin;
 			int btn_close_x = geo_box.width + 1 - btn_margin - btn_size;
 			int btn_max_x   = btn_close_x - btn_margin - btn_size;
 			int btn_min_x   = btn_max_x   - btn_margin - btn_size;
 			int btn_y = -TITLEBAR_HEIGHT + (TITLEBAR_HEIGHT - btn_size) / 2;
 			
+			wlr_scene_rect_set_size(toplevel->btn_min_rect, btn_size, btn_size);
+			wlr_scene_rect_set_size(toplevel->btn_max_rect, btn_size, btn_size);
+			wlr_scene_rect_set_size(toplevel->btn_close_rect, btn_size, btn_size);
 			wlr_scene_node_set_position(&toplevel->btn_min_rect->node, btn_min_x, btn_y);
 			wlr_scene_node_set_position(&toplevel->btn_max_rect->node, btn_max_x, btn_y);
 			wlr_scene_node_set_position(&toplevel->btn_close_rect->node, btn_close_x, btn_y);
@@ -290,193 +294,89 @@ void xdg_toplevel_request_resize(
 }
 
 void xdg_toplevel_request_maximize(struct wl_listener *listener, void *data) {
-	struct onatu_toplevel *toplevel = wl_container_of(listener, toplevel, request_maximize);
-	struct onatu_server *server = toplevel ? toplevel->server : NULL;
-	if (!toplevel || !toplevel->scene_tree || !toplevel->decoration_tree || !toplevel->xdg_toplevel) {
-		wlr_log(WLR_ERROR, "Null pointer in maximize");
-		return;
-	}
-	if (toplevel->is_maximized) {
-		wlr_log(WLR_DEBUG, "Window is already maximized");
-		return;
-	}
-	if (!toplevel->scene_tree || !toplevel->decoration_tree) {
-		wlr_log(WLR_ERROR, "scene_tree or decoration_tree is NULL in maximize request");
-		return;
-	}
-
-	wlr_log(WLR_INFO, "Maximize request: is_maximized=%d, minimized=%d", 
-		toplevel->is_maximized, toplevel->minimized);
-
-	if (!toplevel->is_maximized) {
-		struct wlr_box geo_box;
-		wlr_xdg_surface_get_geometry(toplevel->xdg_toplevel->base, &geo_box);
-		toplevel->saved_geometry = geo_box;
-		toplevel->saved_scene_x = toplevel->scene_tree->node.x;
-		toplevel->saved_scene_y = toplevel->scene_tree->node.y;
-		
-		// Use safe defaults if saved values are invalid
-		if (toplevel->saved_geometry.width <= 0) toplevel->saved_geometry.width = DEFAULT_WINDOW_WIDTH;
-		if (toplevel->saved_geometry.height <= 0) toplevel->saved_geometry.height = DEFAULT_WINDOW_HEIGHT;
-		if (toplevel->saved_scene_x < 0) toplevel->saved_scene_x = 0;
-		if (toplevel->saved_scene_y < 0) toplevel->saved_scene_y = 0;
-		
-		// Get first available output as fallback
-		struct wlr_output *output = NULL;
-		struct onatu_output *onatu_output;
-		wl_list_for_each(onatu_output, &server->outputs, link) {
-			output = onatu_output->wlr_output;
-			break;
-		}
-		
-		if (output) {
-			struct wlr_box output_box;
-			wlr_output_layout_get_box(server->output_layout, output, &output_box);
-			
-			// Validate output box
-			if (output_box.width <= 0 || output_box.height <= 0) {
-				wlr_log(WLR_ERROR, "Invalid output box dimensions: %dx%d", output_box.width, output_box.height);
-				return;
-			}
-			
-			// For maximized windows, we need to account for titlebar and borders
-			// Calculate total decoration space needed
-			int total_border_width = toplevel->border_width * 2; // left + right borders
-			int total_border_height = toplevel->border_width * 2; // top + bottom borders
-			int total_titlebar_height = TITLEBAR_HEIGHT;
-			
-			int max_x = output_box.x + toplevel->border_width;
-			int max_y = output_box.y + TITLEBAR_HEIGHT + toplevel->border_width;
-			
-			// Window content size: output size minus decorations
-			// This ensures the window content + decorations exactly fit the screen
-			int content_width = output_box.width - total_border_width;
-			int content_height = output_box.height - total_border_height - total_titlebar_height;
-			
-			// Ensure dimensions are valid
-			if (content_width <= 0) content_width = DEFAULT_WINDOW_WIDTH;
-			if (content_height <= 0) content_height = DEFAULT_WINDOW_HEIGHT;
-			
-			// Set window position and size
-			wlr_scene_node_set_position(&toplevel->scene_tree->node, max_x, max_y);
-			wlr_scene_node_set_position(&toplevel->decoration_tree->node, max_x, max_y);
-			wlr_xdg_toplevel_set_size(toplevel->xdg_toplevel, content_width, content_height);
-			
-			// Update titlebar and border sizes for maximized state
-			if (toplevel->titlebar_rect) {
-				wlr_scene_rect_set_size(toplevel->titlebar_rect, content_width, TITLEBAR_HEIGHT);
-			}
-			
-			// Update border sizes
-			if (toplevel->border_top) {
-				wlr_scene_rect_set_size(toplevel->border_top, content_width, toplevel->border_width);
-			}
-			if (toplevel->border_bottom) {
-				wlr_scene_rect_set_size(toplevel->border_bottom, content_width, toplevel->border_width);
-				wlr_scene_node_set_position(&toplevel->border_bottom->node, 0, content_height);
-			}
-			if (toplevel->border_left) {
-				wlr_scene_rect_set_size(toplevel->border_left, toplevel->border_width, content_height);
-			}
-			if (toplevel->border_right) {
-				wlr_scene_rect_set_size(toplevel->border_right, toplevel->border_width, content_height);
-				wlr_scene_node_set_position(&toplevel->border_right->node, content_width, 0);
-			}
-			
-			// Update button positions for maximized state
-			if (toplevel->btn_min_rect && toplevel->btn_max_rect && toplevel->btn_close_rect) {
-				int btn_size = 20;
-				int btn_margin = 4;
-				int btn_close_x = content_width - btn_margin - btn_size;
-				int btn_max_x   = btn_close_x - btn_margin - btn_size;
-				int btn_min_x   = btn_max_x   - btn_margin - btn_size;
-				int btn_y = -TITLEBAR_HEIGHT + (TITLEBAR_HEIGHT - btn_size) / 2;
-				
-				wlr_scene_node_set_position(&toplevel->btn_min_rect->node, btn_min_x, btn_y);
-				wlr_scene_node_set_position(&toplevel->btn_max_rect->node, btn_max_x, btn_y);
-				wlr_scene_node_set_position(&toplevel->btn_close_rect->node, btn_close_x, btn_y);
-			}
-			
-			wlr_log(WLR_INFO, "Window maximized: %s to %dx%d at (%d,%d) (titlebar=%d, border=%d, total_decorations=%dx%d)", 
-				toplevel->xdg_toplevel->title ? toplevel->xdg_toplevel->title : "Unknown",
-				content_width, content_height, max_x, max_y, TITLEBAR_HEIGHT, toplevel->border_width,
-				total_border_width, total_border_height + total_titlebar_height);
-		} else {
-			// No output available, use default
-			wlr_scene_node_set_position(&toplevel->scene_tree->node, 0, 0);
-			wlr_scene_node_set_position(&toplevel->decoration_tree->node, 0, 0);
-			wlr_xdg_toplevel_set_size(toplevel->xdg_toplevel, DEFAULT_WINDOW_WIDTH, DEFAULT_WINDOW_HEIGHT);
-			wlr_log(WLR_INFO, "Window maximized (no output): %s", 
-				toplevel->xdg_toplevel->title ? toplevel->xdg_toplevel->title : "Unknown");
-		}
-		
-		toplevel->is_maximized = 1;
-	} else {
-		if (toplevel->is_maximized == 0) {
-			wlr_log(WLR_ERROR, "Restore called but window is not maximized");
-			return;
-		}
-		if (!toplevel->scene_tree || !toplevel->decoration_tree) {
-			wlr_log(WLR_ERROR, "scene_tree or decoration_tree is NULL in restore");
-			return;
-		}
-		// Restore window
-		int restore_width = toplevel->saved_geometry.width > 0 ? toplevel->saved_geometry.width : DEFAULT_WINDOW_WIDTH;
-		int restore_height = toplevel->saved_geometry.height > 0 ? toplevel->saved_geometry.height : DEFAULT_WINDOW_HEIGHT;
-		int restore_x = toplevel->saved_scene_x >= 0 ? toplevel->saved_scene_x : 0;
-		int restore_y = toplevel->saved_scene_y >= 0 ? toplevel->saved_scene_y : 0;
-		
-		wlr_scene_node_set_position(&toplevel->scene_tree->node, restore_x, restore_y);
-		wlr_scene_node_set_position(&toplevel->decoration_tree->node, restore_x, restore_y);
-		wlr_xdg_toplevel_set_size(toplevel->xdg_toplevel, restore_width, restore_height);
-		
-		// Restore titlebar and border sizes
-		if (toplevel->titlebar_rect) {
-			wlr_scene_rect_set_size(toplevel->titlebar_rect, restore_width, TITLEBAR_HEIGHT);
-		}
-		
-		// Restore border sizes
-		if (toplevel->border_top) {
-			wlr_scene_rect_set_size(toplevel->border_top, restore_width, toplevel->border_width);
-		}
-		if (toplevel->border_bottom) {
-			wlr_scene_rect_set_size(toplevel->border_bottom, restore_width, toplevel->border_width);
-			wlr_scene_node_set_position(&toplevel->border_bottom->node, 0, restore_height);
-		}
-		if (toplevel->border_left) {
-			wlr_scene_rect_set_size(toplevel->border_left, toplevel->border_width, restore_height);
-		}
-		if (toplevel->border_right) {
-			wlr_scene_rect_set_size(toplevel->border_right, toplevel->border_width, restore_height);
-			wlr_scene_node_set_position(&toplevel->border_right->node, restore_width, 0);
-		}
-		
-		// Restore button positions
-		if (toplevel->btn_min_rect && toplevel->btn_max_rect && toplevel->btn_close_rect) {
-			int btn_size = 20;
-			int btn_margin = 4;
-			int btn_close_x = restore_width - btn_margin - btn_size;
-			int btn_max_x   = btn_close_x - btn_margin - btn_size;
-			int btn_min_x   = btn_max_x   - btn_margin - btn_size;
-			int btn_y = -TITLEBAR_HEIGHT + (TITLEBAR_HEIGHT - btn_size) / 2;
-			
-			wlr_scene_node_set_position(&toplevel->btn_min_rect->node, btn_min_x, btn_y);
-			wlr_scene_node_set_position(&toplevel->btn_max_rect->node, btn_max_x, btn_y);
-			wlr_scene_node_set_position(&toplevel->btn_close_rect->node, btn_close_x, btn_y);
-		}
-		
-		wlr_log(WLR_INFO, "Window unmaximized: %s to %dx%d at (%d,%d)", 
-			toplevel->xdg_toplevel->title ? toplevel->xdg_toplevel->title : "Unknown",
-			restore_width, restore_height, restore_x, restore_y);
-		
-		toplevel->is_maximized = 0;
-	}
-	
-	// Update state
-	wlr_xdg_surface_schedule_configure(toplevel->xdg_toplevel->base);
-	wlr_foreign_toplevel_handle_v1_set_maximized(toplevel->foreign_toplevel_handle, toplevel->is_maximized);
-	
-	wlr_log(WLR_DEBUG, "Maximize request completed: is_maximized=%d", toplevel->is_maximized);
+    struct onatu_toplevel *toplevel = wl_container_of(listener, toplevel, request_maximize);
+    struct onatu_server *server = toplevel ? toplevel->server : NULL;
+    if (!toplevel || !toplevel->scene_tree || !toplevel->decoration_tree || !toplevel->xdg_toplevel) {
+        wlr_log(WLR_ERROR, "Null pointer in maximize");
+        return;
+    }
+    if (toplevel->is_maximized) {
+        restore_toplevel_from_maximize(toplevel);
+    } else {
+        // 只在未最大化时保存原始位置和大小
+        struct wlr_box geo_box;
+        wlr_xdg_surface_get_geometry(toplevel->xdg_toplevel->base, &geo_box);
+        toplevel->saved_geometry = geo_box;
+        toplevel->saved_scene_x = toplevel->scene_tree->node.x;
+        toplevel->saved_scene_y = toplevel->scene_tree->node.y;
+        if (toplevel->saved_geometry.width <= 0) toplevel->saved_geometry.width = DEFAULT_WINDOW_WIDTH;
+        if (toplevel->saved_geometry.height <= 0) toplevel->saved_geometry.height = DEFAULT_WINDOW_HEIGHT;
+        if (toplevel->saved_scene_x < 0) toplevel->saved_scene_x = 0;
+        if (toplevel->saved_scene_y < 0) toplevel->saved_scene_y = 0;
+        struct wlr_output *output = NULL;
+        struct onatu_output *onatu_output;
+        wl_list_for_each(onatu_output, &server->outputs, link) {
+            output = onatu_output->wlr_output;
+            break;
+        }
+        if (output) {
+            struct wlr_box output_box;
+            wlr_output_layout_get_box(server->output_layout, output, &output_box);
+            int total_border_width = toplevel->border_width * 2;
+            int total_titlebar_height = TITLEBAR_HEIGHT;
+            int max_x = output_box.x + toplevel->border_width;
+            int max_y = output_box.y + TITLEBAR_HEIGHT + toplevel->border_width;
+            int content_width = output_box.width - total_border_width;
+            int content_height = output_box.height - total_titlebar_height - toplevel->border_width * 2;
+            if (content_width <= 0) content_width = DEFAULT_WINDOW_WIDTH;
+            if (content_height <= 0) content_height = DEFAULT_WINDOW_HEIGHT;
+            wlr_scene_node_set_position(&toplevel->scene_tree->node, max_x, max_y);
+            if (toplevel->decoration_tree) wlr_scene_node_set_position(&toplevel->decoration_tree->node, max_x, max_y);
+            wlr_xdg_toplevel_set_size(toplevel->xdg_toplevel, content_width, content_height);
+            if (toplevel->titlebar_rect) {
+                wlr_scene_rect_set_size(toplevel->titlebar_rect, content_width, TITLEBAR_HEIGHT);
+            }
+            if (toplevel->border_top) {
+                wlr_scene_rect_set_size(toplevel->border_top, content_width, toplevel->border_width);
+            }
+            if (toplevel->border_bottom) {
+                wlr_scene_rect_set_size(toplevel->border_bottom, content_width, toplevel->border_width);
+                wlr_scene_node_set_position(&toplevel->border_bottom->node, 0, content_height);
+            }
+            if (toplevel->border_left) {
+                wlr_scene_rect_set_size(toplevel->border_left, toplevel->border_width, content_height);
+            }
+            if (toplevel->border_right) {
+                wlr_scene_rect_set_size(toplevel->border_right, toplevel->border_width, content_height);
+                wlr_scene_node_set_position(&toplevel->border_right->node, content_width, 0);
+            }
+            if (toplevel->btn_min_rect && toplevel->btn_max_rect && toplevel->btn_close_rect) {
+                int btn_size = 22;
+                int btn_margin = 4;
+                int btn_close_x = content_width - btn_margin - btn_size;
+                int btn_max_x   = btn_close_x - btn_margin - btn_size;
+                int btn_min_x   = btn_max_x   - btn_margin - btn_size;
+                int btn_y = -TITLEBAR_HEIGHT + (TITLEBAR_HEIGHT - btn_size) / 2;
+                wlr_scene_node_set_position(&toplevel->btn_min_rect->node, btn_min_x, btn_y);
+                wlr_scene_node_set_position(&toplevel->btn_max_rect->node, btn_max_x, btn_y);
+                wlr_scene_node_set_position(&toplevel->btn_close_rect->node, btn_close_x, btn_y);
+            }
+            wlr_log(WLR_INFO, "Window maximized: %s to %dx%d at (%d,%d) (titlebar=%d, border=%d)",
+                toplevel->xdg_toplevel->title ? toplevel->xdg_toplevel->title : "Unknown",
+                content_width, content_height, max_x, max_y, TITLEBAR_HEIGHT, toplevel->border_width);
+        } else {
+            wlr_scene_node_set_position(&toplevel->scene_tree->node, 0, 0);
+            if (toplevel->decoration_tree) wlr_scene_node_set_position(&toplevel->decoration_tree->node, 0, 0);
+            wlr_xdg_toplevel_set_size(toplevel->xdg_toplevel, DEFAULT_WINDOW_WIDTH, DEFAULT_WINDOW_HEIGHT);
+            wlr_log(WLR_INFO, "Window maximized (no output): %s",
+                toplevel->xdg_toplevel->title ? toplevel->xdg_toplevel->title : "Unknown");
+        }
+        toplevel->is_maximized = 1;
+    }
+    wlr_xdg_surface_schedule_configure(toplevel->xdg_toplevel->base);
+    wlr_foreign_toplevel_handle_v1_set_maximized(toplevel->foreign_toplevel_handle, toplevel->is_maximized);
+    wlr_log(WLR_DEBUG, "Maximize request completed: is_maximized=%d", toplevel->is_maximized);
+    focus_toplevel(toplevel, toplevel->xdg_toplevel->base->surface);
 }
 
 void xdg_toplevel_request_fullscreen(struct wl_listener *listener, void *data) {
@@ -496,6 +396,7 @@ void xdg_toplevel_request_fullscreen(struct wl_listener *listener, void *data) {
 		if (output) {
 			wlr_output_layout_get_box(server->output_layout, output, &output_box);
 			wlr_scene_node_set_position(&toplevel->scene_tree->node, output_box.x, output_box.y);
+			if (toplevel->decoration_tree) wlr_scene_node_set_position(&toplevel->decoration_tree->node, output_box.x, output_box.y);
 			wlr_xdg_toplevel_set_size(toplevel->xdg_toplevel, output_box.width, output_box.height);
 			
 			// Hide decorations in fullscreen mode
@@ -506,6 +407,7 @@ void xdg_toplevel_request_fullscreen(struct wl_listener *listener, void *data) {
 		toplevel->is_fullscreen = 1;
 	} else {
 		wlr_scene_node_set_position(&toplevel->scene_tree->node, toplevel->saved_scene_x, toplevel->saved_scene_y);
+		if (toplevel->decoration_tree) wlr_scene_node_set_position(&toplevel->decoration_tree->node, toplevel->saved_scene_x, toplevel->saved_scene_y);
 		wlr_xdg_toplevel_set_size(toplevel->xdg_toplevel, toplevel->saved_geometry.width, toplevel->saved_geometry.height);
 		
 		// Show decorations when exiting fullscreen
@@ -593,7 +495,7 @@ void restore_toplevel(struct onatu_toplevel *toplevel) {
 	if (restore_width <= 0) restore_width = DEFAULT_WINDOW_WIDTH;
 	if (restore_height <= 0) restore_height = DEFAULT_WINDOW_HEIGHT;
 	wlr_scene_node_set_position(&toplevel->scene_tree->node, restore_x, restore_y);
-	wlr_scene_node_set_position(&toplevel->decoration_tree->node, restore_x, restore_y);
+	if (toplevel->decoration_tree) wlr_scene_node_set_position(&toplevel->decoration_tree->node, restore_x, restore_y);
 	wlr_xdg_toplevel_set_size(toplevel->xdg_toplevel, restore_width, restore_height);
 	// Clear minimized state
 	toplevel->minimized = 0;
@@ -608,6 +510,54 @@ void restore_toplevel(struct onatu_toplevel *toplevel) {
 	wlr_log(WLR_INFO, "Window restored: %s to %dx%d at (%d,%d)", 
 		toplevel->xdg_toplevel->title ? toplevel->xdg_toplevel->title : "Unknown",
 		restore_width, restore_height, restore_x, restore_y);
+}
+
+void restore_toplevel_from_maximize(struct onatu_toplevel *toplevel) {
+    if (!toplevel) return;
+    int restore_width = toplevel->saved_geometry.width > 0 ? toplevel->saved_geometry.width : DEFAULT_WINDOW_WIDTH;
+    int restore_height = toplevel->saved_geometry.height > 0 ? toplevel->saved_geometry.height : DEFAULT_WINDOW_HEIGHT;
+    int restore_x = toplevel->saved_scene_x >= 0 ? toplevel->saved_scene_x : 0;
+    int restore_y = toplevel->saved_scene_y >= 0 ? toplevel->saved_scene_y : 0;
+    wlr_scene_node_set_position(&toplevel->scene_tree->node, restore_x, restore_y);
+    if (toplevel->decoration_tree) wlr_scene_node_set_position(&toplevel->decoration_tree->node, restore_x, restore_y);
+    wlr_xdg_toplevel_set_size(toplevel->xdg_toplevel, restore_width, restore_height);
+    if (toplevel->titlebar_rect) {
+        wlr_scene_rect_set_size(toplevel->titlebar_rect, restore_width, TITLEBAR_HEIGHT);
+    }
+    if (toplevel->border_top) {
+        wlr_scene_rect_set_size(toplevel->border_top, restore_width, toplevel->border_width);
+    }
+    if (toplevel->border_bottom) {
+        wlr_scene_rect_set_size(toplevel->border_bottom, restore_width, toplevel->border_width);
+        wlr_scene_node_set_position(&toplevel->border_bottom->node, 0, restore_height);
+    }
+    if (toplevel->border_left) {
+        wlr_scene_rect_set_size(toplevel->border_left, toplevel->border_width, restore_height);
+    }
+    if (toplevel->border_right) {
+        wlr_scene_rect_set_size(toplevel->border_right, toplevel->border_width, restore_height);
+        wlr_scene_node_set_position(&toplevel->border_right->node, restore_width, 0);
+    }
+    if (toplevel->btn_min_rect && toplevel->btn_max_rect && toplevel->btn_close_rect) {
+        int btn_margin = 4;
+        int btn_size = TITLEBAR_HEIGHT - 2 * btn_margin;
+        int btn_close_x = restore_width - btn_margin - btn_size;
+        int btn_max_x   = btn_close_x - btn_margin - btn_size;
+        int btn_min_x   = btn_max_x   - btn_margin - btn_size;
+        int btn_y = -TITLEBAR_HEIGHT + (TITLEBAR_HEIGHT - btn_size) / 2;
+        wlr_scene_rect_set_size(toplevel->btn_min_rect, btn_size, btn_size);
+        wlr_scene_rect_set_size(toplevel->btn_max_rect, btn_size, btn_size);
+        wlr_scene_rect_set_size(toplevel->btn_close_rect, btn_size, btn_size);
+        wlr_scene_node_set_position(&toplevel->btn_min_rect->node, btn_min_x, btn_y);
+        wlr_scene_node_set_position(&toplevel->btn_max_rect->node, btn_max_x, btn_y);
+        wlr_scene_node_set_position(&toplevel->btn_close_rect->node, btn_close_x, btn_y);
+    }
+    toplevel->is_maximized = 0;
+    wlr_xdg_surface_schedule_configure(toplevel->xdg_toplevel->base);
+    wlr_foreign_toplevel_handle_v1_set_maximized(toplevel->foreign_toplevel_handle, toplevel->is_maximized);
+    wlr_log(WLR_INFO, "Window unmaximized (from drag): %s to %dx%d at (%d,%d)",
+        toplevel->xdg_toplevel->title ? toplevel->xdg_toplevel->title : "Unknown",
+        restore_width, restore_height, restore_x, restore_y);
 }
 
 void xdg_toplevel_ack_configure(struct wl_listener *listener, void *data) {
@@ -650,7 +600,7 @@ void server_new_xdg_toplevel(struct wl_listener *listener, void *data) {
 	toplevel->is_fullscreen = 0;
 
 	float border_color[4] = {1.0f, 1.0f, 1.0f, 0.85f};
-	int border_width = 1;
+	int border_width = 2;
 	toplevel->border_width = border_width;
 	
 	// Get initial window size for proper border/titlebar sizing
@@ -684,8 +634,8 @@ void server_new_xdg_toplevel(struct wl_listener *listener, void *data) {
 
 	// Create titlebar with proper initial size
 	float titlebar_bg[4] = {0.95f, 0.97f, 1.0f, 0.92f};
-	struct wlr_scene_rect *titlebar_rect = wlr_scene_rect_create(toplevel->decoration_tree, initial_width, TITLEBAR_HEIGHT, titlebar_bg);
-	wlr_scene_node_set_position(&titlebar_rect->node, 0, -TITLEBAR_HEIGHT);
+	struct wlr_scene_rect *titlebar_rect = wlr_scene_rect_create(toplevel->decoration_tree, initial_width + 2 * border_width, TITLEBAR_HEIGHT, titlebar_bg);
+	wlr_scene_node_set_position(&titlebar_rect->node, -border_width, -TITLEBAR_HEIGHT);
 	toplevel->titlebar_rect = titlebar_rect;
 	
 	// Debug: Log titlebar creation
@@ -700,7 +650,7 @@ void server_new_xdg_toplevel(struct wl_listener *listener, void *data) {
 		strcpy(toplevel->app_id, "unknown");
 	}
 	
-	int icon_size = 16;
+	int icon_size = 18;
 	int icon_margin = 4;
 	float icon_color[4];
 	generate_app_icon_color(toplevel->app_id, icon_color);
@@ -708,8 +658,8 @@ void server_new_xdg_toplevel(struct wl_listener *listener, void *data) {
 	wlr_scene_node_set_position(&toplevel->app_icon_rect->node, 
 		icon_margin, -TITLEBAR_HEIGHT + (TITLEBAR_HEIGHT - icon_size) / 2);
 	
-	int btn_size = 20;
 	int btn_margin = 4;
+	int btn_size = TITLEBAR_HEIGHT - 2 * btn_margin;
 	float btn_min_color[4]   = {0.75f, 0.75f, 0.75f, 1.0f};
 	float btn_max_color[4]   = {0.75f, 0.75f, 0.75f, 1.0f};
 	float btn_close_color[4] = {0.95f, 0.25f, 0.25f, 1.0f};
@@ -792,7 +742,7 @@ void server_new_xdg_toplevel(struct wl_listener *listener, void *data) {
 		constrain_window_position(server, toplevel, &pos_x, &pos_y);
 		
 		wlr_scene_node_set_position(&toplevel->scene_tree->node, pos_x, pos_y);
-		wlr_scene_node_set_position(&toplevel->decoration_tree->node, pos_x, pos_y);
+		if (toplevel->decoration_tree) wlr_scene_node_set_position(&toplevel->decoration_tree->node, pos_x, pos_y);
 	}
 	wl_list_insert(&server->desktops[server->current_desktop], &toplevel->link);
 } 

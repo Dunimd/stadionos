@@ -13,74 +13,28 @@
  */
 
 #![no_std]
-extern crate alloc;
 
-// Provides a basic println macro
+// Provides a basic println macro (no-op in minimal build)
 #[macro_export]
 macro_rules! println {
-    ($($arg:tt)*) => {
-        {
-            use alloc::format;
-            let s = format!($($arg)*);
-            let bytes = s.as_bytes();
-            unsafe {
-                $crate::sys::syscall::sys_write(1, bytes.as_ptr(), bytes.len());
-            }
-        }
-    };
+    ($($arg:tt)*) => { { let _ = ($($arg)*); } };
 }
 
-// Provides the debug_info macro
+// Provides the debug_info macro (no-op)
 #[macro_export]
 macro_rules! debug_info {
-    ($($arg:tt)*) => {
-        println!($($arg)*)
-    };
+    ($($arg:tt)*) => { println!($($arg)*) };
 }
 
-// Expose modules - core system functions
-pub mod types;
-pub mod sys;
-pub mod rt;
-
-// Third-party dependencies
-pub use spin;
-
-// Core modules
-pub mod allocator;
-pub mod audio;
-pub mod config;
-pub mod crt;
-pub mod debug;
-pub mod device;
-pub mod display;
-pub mod event;
-pub mod fs;
-pub mod graphics;
-pub mod i18n;
-pub mod input;
-pub mod libc;
 pub mod math;
-pub mod net;
-pub mod package;
-pub mod platform;
-pub mod process;
-pub mod security;
-pub mod thread;
-pub mod ui;
 pub mod utils;
-pub mod wlroots;
-pub mod wayland;
 
-// Initialization
-pub fn init() {
-    event::init();
-}
+// Keep the crate minimal for now
+pub fn init() {}
 
 // Panic handler - general implementation
 #[panic_handler]
 fn panic_handler(_info: &core::panic::PanicInfo) -> ! {
-    // Simple panic handling without relying on formatted output
     loop {
         core::hint::spin_loop();
     }

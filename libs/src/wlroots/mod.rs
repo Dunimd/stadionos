@@ -272,29 +272,28 @@ pub struct OutputMode {
     pub preferred: bool,
 }
 
-/// Output state.
-/// 
-/// This struct holds the state information of an output, including its enabled status,
-/// scale factor, transform, and buffer.
 #[derive(Debug, Clone)]
-pub struct OutputState {
-    /// Indicates whether the output is enabled.
-    pub enabled: bool,
-    /// The scale factor of the output.
-    pub scale: f32,
-    /// The transform applied to the output.
-    pub transform: Transform,
-    /// Indicates whether adaptive sync is enabled for the output.
-    pub adaptive_sync: bool,
-    /// The damaged region of the output.
-    pub damage: Region,
-    /// The buffer associated with the output.
-    pub buffer: Option<Buffer>,
+pub struct OutputEvents {
+    pub damage: Option<fn(&Output, &Region)>,
+    pub frame: Option<fn(&Output)>,
 }
 
-/// Implements the `Default` trait for `OutputState`.
-/// 
-/// Returns a new `OutputState` with default values.
+impl Default for OutputEvents {
+    fn default() -> Self {
+        Self { damage: None, frame: None }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct OutputState {
+    pub enabled: bool,
+    pub scale: f32,
+    pub transform: Transform,
+    pub adaptive_sync: bool,
+    pub pending_damage: Region,
+    pub pending_buffer: Option<Buffer>,
+}
+
 impl Default for OutputState {
     fn default() -> Self {
         Self {
@@ -302,8 +301,8 @@ impl Default for OutputState {
             scale: 1.0,
             transform: Transform::Normal,
             adaptive_sync: false,
-            damage: Region::new(),
-            buffer: None,
+            pending_damage: Region::new(),
+            pending_buffer: None,
         }
     }
 }
@@ -340,6 +339,17 @@ pub struct Output {
     pub needs_frame: bool,
     /// Indicates whether a frame is pending for the output.
     pub frame_pending: bool,
+    pub events: OutputEvents,
+    /// Active gamma LUT size (entries)
+    pub gamma_size: u32,
+    /// Active gamma LUT
+    pub active_gamma: Option<Vec<u16>>,
+    /// Pending gamma LUT for next commit
+    pub pending_gamma: Option<Vec<u16>>,
+    /// Cursor state with float scale
+    pub cursor: CursorState,
+    /// Present feedback info
+    pub present: PresentFeedback,
 }
 
 impl Output {
@@ -365,6 +375,12 @@ impl Output {
             state: OutputState::default(),
             needs_frame: false,
             frame_pending: false,
+            events: OutputEvents::default(),
+            gamma_size: 0,
+            active_gamma: None,
+            pending_gamma: None,
+            cursor: CursorState::default(),
+            present: PresentFeedback::default(),
         }
     }
 
@@ -544,6 +560,76 @@ impl Output {
         let height_mm = (self.height as f32 / dpi * 25.4) as i32;
         (width_mm, height_mm)
     }
+
+    /// Configure gamma LUT size (must match pending LUT length on commit)
+    pub fn set_gamma_size(&mut self, size: u32) { self.gamma_size = size; }
+
+    /// Stage a gamma LUT for next commit
+    pub fn set_gamma_lut_pending(&mut self, lut: Vec<u16>) -> bool {
+        if self.gamma_size == 0 || lut.len() as u32 != self.gamma_size { return false; }
+        self.pending_gamma = Some(lut);
+        true
+    }
+
+    /// Access active gamma LUT
+    pub fn gamma_lut(&self) -> Option<&[u16]> { self.active_gamma.as_deref() }
+
+    /// Cursor APIs (float scale per 0.19 expectations)
+    pub fn set_cursor_scale(&mut self, scale: f32) { self.cursor.scale = if scale > 0.0 { scale } else { 1.0 }; }
+    pub fn set_cursor_position(&mut self, x: f32, y: f32) { self.cursor.x = x; self.cursor.y = y; }
+    pub fn show_cursor(&mut self) { self.cursor.visible = true; }
+    pub fn hide_cursor(&mut self) { self.cursor.visible = false; }
+
+    /// Present feedback getters
+    pub fn frame_sequence(&self) -> u64 { self.present.frame_seq }
+    pub fn last_present_time_ns(&self) -> u64 { self.present.last_present_ns }
+
+    /// Test whether the current pending state can be committed (wlroots 0.19 style)
+    pub fn test(&self) -> bool {
+        // Minimal rules: must be enabled and have a mode; if buffer set, it must be valid
+        if !self.state.enabled || self.current_mode.is_none() {
+            return false;
+        }
+        if let Some(ref buf) = self.state.pending_buffer {
+            if !buf.is_valid() { return false; }
+        }
+        if let Some(ref lut) = self.pending_gamma {
+            if self.gamma_size == 0 || lut.len() as u32 != self.gamma_size { return false; }
+        }
+        true
+    }
+
+    /// Commit the pending state to the output (wlroots 0.19 style)
+    pub fn commit(&mut self) -> bool {
+        if !self.test() { return false; }
+        // Emit damage event before applying
+        if let Some(cb) = self.events.damage { cb(self, &self.state.pending_damage); }
+        // Apply buffer (no real scanout here)
+        if let Some(_buf) = self.state.pending_buffer.take() {
+            // Present would happen here
+        }
+        // Apply gamma
+        if let Some(lut) = self.pending_gamma.take() { self.active_gamma = Some(lut); }
+        // Clear pending damage
+        self.state.pending_damage.clear();
+        // Update present feedback (simulate monotonic advance)
+        self.present.frame_seq = self.present.frame_seq.wrapping_add(1);
+        self.present.last_present_ns = self.present.last_present_ns.saturating_add(16_666_667);
+        // Mark frame done
+        self.frame_pending = false;
+        if let Some(cb) = self.events.frame { cb(self); }
+        true
+    }
+
+    /// Schedule damage to be applied on next commit
+    pub fn damage_region(&mut self, x: i32, y: i32, width: i32, height: i32) {
+        self.state.pending_damage.add_rect(x, y, width, height);
+    }
+
+    /// Queue a buffer for next commit
+    pub fn set_buffer(&mut self, buffer: Option<Buffer>) {
+        self.state.pending_buffer = buffer;
+    }
 }
 
 /// Buffer abstraction.
@@ -561,6 +647,10 @@ pub struct Buffer {
     pub data: *mut u8,
     /// The size of the buffer data in bytes.
     pub size: usize,
+    /// Optional DMABUF metadata when imported from dmabuf
+    pub dmabuf: Option<DmabufMeta>,
+    /// Lock count for readers of the buffer (lock/unlock semantics)
+    lock_count: core::cell::Cell<u32>,
 }
 
 impl Buffer {
@@ -582,8 +672,35 @@ impl Buffer {
             format,
             data,
             size,
+            dmabuf: None,
+            lock_count: core::cell::Cell::new(0),
         }
     }
+
+    /// Construct a buffer from DMABUF metadata (no direct CPU pointer)
+    pub fn from_dmabuf(meta: DmabufMeta) -> Self {
+        Self {
+            width: meta.width,
+            height: meta.height,
+            format: meta.fourcc,
+            data: core::ptr::null_mut(),
+            size: 0,
+            dmabuf: Some(meta),
+            lock_count: core::cell::Cell::new(0),
+        }
+    }
+
+    /// Returns true if this buffer originates from DMABUF
+    pub fn is_dmabuf(&self) -> bool { self.dmabuf.is_some() }
+
+    /// Locks the buffer for reading (increments lock counter)
+    pub fn lock(&self) { let c = self.lock_count.get(); self.lock_count.set(c.saturating_add(1)); }
+
+    /// Unlocks the buffer (decrements lock counter)
+    pub fn unlock(&self) { let c = self.lock_count.get(); self.lock_count.set(c.saturating_sub(1)); }
+
+    /// Current lock count
+    pub fn lock_count(&self) -> u32 { self.lock_count.get() }
 
     /// Gets the pixel format of the buffer.
     /// 
@@ -1441,6 +1558,49 @@ impl Callback {
         // Simplified version - no actual delay for now
         Self::new(func)
     }
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct CursorState {
+    pub x: f32,
+    pub y: f32,
+    pub scale: f32,
+    pub visible: bool,
+}
+
+impl Default for CursorState {
+    fn default() -> Self {
+        Self { x: 0.0, y: 0.0, scale: 1.0, visible: true }
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct PresentFeedback {
+    pub frame_seq: u64,
+    pub last_present_ns: u64,
+}
+
+impl Default for PresentFeedback {
+    fn default() -> Self {
+        Self { frame_seq: 0, last_present_ns: 0 }
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct DmabufPlane {
+    pub fd: i32,
+    pub offset: u32,
+    pub stride: u32,
+}
+
+#[derive(Debug, Clone)]
+pub struct DmabufMeta {
+    pub fourcc: u32,
+    pub width: i32,
+    pub height: i32,
+    pub modifier_hi: u32,
+    pub modifier_lo: u32,
+    pub planes: Vec<DmabufPlane>,
 }
 
 // Export core types
