@@ -1,0 +1,135 @@
+[package]
+name = "Polaris"
+version = "0.1.0"
+edition = "2021"
+authors = ["StadionOS Team"]
+license = "GNU General Public License, v. 2.0"
+keywords = ["os", "system", "graphics", "audio", "input", "polaris"]
+categories = ["os", "graphics", "multimedia"]
+exclude = ["target/**", ".git/**", "*.tmp"]
+
+[lib]
+name = "polaris"
+crate-type = ["rlib", "staticlib", "cdylib"]
+path = "src/lib.rs"
+
+[[bin]]
+name = "polaris-pkg"
+path = "src/bin/pkg.rs"
+required-features = ["package"]
+
+[[example]]
+name = "hello_world"
+path = "examples/hello_world.rs"
+
+[[example]]
+name = "file_operations"
+path = "examples/file_operations.rs"
+required-features = ["fs"]
+
+[[example]]
+name = "network_client"
+path = "examples/network_client.rs"
+required-features = ["net"]
+
+[[example]]
+name = "graphics_demo"
+path = "examples/graphics_demo.rs"
+required-features = ["graphics"]
+
+[dependencies]
+# 核心依赖 - 全部no_std兼容
+bitflags = { version = "2.4", default-features = false }
+hashbrown = { version = "0.14", default-features = false, features = ["ahash"] }
+spin = { version = "0.9", default-features = false, features = ["spin_mutex", "rwlock"] }
+num_cpus = { version = "1.16", default-features = false, optional = true }
+libc = { version = "0.2", default-features = false, optional = true }
+once_cell = { version = "1.19.0", default-features = false, features = ["critical-section"] }
+critical-section = { version = "1.1.2", default-features = false }
+libm = { version = "0.2.8", default-features = false }
+log = { version = "0.4", default-features = false }
+
+# 图形渲染依赖（暂时移除复杂依赖，专注于核心逻辑）
+# ash = { version = "0.37", default-features = false, optional = true }
+# raw-window-handle = { version = "0.5", default-features = false, optional = true }
+
+# EGL/OpenGL ES 2.0依赖（暂时移除复杂依赖）
+# khronos-egl = { version = "4.1", default-features = false, optional = true }
+# gl = { version = "0.14", default-features = false, optional = true }
+
+# 可选依赖
+serde = { version = "1.0", default-features = false, features = ["derive", "alloc"], optional = true }
+serde_json = { version = "1.0", default-features = false, features = ["alloc"], optional = true }
+
+# 平台特定依赖
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = { version = "0.2", default-features = false }
+
+[target.'cfg(not(target_os = "none"))'.dependencies]
+libc = { version = "0.2", default-features = false }
+num_cpus = { version = "1.16", default-features = false }
+
+[target.'cfg(target_os = "none")'.dependencies]
+# 裸机环境下的特定依赖
+
+[build-dependencies]
+# 构建时依赖
+
+[dev-dependencies]
+# 测试依赖
+
+[profile.release]
+panic = "abort"
+lto = true
+codegen-units = 1
+opt-level = "z"
+debug = false
+strip = true
+
+[profile.dev]
+panic = "abort"
+debug = true
+opt-level = 0
+
+[profile.test]
+panic = "unwind"
+debug = true
+opt-level = 0
+
+[features]
+default = ["alloc", "sys", "types", "debug", "global_allocator"]
+
+# 核心功能
+alloc = []
+sys = ["types"]
+types = []
+std = ["alloc"]
+global_allocator = ["alloc"]
+
+# 系统模块
+fs = ["sys", "alloc"]
+net = ["sys", "alloc"]
+graphics = ["alloc"]
+audio = ["alloc"]
+display = ["graphics"]
+input = ["alloc"]
+security = ["alloc"]
+vulkan = ["graphics"]
+gles2 = ["graphics"]
+
+# 高级功能
+package = ["serde", "serde_json", "alloc"]
+i18n = ["alloc"]
+debug = ["alloc"]
+docs = ["alloc"]
+build = ["alloc"]
+
+# 完整功能
+full = [
+    "fs", "net", "graphics", "audio", "display", "input", "security", "vulkan", "gles2",
+    "package", "i18n", "debug", "docs", "build", "serde", "serde_json"
+]
+
+# 向后兼容
+libc = ["dep:libc"]
+rt = ["libc"]
